@@ -1,7 +1,6 @@
-import { asc } from "drizzle-orm";
 import { Suspense } from "react";
-import { db } from "@/db";
-import { todos } from "@/db/schema";
+import { requireUser } from "@/lib/auth";
+import { listTodos } from "@/lib/todos";
 import { addTodo, toggleTodo } from "./actions";
 
 export default function Todos() {
@@ -20,7 +19,8 @@ export default function Todos() {
 }
 
 async function TodoList() {
-  const items = await db.select().from(todos).orderBy(asc(todos.done), asc(todos.id));
+  await requireUser();
+  const items = await listTodos();
   return items.map(({ id, title, done }) => (
     <form key={id} action={toggleTodo.bind(null, id)}>
       <button className="todo" aria-pressed={done}>

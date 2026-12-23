@@ -15,3 +15,25 @@ After changing `src/db/schema.ts`:
 
 1. `npm run db:generate` writes the migration.
 2. `npm run db:migrate` applies it to `dev`.
+
+## Sign-in
+
+Google only, and only for `ALLOWED_EMAIL`. Sessions live in an encrypted cookie for 90 days.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type "Web application". If the app's publishing status is "Testing", add your email as a test user.
+2. Add these authorized redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google`
+   - `https://<your-production-domain>/api/auth/callback/google`
+3. Set the variables in `.env.example`: in `.env.local` for dev, and in Vercel for production. Use a different `BETTER_AUTH_SECRET` for each.
+
+Changing `BETTER_AUTH_SECRET` signs out every device.
+
+## MCP
+
+Every request needs a key. Generate one with `openssl rand -hex 32` and set it as `MCP_API_KEY` in `.env.local` (and in Vercel). To connect Claude Code:
+
+```sh
+claude mcp add --transport http monad http://localhost:3000/api/mcp --header "Authorization: Bearer <key>"
+```
+
+To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `route.ts`.

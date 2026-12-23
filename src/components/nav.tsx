@@ -6,6 +6,7 @@ import { sections } from "@/lib/sections";
 
 export function Nav() {
   const pathname = usePathname();
+  if (pathname === "/login") return null;
   return (
     <nav>
       {sections.map(({ href, label, icon }) => (
