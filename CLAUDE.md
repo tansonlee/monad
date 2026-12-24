@@ -1,0 +1,53 @@
+@AGENTS.md
+
+# Monad
+
+One personal app for one person: todos now, money and journaling next. Used on a laptop and as an iPhone PWA, with an MCP server so agents can work with the same data.
+
+## Principles
+
+- Simple and concise wins: fewest files, dependencies and lines that do the job properly.
+- UI: minimal and sleek, with a little whimsy. It must work at phone width, and in light and dark mode.
+
+## Documentation is part of the work
+
+A change isn't finished until the docs match it. Update them in the same commit.
+
+| File | Covers | Update when |
+| --- | --- | --- |
+| `docs/architecture.html` | Interactive map of how everything connects: client, server, database, auth, MCP, notifications, schedules, deploys | A part, connection, route, table, schedule, env var or outside service changes |
+| `docs/<feature>.html` | How one feature works and what it's meant to do | That feature's behaviour changes |
+| `README.md` | Setup and everyday commands | Setup or commands change |
+| `CLAUDE.md` | These rules | A convention changes |
+
+- Every fully built feature gets its own `docs/<feature>.html`. Use `docs/todos.html` as the model, and link it from `docs/architecture.html`.
+- Every feature page has a small diagram of the database tables the feature uses: each table's columns with a plain-language type and purpose, its keys, and how the tables connect (for example, one todo has many subtasks, and deleting it deletes them). Include tables shared with other features, and say when a table stands alone.
+- Pages are concise, interactive and self-contained apart from the shared `docs/docs.css`: no build step, no libraries, no network requests. They must open straight from disk.
+- Keep each page's content in plain data at the top of its script, so updates are small edits.
+- Check every claim against the code. Describe what exists, not what's planned.
+- The repo is public: no secrets, email addresses, or account and project IDs.
+
+## How the code is organised
+
+- `src/db/schema.ts`: all tables. `src/lib/<feature>.ts`: queries and zod schemas, shared by the web app and MCP.
+- `src/app/<feature>/`: page, components and server actions. Sections in the nav come from `src/lib/sections.ts`.
+- `src/app/api/mcp/<feature>.ts`: a feature's MCP tools, registered in `route.ts`.
+
+## Security
+
+- `src/proxy.ts` makes everything private by default. Anything exempted there must do its own check.
+- The proxy isn't enough: server actions can be called through public pages. Every action, and every component that loads private data, calls `requireUser()` first.
+- Routes for machines check a bearer key with `hasBearer()`, which refuses everything if the key isn't set.
+- Never commit secrets. Add new env vars to `.env.example` with blank values.
+
+## Database
+
+- `.env.local` points at Neon's `dev` branch. Test there, and delete only the rows you created.
+- After editing the schema: `npm run db:generate`, then `npm run db:migrate`.
+- `production` holds real data. Migrate it only when the owner says to ship, and before pushing code that needs it, because pushing to `main` deploys.
+
+## Before calling something done
+
+- `npm run build` and `npm run lint` pass.
+- Try it in a real browser at phone and laptop sizes, and look at the result.
+- When testing that something is blocked, also show that the same request works when it's allowed.

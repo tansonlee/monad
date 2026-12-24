@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { subtasks, todos } from "@/db/schema";
@@ -27,12 +27,13 @@ export function listTodos(done?: boolean) {
   });
 }
 
+/** Open todos due by this day, including overdue ones. The most recently due come first. */
 export function listDue(day: string) {
   return db
     .select({ title: todos.title })
     .from(todos)
-    .where(and(eq(todos.dueDate, day), eq(todos.done, false)))
-    .orderBy(asc(todos.id));
+    .where(and(lte(todos.dueDate, day), eq(todos.done, false)))
+    .orderBy(desc(todos.dueDate), asc(todos.id));
 }
 
 export async function createTodo(values: z.infer<typeof newTodo>) {

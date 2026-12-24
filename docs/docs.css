@@ -1,0 +1,93 @@
+/* Shared by every page in docs/. Matches the app: quiet, with green as the only accent. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #111);
+  --fg: light-dark(#111, #eee);
+  --muted: light-dark(#666, #999);
+  --border: light-dark(#e5e5e5, #2a2a2a);
+  --leaf: light-dark(#2f7a45, #8fd19e);
+  --tint: light-dark(#f0f7f1, #18211a);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  max-width: 64rem;
+  margin: auto;
+  padding: 2rem 1rem 4rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1 {
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.lede,
+small {
+  color: var(--muted);
+}
+
+a {
+  color: var(--leaf);
+}
+
+code {
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+button,
+input,
+select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  accent-color: var(--leaf);
+}
+
+button {
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--leaf);
+  background: var(--tint);
+  color: var(--leaf);
+}
+
+:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

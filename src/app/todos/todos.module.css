@@ -123,10 +123,19 @@
   margin-top: 2rem;
 }
 
-.page section > header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.sort {
+  display: block;
+  margin: 1rem 0 -1rem auto;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+}
+
+.sort option {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .page h2,

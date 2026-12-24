@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Todos · Monad docs</title>
+<link rel="stylesheet" href="docs.css">
+<style>
+  /* Only what this page needs. Shared styles belong in docs.css. */
+  :root {
+    --late: light-dark(#b3261e, #ff9d94);
+    --sun: light-dark(#b26a00, #ffc46b);
+  }
+  h1 { margin-top: 1rem; }
+  h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
+  table { font-size: 0.875rem; }
+  th { color: var(--muted); }
+  .names td:first-child { white-space: nowrap; }
+  .paths td:first-child { width: 55%; }
+
+  .demo { display: grid; gap: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
+  .controls { display: grid; gap: 1.25rem; align-content: start; }
+  .controls .label { margin-bottom: 0.375rem; color: var(--muted); font-size: 0.875rem; }
+  .controls small { display: block; margin-top: 0.5rem; }
+  .why { padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--tint); }
+
+  /* The garden and rows copy the look of src/app/todos/todos.module.css. */
+  .garden {
+    display: flex; justify-content: center; align-items: flex-end; gap: 0.25rem;
+    height: 5.5rem; padding-bottom: 0.375rem;
+    border-bottom: 0.75rem solid light-dark(#9ccc8a, #35583a); border-radius: 1rem;
+    background:
+      radial-gradient(circle at calc(100% - 2rem) 1.75rem, light-dark(#ffd166, #e8e6d5) 0.75rem, transparent 0.8rem),
+      linear-gradient(light-dark(#dff1fc, #16233a), light-dark(#fdf8e6, #28303f));
+    line-height: 1;
+  }
+  .plant { font-size: 2rem; transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .butterfly { align-self: center; animation: flutter 5s ease-in-out infinite alternate; }
+  .section { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+  .section b { color: var(--muted); font-size: 0.875rem; }
+  .section:not([data-here]) { opacity: 0.55; }
+  .todo { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; }
+  .todo > :nth-child(2) { flex: 1; }
+  .todo small { display: block; }
+  .todo .late { color: var(--late); }
+  .check { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--muted); border-radius: 50%; }
+  .check.done { border: 0; font-size: 1.125rem; }
+  .sun { opacity: 0.4; font-size: 1.125rem; }
+  .sun.on { color: var(--sun); opacity: 1; }
+  .push { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px dashed var(--border); border-radius: 1rem; color: var(--muted); }
+  .push[data-sent] { border: 1px solid var(--leaf); color: var(--fg); }
+  .push small { display: block; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; }
+  .cards p { color: var(--muted); font-size: 0.9375rem; }
+
+  .schema { position: relative; display: grid; gap: 1.5rem; margin-top: 1rem; padding-left: 1.25rem; }
+  .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--leaf); stroke-width: 2; }
+  .schema circle { fill: var(--leaf); stroke: none; }
+  .schema > div { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+  .card { padding: 1rem 1rem 0.5rem; border: 1px solid var(--border); border-radius: 1rem; }
+  .card[data-alone] { border-style: dashed; }
+  .card table { margin-top: 0.5rem; table-layout: fixed; }
+  .card tr:last-child > * { border-bottom: 0; }
+  .card th, .card td { padding: 0.5rem; }
+  .card th { color: var(--fg); font-weight: 600; }
+  .card th small, .card td small { display: block; font-weight: 400; }
+  .card tr[data-linked] { background: var(--tint); }
+  .card tr[data-linked] code { color: var(--leaf); }
+  .alone { margin: 0.5rem 0; padding: 0.75rem; border-radius: 0.5rem; background: var(--tint); font-size: 0.875rem; }
+  details { border-bottom: 1px solid var(--border); }
+  summary { padding: 0.75rem 0; cursor: pointer; }
+  details ul { padding: 0 0 1rem 1.25rem; color: var(--muted); }
+  details li + li { margin-top: 0.375rem; }
+  .note { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; }
+
+  @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } .schema { grid-template-columns: 1fr 1fr; gap: 4rem; padding-left: 0; } }
+  @keyframes grow { from { transform: scale(0); } }
+  @keyframes flutter { 50% { transform: translate(1.5rem, -1rem) rotate(15deg); } to { transform: translate(-1rem, -0.5rem) rotate(-10deg); } }
+  @media (prefers-reduced-motion: reduce) { .plant, .butterfly { animation: none; } }
+</style>
+</head>
+<body>
+<a href="architecture.html">← How Monad fits together</a>
+<main id="page"><noscript>This page needs JavaScript.</noscript></main>
+
+<script>
+/* ---------- Content: edit this when the feature changes. `Backticks` become code. ---------- */
+
+const intro = {
+  title: "Todos",
+  lede: "One list for everything you need to do. The app shows what matters today, grows a small garden as you finish things, and reminds you at 8pm if something is still due.",
+};
+
+// Days from today. `text` is what the app shows on the todo.
+const dueDates = [
+  { name: "None", days: null },
+  { name: "Overdue", days: -2, text: "2 days ago" },
+  { name: "Today", days: 0, text: "today" },
+  { name: "Later", days: 3, text: "in 3 days" },
+];
+
+// The rules. Copies todo-app.tsx, garden.tsx and, for `reminded`, listDue() in lib/todos.ts.
+function outcome({ days, picked, done }) {
+  const isToday = picked || (days !== null && days <= 0);
+  const section = done ? "Done" : isToday ? "Today" : "Later";
+  const plants = done ? 1 : 0;
+  const sprouts = section === "Today" ? 1 : 0;
+  return {
+    section,
+    plants,
+    sprouts,
+    butterfly: plants > 0 && sprouts === 0,
+    sunShown: !done && !(days !== null && days <= 0),
+    reminded: days !== null && days <= 0 && !done,
+  };
+}
+
+function reason({ days, picked, done }) {
+  if (done) return "It’s finished, so it moves to Done and there’s nothing to remind you about.";
+  if (days === 0) return "It’s due today, so it’s in Today and in the reminder.";
+  if (days < 0) return "It’s overdue, so it stays in Today and in the reminder every evening until you finish it or move the date.";
+  if (picked) return `You picked it for Today, and it stays there until you unpick or finish it. The reminder only looks at due dates, and this one ${days ? "is due another day" : "has none"}.`;
+  if (days > 0) return "It waits in Later, and moves to Today by itself on its due date.";
+  return "With no due date and no ☀️, it waits in Later until you pick it.";
+}
+
+const actions = [
+  ["Add", "Type a title and press Enter. The Today and due date options appear once you start typing."],
+  ["Edit", "Tap a todo to open it and change it in place. Each field saves when you leave it. Enter also saves the title, and an empty title goes back to the old one."],
+  ["Due date", "Optional. Dates less than a week away read as “tomorrow” or “3 days ago”. Overdue ones are red."],
+  ["Notes", "Free text. A closed todo just shows “Note”."],
+  ["Subtasks", "Add, tick off or delete them inside a todo. A closed todo shows a count, like 1/3. Ticking them all doesn’t finish the todo."],
+  ["Sort", "Pick due date or date added (newest first) above the list. It sorts Today and Later, and appears when two or more todos are open. Reloading goes back to due date."],
+  ["Complete", "Tap the circle. Undo shows for 5 seconds. After that, tap the plant in Done to reopen it."],
+  ["Delete", "Asks first, then removes the todo and its subtasks for good."],
+];
+
+const behaviours = [
+  ["The garden", [
+    "One plant for each todo finished today, in the order you finished them. Todos finished from Later count too.",
+    "One sprout 🌱 for each todo still in Today.",
+    "The butterfly 🦋 comes when Today is empty and you’ve finished at least one thing today.",
+    "Each todo always gets the same one of ten plants, chosen by its id.",
+    "It starts fresh each day. Nothing is stored for it: it’s worked out from when todos were completed.",
+  ]],
+  ["Picking for Today with ☀️", [
+    "A pick doesn’t run out overnight. It stays until you unpick or finish the todo.",
+    "The app hides ☀️ on todos that are due, overdue or done, because it would change nothing. The pick is still saved underneath, so it counts again if you move the date or reopen the todo.",
+  ]],
+  ["Instant updates and failed saves", [
+    "Changes show right away, then save in the background. A new todo can’t be edited until it has saved.",
+    "If a save fails, the change is undone and you see “That didn’t save. Please try again.” That message goes away after the next save that works.",
+    "If a new todo fails to save, its title goes back in the box, unless you’ve started typing another. Its date and Today choice need setting again.",
+    "If you’ve been signed out, saving takes you to the sign-in page.",
+  ]],
+  ["What counts as “today”", [
+    "On the page, it’s the date where you are. Vercel works out your time zone from your internet connection, so a VPN can change it. On your own computer, it’s the computer’s time zone.",
+    "For reminders, it’s always the date in Toronto. When you travel, the two can differ.",
+  ]],
+  ["Coming back to the app", [
+    "Returning to the app or tab fetches the latest todos and the current date. That’s how changes from agents or your other devices appear.",
+    "A page left open and in view doesn’t update by itself. Saving any change also refreshes it.",
+  ]],
+  ["The 8pm reminder", [
+    "One notification lists every open todo that’s due that day or overdue. Overdue ones come back every evening. If there are none, nothing is sent.",
+    "You turn it on for each device, at the bottom of Todos. A test notification checks that it works.",
+    "On iPhone, it only works from the app on your Home Screen.",
+    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos.",
+    "Signing out turns it off on that device.",
+  ]],
+];
+
+const tools = {
+  intro: "Agents connect to `/api/mcp` with a key and work on the same data. A `?` means optional.",
+  head: ["Tool", "Accepts"],
+  rows: [
+    ["`list_todos`", "`done?` for only finished or only open ones. Subtasks are included."],
+    ["`add_todo`", "`title`, `notes?`, `dueDate?`, `today?`"],
+    ["`update_todo`", "`id`, plus at least one of `title`, `notes`, `dueDate`, `today`, `done`"],
+    ["`delete_todo`", "`id`. Deletes its subtasks too, without asking."],
+    ["`add_subtask`", "`todoId`, `title`"],
+    ["`update_subtask`", "`id`, plus `title` or `done` or both. The app itself can’t rename subtasks."],
+    ["`delete_subtask`", "`id`"],
+  ],
+  note: "Dates are `YYYY-MM-DD`, and `null` clears one. `today` is the ☀️ pick. An id that doesn’t exist returns an error.",
+};
+
+// The first table sits on the left, the rest stack on the right. `link` draws a line to another
+// table's column. `alone` marks a table that no line connects, and says what uses it instead.
+const data = {
+  intro: "Two tables hold the todos. A third holds the devices that get reminders.",
+  tables: [
+    { name: "todos", about: "One row per todo", columns: [
+      { name: "id", type: "number", key: true, use: "Set by the database" },
+      { name: "title", type: "text", use: "What to do" },
+      { name: "notes", type: "text", use: "Blank until you write some" },
+      { name: "due_date", type: "date", empty: true, use: "A day, with no time" },
+      { name: "today", type: "yes/no", use: "The ☀️ pick" },
+      { name: "done", type: "yes/no", use: "Finished or not" },
+      { name: "completed_at", type: "date and time", empty: true, use: "When it was finished. The garden uses it" },
+      { name: "created_at", type: "date and time", use: "For sorting by newest" },
+    ] },
+    { name: "subtasks", about: "One todo has many subtasks. Deleting a todo deletes its subtasks.", columns: [
+      { name: "id", type: "number", key: true, use: "Set by the database" },
+      { name: "todo_id", type: "number", link: "todos.id", use: "The todo it belongs to" },
+      { name: "title", type: "text", use: "The step to do" },
+      { name: "done", type: "yes/no", use: "Ticked or not" },
+    ] },
+    { name: "push_subscriptions", about: "One row per device with reminders on", columns: [
+      { name: "endpoint", type: "text", key: true, use: "The web address to send to" },
+      { name: "p256dh", type: "text", use: "Encrypts messages for the device" },
+      { name: "auth", type: "text", use: "A second secret for that encryption" },
+    ], alone: "Not linked to the other tables. The 8pm reminder code brings them together: it reads the todos due today or overdue, then sends them to every device here." },
+  ],
+};
+
+const files = [
+  ["src/app/todos/", "The page, its components, and the server actions that save changes"],
+  ["src/lib/todos.ts", "Queries and input rules, shared by the app and MCP"],
+  ["src/lib/dates.ts", "Which day it is, and friendly dates"],
+  ["src/lib/push.ts", "Saves devices and sends notifications"],
+  ["src/db/schema.ts", "The tables"],
+  ["src/app/api/mcp/todos.ts", "The MCP tools"],
+  ["src/app/api/reminders/route.ts", "The evening reminder"],
+  ["vercel.json", "Runs the reminder at 8pm Toronto time"],
+  ["public/sw.js", "Shows notifications, even when the app is closed"],
+  ["src/app/sign-out.tsx", "Turns reminders off on the device, then signs out"],
+];
+
+/* ---------- Rendering: rarely needs to change. ---------- */
+
+const code = (text) => text.replace(/`([^`]+)`/g, "<code>$1</code>");
+const table = (rows, head) => `<table>
+  ${head ? `<thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>` : ""}
+  <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${code(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+</table>`;
+const isLinked = (id) => data.tables.some((t) => t.columns.some((c) => c.link === id));
+const tableCard = ({ name, about, columns, alone }) => `<div class="card" ${alone ? "data-alone" : ""}>
+  <h3>\`${name}\`</h3><small>${about}</small>
+  <table><tbody>${columns.map((c) => `<tr id="${name}.${c.name}" ${c.link || isLinked(`${name}.${c.name}`) ? "data-linked" : ""}>
+    <th scope="row">\`${c.name}\`${c.key ? ' <span role="img" aria-label="key">🔑</span>' : ""}<small>${c.type}${c.empty ? ", can be empty" : ""}</small></th>
+    <td>${c.use}${c.link ? `<small>Links to \`${c.link}\`</small>` : ""}</td></tr>`).join("")}</tbody></table>
+  ${alone ? `<p class="alone">${alone}</p>` : ""}
+</div>`;
+const asCode = (rows) => rows.map(([name, text]) => [`\`${name}\``, text]);
+
+document.getElementById("page").innerHTML = code(`
+  <h1>${intro.title}</h1>
+  <p class="lede">${intro.lede}</p>
+
+  <h2>Where does a todo go?</h2>
+  <div class="demo">
+    <div class="controls">
+      <div role="group" aria-labelledby="due-label">
+        <p class="label" id="due-label">Due date</p>
+        <div class="row">${dueDates.map((d, i) => `<button data-due="${i}">${d.name}</button>`).join("")}</div>
+      </div>
+      <div role="group" aria-labelledby="switch-label">
+        <p class="label" id="switch-label">Switches</p>
+        <div class="row"><button data-flag="picked">☀️ Picked for Today</button><button data-flag="done">Done</button></div>
+        <small id="hint"></small>
+      </div>
+      <p class="why" id="why" aria-live="polite"></p>
+    </div>
+    <div id="result"></div>
+  </div>
+  <p class="note">This pretends it’s your only todo, that Done means finished today, and that you’re in Toronto’s time zone. The real app hides empty sections and keeps Done folded.</p>
+
+  <h2>What you can do</h2>
+  <div class="cards">${actions.map(([name, text]) => `<div><h3>${name}</h3><p>${text}</p></div>`).join("")}</div>
+
+  <h2>What’s less obvious</h2>
+  ${behaviours.map(([name, points], i) => `<details ${i ? "" : "open"}><summary>${name}</summary><ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
+
+  <h2>What agents can do</h2>
+  <p class="note">${tools.intro}</p>
+  <div class="names">${table(tools.rows, tools.head)}</div>
+  <p class="note">${tools.note}</p>
+
+  <h2>The data</h2>
+  <p class="note">${data.intro}</p>
+  <div class="schema">
+    <svg aria-hidden="true"></svg>
+    <div>${tableCard(data.tables[0])}</div>
+    <div>${data.tables.slice(1).map(tableCard).join("")}</div>
+  </div>
+  <p class="note">🔑 identifies each row. The green line joins linked columns, and its fork is the “many” end. Columns always have a value unless marked “can be empty”.</p>
+
+  <h2>The files</h2>
+  <div class="paths">${table(asCode(files))}</div>
+  <p class="note">See <a href="architecture.html">how Monad fits together</a> for the rest of the app.</p>
+`);
+
+// Lines run through the gap between tables or, when they're stacked, down the left margin.
+function drawLinks() {
+  const schema = document.querySelector(".schema");
+  const origin = schema.getBoundingClientRect();
+  const box = (id) => {
+    const row = document.getElementById(id);
+    const card = row.closest(".card").getBoundingClientRect();
+    const { top, height } = row.getBoundingClientRect();
+    return { left: card.left - origin.left, right: card.right - origin.left, y: top + height / 2 - origin.top };
+  };
+  const links = data.tables.flatMap((t) => t.columns.filter((c) => c.link).map((c) => [`${t.name}.${c.name}`, c.link]));
+  schema.querySelector("svg").innerHTML = links.map(([from, to], i) => {
+    const many = box(from);
+    const one = box(to);
+    const beside = one.right < many.left;
+    const start = beside ? one.right : one.left;
+    const lane = beside ? (one.right + many.left) / 2 + i * 6 : many.left - 16 + i * 5;
+    const fork = many.left - 8;
+    return `<path d="M${start} ${one.y}H${lane}V${many.y}H${many.left}M${fork} ${many.y}l8 -6M${fork} ${many.y}l8 6"/><circle cx="${start}" cy="${one.y}" r="4"/>`;
+  }).join("");
+}
+new ResizeObserver(drawLinks).observe(document.querySelector(".schema"));
+
+const todo = { due: 2, picked: false, done: false };
+
+function draw() {
+  const { days, text } = dueDates[todo.due];
+  const state = { days, picked: todo.picked, done: todo.done };
+  const { section, plants, sprouts, butterfly, sunShown, reminded } = outcome(state);
+  const row = `<div class="todo">
+    <span class="check ${todo.done ? "done" : ""}">${todo.done ? "🌷" : ""}</span>
+    <span>Water the plants${text ? `<small class="${days < 0 && !todo.done ? "late" : ""}">${text}</small>` : ""}</span>
+    ${sunShown ? `<span class="sun ${todo.picked ? "on" : ""}">\u2600\uFE0E</span>` : ""}
+  </div>`;
+  const garden = [plants && "a plant", sprouts && "a sprout", butterfly && "a butterfly"].filter(Boolean).join(" and ") || "empty";
+
+  document.getElementById("result").innerHTML = `
+    <div class="garden" role="img" aria-label="Garden: ${garden}">
+      ${plants ? '<span class="plant">🌷</span>' : ""}${sprouts ? "<span>🌱</span>" : ""}${butterfly ? '<span class="butterfly">🦋</span>' : ""}
+    </div>
+    ${["Today", "Later", "Done"].map((name) => `<div class="section" ${name === section ? "data-here" : ""}><b>${name}</b>${name === section ? row : ""}</div>`).join("")}
+    <div class="push" ${reminded ? "data-sent" : ""}><small>8pm reminder</small>${reminded ? "🔔 <strong>Still due</strong><br>Water the plants" : "Not included"}</div>`;
+  document.getElementById("why").textContent = reason(state);
+  document.getElementById("hint").textContent = sunShown ? "" : `The app hides ☀️ here because the todo is ${todo.done ? "done" : "already due"}.`;
+  document.querySelectorAll("[data-due]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.due) === todo.due));
+  document.querySelectorAll("[data-flag]").forEach((b) => b.setAttribute("aria-pressed", todo[b.dataset.flag]));
+}
+
+document.querySelector(".controls").addEventListener("click", ({ target }) => {
+  const { due, flag } = target.closest("button")?.dataset ?? {};
+  if (due) todo.due = Number(due);
+  else if (flag) todo[flag] = !todo[flag];
+  else return;
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

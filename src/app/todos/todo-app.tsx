@@ -26,6 +26,16 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [router]);
 
+  // Fields save when you leave them, but tapping a button on a phone can leave focus behind.
+  useEffect(() => {
+    function onClick({ target }: MouseEvent) {
+      const control = (target as Element).closest("button, a");
+      if (control && control !== document.activeElement) (document.activeElement as HTMLElement | null)?.blur();
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   /** Shows a change right away, then saves it. A failed save reverts by itself. */
   function run(update: (list: Todo[]) => Todo[], save: () => Promise<void>) {
     startTransition(async () => {
@@ -57,10 +67,18 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     if (!title) return;
     const values = { title, dueDate: String(data.get("dueDate") ?? "") || null, today: data.has("today") };
     const draft = { ...values, id: -Date.now(), notes: "", done: false, completedAt: null, createdAt: new Date(), subtasks: [] };
-    run((list) => [...list, draft], () => addTodo(values));
+    const input = form.querySelector("input")!;
+    run(
+      (list) => [...list, draft],
+      () =>
+        addTodo(values).catch((error) => {
+          input.value ||= title; // So it doesn't have to be typed again.
+          throw error;
+        }),
+    );
     form.reset();
     setAdded(added + 1);
-    form.querySelector("input")?.focus();
+    input.focus();
   }
 
   const open = todos.filter((t) => !t.done);
@@ -108,6 +126,18 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
       {failed && <p role="alert">That didn’t save. Please try again.</p>}
       {open.length === 0 && <p className={styles.empty}>All clear.</p>}
 
+      {open.length > 1 && (
+        <select
+          className={styles.sort}
+          aria-label="Sort"
+          value={byDate ? "due" : "added"}
+          onChange={(event) => setByDate(event.target.value === "due")}
+        >
+          <option value="due">By due date</option>
+          <option value="added">By date added</option>
+        </select>
+      )}
+
       {forToday.length > 0 && (
         <section>
           <h2>Today</h2>
@@ -117,12 +147,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
 
       {later.length > 0 && (
         <section>
-          <header>
-            <h2>Later</h2>
-            {later.length > 1 && (
-              <button onClick={() => setByDate(!byDate)}>{byDate ? "By due date" : "Newest first"}</button>
-            )}
-          </header>
+          <h2>Later</h2>
           {list(later)}
         </section>
       )}

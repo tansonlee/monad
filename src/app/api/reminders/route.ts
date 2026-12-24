@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const due = await listDue(today);
   const sent = due.length
     ? await notifyAll({
-        title: due.length === 1 ? "Still due today" : `${due.length} todos still due today`,
+        title: due.length === 1 ? "Still due" : `${due.length} todos still due`,
         body: due.map((todo) => todo.title).join("\n").slice(0, 500),
         tag: `due-${today}`,
         ttl: ((24 - hour) * 60 - minute) * 60, // Until midnight.

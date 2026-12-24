@@ -5,6 +5,15 @@ One personal app for everything, on laptop and phone.
 - `npm run dev` starts it at http://localhost:3000
 - MCP endpoint: `/api/mcp`
 
+## How it works
+
+Open these in a browser:
+
+- `docs/architecture.html`: how everything connects
+- `docs/todos.html`: how Todos works
+
+Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
+
 To add a section, add it to `src/lib/sections.ts` and create `src/app/<name>/page.tsx`.
 
 ## Database
@@ -40,7 +49,7 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 ## Reminders
 
-At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day. To change the time zone, edit both `vercel.json` and the route.
+At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and the route.
 
 Turn reminders on at the bottom of Todos, on each device. On iPhone, that only works in the app added to the Home Screen.
 
