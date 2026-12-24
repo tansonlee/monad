@@ -37,3 +37,11 @@ claude mcp add --transport http monad http://localhost:3000/api/mcp --header "Au
 ```
 
 To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `route.ts`.
+
+## Reminders
+
+At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day. To change the time zone, edit both `vercel.json` and the route.
+
+Turn reminders on at the bottom of Todos, on each device. On iPhone, that only works in the app added to the Home Screen.
+
+Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table.

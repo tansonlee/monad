@@ -265,6 +265,12 @@
   color: var(--late);
 }
 
+.reminders {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 .toast {
   position: fixed;
   inset: auto 1rem calc(5rem + env(safe-area-inset-bottom));

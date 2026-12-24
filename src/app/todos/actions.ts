@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import type { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import * as push from "@/lib/push";
 import * as db from "@/lib/todos";
 
 export async function addTodo(values: z.infer<typeof db.newTodo>) {
@@ -39,4 +40,27 @@ export async function removeSubtask(id: number) {
   await requireUser();
   await db.deleteSubtask(id);
   refresh();
+}
+
+type Subscription = z.infer<typeof push.subscription>;
+
+export async function saveDevice(subscription: Subscription) {
+  await requireUser();
+  await push.saveSubscription(push.subscription.parse(subscription));
+}
+
+export async function turnOnReminders(subscription: Subscription) {
+  await saveDevice(subscription);
+  const sent = await push.notify(push.subscription.parse(subscription), {
+    title: "Reminders are on 🌱",
+    body: "You’ll hear from me around 8pm if something is due.",
+    tag: "welcome",
+    ttl: 60 * 60,
+  });
+  if (!sent) throw new Error("This device couldn’t be reached");
+}
+
+export async function removeDevice(endpoint: string) {
+  await requireUser();
+  await push.deleteSubscription(endpoint);
 }

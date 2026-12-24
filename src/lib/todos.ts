@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { subtasks, todos } from "@/db/schema";
@@ -25,6 +25,14 @@ export function listTodos(done?: boolean) {
     orderBy: asc(todos.id),
     with: { subtasks: { orderBy: asc(subtasks.id) } },
   });
+}
+
+export function listDue(day: string) {
+  return db
+    .select({ title: todos.title })
+    .from(todos)
+    .where(and(eq(todos.dueDate, day), eq(todos.done, false)))
+    .orderBy(asc(todos.id));
 }
 
 export async function createTodo(values: z.infer<typeof newTodo>) {

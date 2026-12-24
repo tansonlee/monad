@@ -25,3 +25,10 @@ export const todosRelations = relations(todos, ({ many }) => ({ subtasks: many(s
 export const subtasksRelations = relations(subtasks, ({ one }) => ({
   todo: one(todos, { fields: [subtasks.todoId], references: [todos.id] }),
 }));
+
+/** One row per device that has reminders on. */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text().primaryKey(),
+  p256dh: text().notNull(),
+  auth: text().notNull(),
+});

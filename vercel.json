@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "due-today-reminder": {
+      "schedule": "0 20 * * *",
+      "timezone": "America/Toronto",
+      "path": "/api/reminders",
+      "requestMethod": "GET"
+    }
+  }
+}
