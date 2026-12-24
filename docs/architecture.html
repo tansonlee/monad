@@ -6,456 +6,159 @@
 <title>How Monad works</title>
 <link rel="stylesheet" href="docs.css">
 <style>
-  body { max-width: 74rem; }
-  #flows { margin: 1.5rem 0 1rem; }
-  #view { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1.5rem; align-items: start; }
+  body { max-width: 48rem; }
+  .lede { margin: 0.5rem 0 1.25rem; }
+  #flows { margin-bottom: 1.5rem; }
 
-  #map {
-    position: relative; display: grid; gap: 2rem;
-    grid-template: "outside outside outside" "devices vercel neon" "agents vercel neon" 1fr / 10rem 1fr 10.5rem;
-  }
-  .group { padding: 0.5rem 1rem 1.25rem; border: 1px dashed var(--border); border-radius: 1rem; }
-  .group h3 { width: fit-content; margin-bottom: 0.75rem; color: var(--muted); font-size: 0.8125rem; font-weight: 500; }
-  .parts { display: grid; gap: 2rem; }
-  [data-group="outside"] .parts { grid-template-columns: repeat(3, 1fr); gap: 4rem; }
-  [data-group="vercel"] .parts { grid-template-columns: 1fr 1fr; gap: 3.5rem 3rem; }
-  .part { width: 100%; padding: 0.625rem; background: var(--bg); line-height: 1.25; text-align: left; }
-  .part b { display: block; font-size: 0.875rem; }
-  .part.on { border-color: var(--leaf); background: var(--tint); }
-  .part[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--leaf); }
+  /* Three rows: what calls Monad, the part that answers, and what Monad uses. */
+  #map { display: grid; grid-template-columns: 1fr 1.25rem 1.2fr 1.25rem 1fr; row-gap: 1rem; padding-bottom: 0.75rem; }
+  #map h2 { grid-row: 1; align-self: end; margin: 0; padding-top: 0.75rem; color: var(--muted); font-size: 0.8125rem; font-weight: 500; text-align: center; }
+  .server { grid-area: 1 / 3 / 5 / 4; margin-bottom: -0.75rem; border: 1px solid var(--border); border-radius: 1rem; }
+  #map button { position: relative; min-width: 0; min-height: 6.5rem; padding: 0.5rem 0.25rem; font-size: 0.875rem; line-height: 1.3; }
+  #map button span { display: block; font-size: 1.5rem; }
+  #map button small { display: block; font-size: 0.75rem; }
+  #map button em { position: absolute; top: 0.375rem; left: 0.5rem; color: var(--leaf); font-size: 0.8125rem; font-style: normal; font-weight: 700; }
+  #map button.inside { margin: 0 0.625rem; }
+  #map .on { border-color: var(--leaf); background: var(--tint); }
+  #map button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--leaf); }
 
-  #lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  #lines path { fill: none; stroke: var(--border); stroke-width: 1.5; }
-  #lines path.on { stroke: var(--leaf); stroke-width: 2; }
-  #lines path.now { stroke-width: 4; }
-  #lines marker path, #lines marker path.on { fill: var(--leaf); stroke: none; }
-  #lines circle { fill: var(--bg); stroke: var(--leaf); stroke-width: 1.5; }
-  #lines text { fill: var(--leaf); font-size: 11px; font-weight: 700; text-anchor: middle; }
-  #lines .now circle { fill: var(--leaf); }
-  #lines .now text { fill: var(--bg); }
-  #flyer { position: absolute; top: 0; left: 0; opacity: 0; offset-rotate: 0deg; pointer-events: none; animation: fly 1.6s ease-in-out; }
-  @keyframes fly { 0% { offset-distance: 0%; opacity: 1; } 85% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { #flyer { display: none; } }
+  .arrow { position: relative; align-self: center; height: 2px; margin-right: 3px; background: var(--border); }
+  .arrow::after { content: ""; position: absolute; right: 0; top: -3px; width: 8px; height: 8px; border: solid var(--border); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  #map .arrow.on { background: var(--leaf); }
+  .arrow.on::after { border-color: var(--leaf); }
 
-  #panel { position: sticky; top: 1rem; display: flex; flex-direction: column; max-height: max(24rem, 100dvh - 12rem); overflow-y: auto; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--bg); }
-  #panel h2 { margin: 0 0 0.5rem; }
-  #panel h3 { margin-top: 0.75rem; font-size: 0.875rem; }
-  #panel p, #panel li { font-size: 0.9375rem; }
-  #panel ol { position: relative; min-height: 0; overflow-y: auto; padding: 0; list-style: none; }
-  .step { display: grid; grid-template-columns: 1.25rem 1fr; width: 100%; padding: 0.375rem 0.5rem; border-color: transparent; line-height: 1.4; text-align: left; }
-  .step small { grid-column: 2; }
-  .step span { grid-column: 2; }
-  .step[aria-current] { border-color: var(--leaf); background: var(--tint); }
-  .pager { align-items: center; justify-content: space-between; margin-top: 0.75rem; }
-  .lede + table { margin-top: 0.75rem; }
-  .unseen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #about { margin-top: 1.5rem; padding: 1rem 1.25rem; border-radius: 1rem; background: var(--tint); }
+  #about h2 { margin: 0 0 0.25rem; }
+  #about p + p { margin: 0.5rem 0 1rem; color: var(--muted); }
+  #about ol { padding-left: 1.25rem; }
+  #about li { margin-top: 0.5rem; }
+  #about li::marker { color: var(--leaf); font-weight: 700; }
 
-  @media (max-width: 960px) { 
-    /* The panel stays in reach below the map, showing one step at a time. */
-    #view { grid-template-columns: minmax(0, 1fr); }
-    #panel { top: auto; bottom: 0.5rem; max-height: 45dvh; padding: 0.75rem; box-shadow: 0 0 1.5rem 0.5rem var(--bg); }
-    #panel li:not(:has([aria-current])) { display: none; }
-  }
-  /* Phone: groups stack. */
-  @media (max-width: 700px) {
-    #map { grid-template: "outside" "devices" "agents" "vercel" "neon" / minmax(0, 1fr); gap: 1.5rem; }
-    .group .parts, [data-group="outside"] .parts, [data-group="vercel"] .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem; }
-    [data-group="outside"] .parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; }
-    .group { padding-inline: 1.5rem; }
-    [data-group="outside"] { padding-inline: 1rem; }
-    .part small { display: none; }
-    .part { padding: 0.625rem 0.5rem; hyphens: auto; }
-    /* Tables become stacked rows. */
-    thead { display: none; }
-    tr { display: block; padding: 0.625rem 0; border-bottom: 1px solid var(--border); }
-    td { display: block; padding: 0; border: 0; }
+  @media (min-width: 40rem) {
+    #map { grid-template-columns: 1fr 3rem 1.2fr 3rem 1fr; }
+    #map button { font-size: 1rem; }
+    #map button.inside { margin: 0 1rem; }
   }
 </style>
 </head>
 <body>
 <h1>How Monad works</h1>
-<p class="lede">What the parts are, and what happens when. Pick a moment to follow its numbers, or pick a part to see what it does.</p>
-
-<div id="flows" class="row" role="group" aria-label="What happens when…"></div>
-<div id="view">
-  <div id="map"></div>
-  <section id="panel" aria-label="Explanation"></section>
-  <p id="spoken" class="unseen" aria-live="polite"></p>
-</div>
-
-<h2>What guards each way in</h2>
-<table><thead><tr><th>Way in</th><th>Guard</th></tr></thead><tbody id="guards"></tbody></table>
-
-<h2>Settings</h2>
-<p class="lede">Environment variables: values kept outside the code. They live in <code>.env.local</code> on the laptop and in Vercel for the live app. <code>.env.example</code> lists them all.</p>
-<table><thead><tr><th>Name</th><th>What it’s for</th></tr></thead><tbody id="env"></tbody></table>
-
+<p class="lede">Everything goes through one server. Pick a flow to follow its numbers, or tap a box to see what it does.</p>
+<div id="flows" class="row"></div>
+<div id="map"></div>
+<div id="about" aria-live="polite"></div>
 <h2>Features</h2>
 <ul id="features"></ul>
 
 <script>
-// ---------- Content. Edit this part when the app changes. ----------
-// Text may contain HTML. Lines on the map come from the flows: any step with two parts draws one.
+// ---------- Content: the live app only. Keep it to one box per idea. ----------
 
-const groups = {
-  outside: "Outside services",
-  devices: "Your devices",
-  agents: "AI agents",
-  vercel: "Vercel · runs the live app",
-  neon: "Neon · stores the data",
-};
-
-// In reading order within each group.
-const parts = {
-  google: {
-    group: "outside", name: "🔑 Google", sub: "Confirms who you are",
-    what: "Handles your password and account choice, so Monad never sees a password.",
-    files: ["src/lib/auth.ts"],
-    guard: "Monad asks Google using its own client ID and secret. Google’s tokens aren’t kept after sign-in.",
-  },
-  push: {
-    group: "outside", name: "📮 Push services", sub: "Apple’s, for an iPhone",
-    what: "Deliver notifications to devices, even when Monad is closed. Each browser uses its maker’s service: Apple, Google, Mozilla or Microsoft.",
-    files: ["src/lib/push.ts"],
-    guard: "Messages are signed with Monad’s own key, and encrypted so only your device can read them. Only those four makers’ addresses are accepted.",
-  },
-  github: {
-    group: "outside", name: "🐙 GitHub", sub: "Keeps the code",
-    what: "Holds the code and its history. A push to the <code>main</code> branch makes Vercel put that version live.",
-    files: [".gitignore"],
-    guard: "The code is public, so secrets never go in it. Git ignores <code>.env.local</code>.",
-  },
-  app: {
-    group: "devices", name: "📱 Monad app", sub: "Browser or Home Screen",
-    what: "The screens you use. It’s a PWA: a website you can add to your Home Screen and open like an app. It needs a connection, as nothing is saved for offline use.",
-    files: ["src/app/todos/todo-app.tsx", "src/app/todos/reminders.tsx", "src/components/nav.tsx", "src/app/manifest.ts"],
-    guard: "It holds your session in an encrypted cookie. Signing out clears it and turns off reminders on that device.",
-  },
-  sw: {
-    group: "devices", name: "🔔 Service worker", sub: "Shows notifications",
-    what: "A small script your browser can wake up when Monad is closed. It shows a notification, and opens Todos when you tap it. That’s all it does.",
-    files: ["public/sw.js"],
-    guard: "The script is public and has no personal data in it.",
-  },
-  code: {
-    group: "devices", name: "💻 Your laptop", sub: "Where changes are made",
-    what: "Runs a private copy of Monad at <code>localhost:3000</code> for building and testing.",
-    files: ["package.json", "CLAUDE.md", "drizzle.config.ts", ".env.example"],
-    guard: "Its settings point to the dev database, so testing doesn’t touch your real todos.",
-  },
-  agent: {
-    group: "agents", name: "🤖 Your agent", sub: "Such as Claude Code",
-    what: "An AI assistant that can read and change your todos when you ask it to.",
-    files: ["README.md"],
-    guard: "It needs the MCP key. With it, an agent can do everything the tools allow, including delete.",
-  },
-  front: {
-    group: "vercel", name: "🚪 Front door", sub: "Session check and sign-in",
-    what: "Checks for your session before a request goes further, and sends you to <code>/login</code> without one. It also runs the sign-in with Google. Next.js calls the checking part a proxy.",
-    files: ["src/proxy.ts", "src/lib/auth.ts", "src/app/login/", "src/app/api/auth/[...all]/route.ts"],
-    guard: "Only the one allowed Google account passes. The few addresses that skip this check are listed below the map.",
-  },
-  pages: {
-    group: "vercel", name: "📄 Pages and actions", sub: "Load and save your data",
-    what: "Pages load what you see. Server actions are functions that run here when you add, edit or delete something. Todos has real content; Money and Journal are empty so far.",
-    files: ["src/app/todos/page.tsx", "src/app/todos/actions.ts", "src/lib/todos.ts"],
-    guard: "Todos and all its actions check your session again, in case something gets past the front door.",
-  },
-  scheduler: {
-    group: "vercel", name: "⏰ Scheduler", sub: "8pm, Toronto time",
-    what: "Vercel’s built-in timer, often called a cron job. It has one job: call the reminder check each evening. It can start a few minutes late, and only runs for the live app.",
-    files: ["vercel.json"],
-    guard: "It sends the scheduler key with each call.",
-  },
-  reminders: {
-    group: "vercel", name: "🌙 Reminder check", sub: "/api/reminders",
-    what: "Looks for open todos that are due today or overdue, and notifies every device with reminders on.",
-    files: ["src/app/api/reminders/route.ts", "src/lib/push.ts", "src/lib/dates.ts"],
-    guard: "Every request needs the scheduler key. It also does nothing before 8pm Toronto time.",
-  },
-  mcp: {
-    group: "vercel", name: "🧰 MCP server", sub: "/api/mcp",
-    what: "MCP is a standard way to give AI agents tools. There are seven here: list todos, plus add, update and delete for both todos and subtasks.",
-    files: ["src/app/api/mcp/route.ts", "src/app/api/mcp/todos.ts", "src/lib/todos.ts"],
-    guard: "Every request needs the MCP key.",
-  },
-  prod: {
-    group: "neon", name: "🪴 Production", sub: "Your real data",
-    what: "The Postgres database behind the live app. Three tables: <code>todos</code>, <code>subtasks</code>, and <code>push_subscriptions</code> (one row per device with reminders on).",
-    files: ["src/db/schema.ts", "src/db/index.ts", "drizzle/"],
-    guard: "Only code holding the connection string, which includes a password, can reach it. Your browser never connects directly.",
-  },
-  dev: {
-    group: "neon", name: "🧪 Dev", sub: "A copy for testing",
-    what: "A Neon branch: a separate copy of the database with the same tables. Changes here don’t affect production.",
-    files: ["src/db/schema.ts", "drizzle/", "neon.ts"],
-    guard: "It has its own connection string, kept in <code>.env.local</code>.",
-  },
-};
-
-// Steps are [part, text] or [from, to, text]. A group works as an end too.
-const flows = {
-  open: { name: "Opening Todos", steps: [
-    ["app", "front", "You tap Todos. Your browser sends its session cookie along."],
-    ["front", "pages", "The front door checks the cookie and lets you through. Without a valid one, you’d go to <code>/login</code>."],
-    ["pages", "prod", "The page checks your session again, then loads every todo and its subtasks."],
-    ["pages", "app", "The heading can show first, and the list follows. “Today” is worked out from the time zone of your connection."],
-    ["app", "When you leave the app and come back, it fetches the latest list."],
-  ] },
-  signin: { name: "Signing in", steps: [
-    ["app", "front", "You open Monad. There’s no session yet, so the front door sends you to <code>/login</code>."],
-    ["app", "google", "You press “Sign in with Google”, and pick your account on Google’s own page."],
-    ["google", "app", "Google sends your browser back to Monad with a one-time code."],
-    ["front", "google", "The front door trades that code for your account details, directly with Google."],
-    ["front", "It checks that the email is the allowed one and that Google has verified it. Anyone else goes back to <code>/login</code> with an error."],
-    ["front", "app", "Your browser gets an encrypted session cookie that lasts 90 days. Nothing about sign-in is stored in the database."],
-  ] },
-  change: { name: "Changing a todo", steps: [
-    ["app", "You tick a todo. The screen updates at once, before anything is saved."],
-    ["app", "front", "Behind the scenes, the app calls a server action: a function that runs on the server. Your session is checked on the way in."],
-    ["front", "pages", "The action checks your session again, and checks the values you sent."],
-    ["pages", "prod", "It saves the change."],
-    ["pages", "app", "The reply brings the saved list, which replaces the early version on screen."],
-    ["app", "If saving fails, the change undoes itself and you see “That didn’t save. Please try again.”"],
-  ] },
-  agent: { name: "An agent helps", steps: [
-    ["agent", "mcp", "Your agent calls <code>/api/mcp</code> with its key. This address skips the front door, as agents can’t sign in with Google."],
-    ["mcp", "The key is checked first. If it’s wrong or missing, the request is refused."],
-    ["mcp", "prod", "The tool reads or changes todos, using the same code as the website."],
-    ["mcp", "agent", "The agent gets the result, or an error it can read."],
-    ["app", "You’ll see the change next time you open Todos or come back to it."],
-  ] },
-  subscribe: { name: "Turning reminders on", steps: [
-    ["app", "sw", "Opening Todos sets up the service worker, a small script that can wake up when Monad is closed."],
-    ["app", "You tap “Remind me at 8pm if something’s due” and allow notifications. On iPhone, this only works in the Home Screen app."],
-    ["app", "push", "Your browser gets an address for this device from its push service."],
-    ["app", "front", "The app sends that address to Monad, and the front door checks your session."],
-    ["front", "pages", "A server action checks your session again, and that the address belongs to a known push service."],
-    ["pages", "prod", "It saves the address, one row per device."],
-    ["pages", "push", "It sends a first message, “Reminders are on 🌱”. If that can’t be sent, reminders go back off."],
-    ["push", "sw", "The service worker wakes up and shows it."],
-  ] },
-  evening: { name: "The 8pm reminder", steps: [
-    ["scheduler", "reminders", "At 8pm Toronto time, the scheduler calls <code>/api/reminders</code> with its key."],
-    ["reminders", "It checks the key and the clock. If a late run slips past midnight, it stops, as “today” would be the wrong day."],
-    ["reminders", "prod", "It looks for open todos that are due today or overdue. If there are none, nothing is sent."],
-    ["reminders", "push", "It sends one message to each saved device, listing the todos. If a push service says a device is gone, that device is removed."],
-    ["push", "sw", "Your device wakes the service worker, which shows the notification. A device that’s offline can still get it until midnight."],
-    ["sw", "app", "Tapping it opens Todos."],
-  ] },
-  ship: { name: "Shipping a change", steps: [
-    ["code", "dev", "You build and test on your laptop, against the dev database. If the tables change, <code>npm run db:generate</code> writes a migration (the steps to update them) and <code>npm run db:migrate</code> applies it to dev."],
-    ["code", "prod", "When you say to ship, any new migration is applied to production first, so the live app never expects tables that aren’t there."],
-    ["code", "github", "Then the code is pushed to the <code>main</code> branch on GitHub."],
-    ["github", "vercel", "Vercel notices, builds that version and puts it live. It also picks up any change to the schedule."],
-  ] },
-};
-
-const guards = [
-  ["Pages and server actions", "<b>Your Google session.</b> Only the one allowed, verified account gets in. The front door checks, then anything handling personal data checks again."],
-  ["<code>/api/mcp</code>", "<b>The MCP key.</b> No key set in Vercel means every request is refused."],
-  ["<code>/api/reminders</code>", "<b>The scheduler key.</b> It works the same way as the MCP key."],
-  ["<code>/api/auth</code> and <code>/login</code>", "<b>Open, because signing in starts here.</b> They only let the allowed account finish."],
-  ["Icons, app manifest, service worker, built page code", "<b>Public.</b> No personal data in them."],
+// Columns: what calls Monad, the part that answers, what Monad uses. `lock` is what protects it.
+const columns = [
+  ["Who calls", {
+    you: { icon: "📱", name: "You", sub: "Browser or iPhone", what: "Monad in a browser, or on your iPhone’s Home Screen. It shows your data and sends your changes to the server.", lock: "You sign in with Google. Only your account is allowed, and each sign-in lasts 90 days." },
+    agents: { icon: "🤖", name: "AI agents", sub: "Such as Claude", what: "Assistants like Claude, working with the same data as you.", lock: "They need a secret key." },
+    timer: { icon: "⏰", name: "8pm timer", sub: "Vercel schedule", what: "A scheduled job on Vercel. It calls Monad every evening at 8pm Toronto time.", lock: "It needs its own secret key." },
+  }],
+  ["Monad server", {
+    pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Loads each page and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
+    tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
+    reminders: { icon: "🌙", name: "Reminders", sub: "/api/reminders", what: "Looks for unfinished todos that are due or overdue. If there are any, it sends a notification to your devices.", lock: "It refuses any request without the timer’s key." },
+  }],
+  ["What it uses", {
+    google: { icon: "🔑", name: "Google", sub: "Sign-in", what: "Confirms who you are when you sign in.", lock: "Monad never sees your password." },
+    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, their subtasks, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
+    push: { icon: "🔔", name: "Push service", sub: "Apple’s, on iPhone", what: "Delivers notifications to your devices, even when Monad is closed. On iPhone, this is Apple’s.", lock: "Messages are encrypted, so only your device can read them." },
+  }],
 ];
 
-const env = {
-  DATABASE_URL: "Connects the app to its database, through Neon’s shared pool of connections.",
-  DATABASE_URL_UNPOOLED: "A direct database connection, only for migrations. Not needed in Vercel.",
-  GOOGLE_CLIENT_ID: "Tells Google which app is asking.",
-  GOOGLE_CLIENT_SECRET: "Proves to Google that it’s really Monad.",
-  ALLOWED_EMAIL: "The only Google account that can sign in.",
-  BETTER_AUTH_SECRET: "Encrypts session cookies. Changing it signs out every device.",
-  BETTER_AUTH_URL: "The app’s own address, so Google knows where to send you back.",
-  MCP_API_KEY: "The key AI agents use.",
-  CRON_SECRET: "The key the scheduler uses.",
-  VAPID_PUBLIC_KEY: "Given to browsers, so your devices accept pushes only from Monad.",
-  VAPID_PRIVATE_KEY: "Signs each push, to prove it came from Monad.",
+// Each step is [box, what happens there].
+const flows = {
+  open: { name: "Opening Todos", steps: [
+    ["you", "You open Todos. Your browser sends its sign-in cookie along."],
+    ["pages", "The server checks the cookie. Without a valid one, you go to the sign-in page."],
+    ["database", "The server loads your todos and their subtasks."],
+    ["you", "Your list appears. It refreshes whenever you come back to the app."],
+  ] },
+  change: { name: "Changing a todo", steps: [
+    ["you", "You tick a todo. The screen updates right away, before it’s saved."],
+    ["pages", "The server checks that you’re signed in and that the change makes sense."],
+    ["database", "The change is saved."],
+    ["you", "You see the saved list. If saving failed, the change is undone and you’re told."],
+  ] },
+  signin: { name: "Signing in", steps: [
+    ["you", "You press “Sign in with Google”."],
+    ["google", "You choose your account there. Google sends you back with a one-time code."],
+    ["pages", "The server trades the code for your email address, and checks that it’s the one allowed."],
+    ["you", "Your browser keeps an encrypted cookie, so you stay signed in for 90 days."],
+  ] },
+  agent: { name: "An agent helps", steps: [
+    ["agents", "You ask your agent to add a todo. It calls Monad with its key."],
+    ["tools", "The server checks the key, then runs the tool the agent asked for."],
+    ["database", "The todo is saved in the same place as yours."],
+    ["agents", "The agent hears back that it worked. You see the todo next time you open Monad."],
+  ] },
+  subscribe: { name: "Turning reminders on", steps: [
+    ["you", "You tap the reminder button in Todos and allow notifications."],
+    ["push", "It gives your device its own address for receiving notifications."],
+    ["pages", "Your device sends that address to the server, which checks that you’re signed in."],
+    ["database", "The address is saved, one for each device."],
+    ["push", "The server sends a first notification, so you know it works."],
+  ] },
+  evening: { name: "The 8pm reminder", steps: [
+    ["timer", "At 8pm in Toronto, or a few minutes after, the timer calls Monad with its key."],
+    ["reminders", "The server checks the key and the time."],
+    ["database", "The server looks for unfinished todos that are due or overdue. If there are none, it stops here."],
+    ["push", "The server sends one notification, listing those todos, to each saved device."],
+    ["you", "The notification appears, even if Monad is closed. Tapping it opens Todos."],
+  ] },
 };
 
-const features = [["todos.html", "Todos", "adding, finishing and being reminded"]];
+const features = [["todos.html", "Todos"]];
 
-// ---------- Drawing. No content below here. ----------
+// ---------- Drawing ----------
 
 const $ = (id) => document.getElementById(id);
-const nameOf = (id) => (parts[id]?.name ?? groups[id].split(" · ")[0]).replace(/^\P{L}+/u, "");
-const ends = (step) => (step.length === 3 ? step.slice(0, 2) : [step[0]]);
-const keyOf = (a, b) => [a, b].sort().join("-");
-const pairs = new Map(Object.values(flows).flatMap((f) => f.steps).filter((s) => s.length === 3).map(([a, b]) => [keyOf(a, b), [a, b].sort()]));
+const boxes = Object.assign({}, ...columns.map(([, items]) => items));
 
-let flow = "open", step = 0, part = null; // A chosen part takes over from the flow.
-let routes = {};
+$("map").innerHTML = `<div class="server"></div>` + columns.map(([title, items], c) =>
+  `<h2 style="grid-column:${c * 2 + 1}">${title}</h2>` + Object.entries(items).map(([id, { icon, name, sub }], r) =>
+    `<button data-box="${id}" class="${c === 1 ? "inside" : ""}" style="grid-area:${r + 2}/${c * 2 + 1}"><em></em><span aria-hidden="true">${icon}</span>${name}<small>${sub}</small></button>` +
+    (c === 1 ? "" : `<i class="arrow" data-for="${id}" style="grid-area:${r + 2}/${c + 2}"></i>`)).join("")).join("");
+const flowButtons = (ids) => ids.map((id) => `<button data-flow="${id}">${flows[id].name}</button>`).join("");
+$("flows").innerHTML = flowButtons(Object.keys(flows));
+$("features").innerHTML = features.map(([href, name]) => `<li><a href="${href}">${name}</a></li>`).join("");
 
-$("flows").innerHTML = Object.entries(flows).map(([id, f]) => `<button data-flow="${id}">${f.name}</button>`).join("");
-$("map").innerHTML = Object.entries(groups).map(([id, title]) =>
-  `<div class="group" data-group="${id}" style="grid-area:${id}"><h3>${title}</h3><div class="parts">${Object.entries(parts)
-    .filter(([, p]) => p.group === id)
-    .map(([key, p]) => `<button class="part" data-part="${key}"><b>${p.name}</b><small>${p.sub}</small></button>`).join("")}</div></div>`,
-).join("") + `<svg id="lines" aria-hidden="true"></svg>`;
-$("guards").innerHTML = guards.map((row) => `<tr><td>${row.join("</td><td>")}</td></tr>`).join("");
-$("env").innerHTML = Object.entries(env).map(([name, use]) => `<tr><td><code>${name}</code></td><td>${use}</td></tr>`).join("");
-$("features").innerHTML = features.map(([href, name, about]) => `<li><a href="${href}">${name}</a>: ${about}</li>`).join("");
+/** Shows a flow's steps, or one box's details. */
+function show({ flow, box }) {
+  const steps = flow ? flows[flow].steps : [[box]];
+  for (const el of document.querySelectorAll("#map button")) {
+    const numbers = steps.flatMap(([id], i) => (id === el.dataset.box ? [i + 1] : []));
+    el.classList.toggle("on", numbers.length > 0);
+    el.setAttribute("aria-pressed", el.dataset.box === box);
+    el.querySelector("em").textContent = flow ? numbers.join(" · ") : "";
+  }
+  // On the left, only whoever starts the flow calls the server.
+  for (const el of document.querySelectorAll(".arrow")) {
+    const id = el.dataset.for;
+    el.classList.toggle("on", Boolean(flow) && (id in columns[0][1] ? steps[0][0] === id : steps.some(([at]) => at === id)));
+  }
+  for (const el of $("flows").children) el.setAttribute("aria-pressed", el.dataset.flow === flow);
 
-function render() {
-  const { name, steps } = flows[flow];
-  const inFlow = new Set(part ? [part] : steps.flatMap(ends));
-  document.querySelectorAll("[data-flow]").forEach((b) => b.setAttribute("aria-pressed", !part && b.dataset.flow === flow));
-  document.querySelectorAll("[data-part]").forEach((b) => {
-    b.classList.toggle("on", inFlow.has(b.dataset.part));
-    b.setAttribute("aria-pressed", b.dataset.part === part);
-  });
-
-  if (part) {
-    const p = parts[part];
-    const seenIn = Object.entries(flows).filter(([, f]) => f.steps.some((s) => ends(s).includes(part)));
-    $("panel").innerHTML = `<h2>${p.name}</h2><p>${p.what}</p>
-      <h3>What protects it</h3><p>${p.guard}</p>
-      <h3>Files</h3><p>${p.files.map((f) => `<code>${f}</code>`).join("<br>")}</p>
-      <h3>See it at work</h3><div class="row">${seenIn.map(([id, f]) => `<button data-flow="${id}">${f.name}</button>`).join("")}</div>
-      <div class="row pager"><button data-part="${part}">Back to steps</button></div>`;
-    $("spoken").innerHTML = `${nameOf(part)}. ${p.what}`;
+  if (flow) {
+    $("about").innerHTML = `<h2>${flows[flow].name}</h2><ol>${steps.map(([id, text]) => `<li><b>${boxes[id].name}</b><br>${text}</li>`).join("")}</ol>`;
   } else {
-    $("panel").innerHTML = `<h2>${name}</h2><ol>${steps.map((s, i) =>
-      `<li><button class="step" data-step="${i}" ${i === step ? 'aria-current="step"' : ""}><b>${i + 1}</b><small>${ends(s).map(nameOf).join(" → ")}</small><span>${s.at(-1)}</span></button></li>`).join("")}</ol>
-      <div class="row pager"><button data-move="-1" ${step ? "" : "disabled"}>Back</button><small>${step + 1} of ${steps.length}</small><button data-move="1" ${step < steps.length - 1 ? "" : "disabled"}>Next</button></div>`;
-    $("spoken").innerHTML = `Step ${step + 1}. ${ends(steps[step]).map(nameOf).join(" to ")}. ${steps[step].at(-1)}`;
-    const list = document.querySelector("#panel ol"), current = list.children[step];
-    list.scrollTop = current.offsetTop + current.offsetHeight - list.clientHeight;
+    const { icon, name, what, lock } = boxes[box];
+    const seenIn = Object.keys(flows).filter((id) => flows[id].steps.some(([at]) => at === box));
+    $("about").innerHTML = `<h2>${icon} ${name}</h2><p>${what}</p><p>🔒 ${lock}</p><div class="row">${flowButtons(seenIn)}</div>`;
   }
-  draw();
 }
 
-// On narrow screens the panel covers part of the map, so scroll what it's about into the space above.
-function reveal() {
-  const panel = $("panel").getBoundingClientRect();
-  if (panel.left > $("map").getBoundingClientRect().right) return;
-  const rects = (part ? [part] : ends(flows[flow].steps[step])).map((id) => document.querySelector(`[data-part="${id}"], [data-group="${id}"]`).getBoundingClientRect());
-  const top = Math.min(...rects.map((r) => r.top)) - 24, bottom = Math.max(...rects.map((r) => r.bottom)) + 16;
-  const room = innerHeight - panel.height - 8;
-  const by = top < 0 || bottom - top > room ? top : Math.max(0, bottom - room);
-  if (by) scrollBy({ top: by, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-}
-
-document.addEventListener("click", ({ target }) => {
-  const button = target.closest("button");
-  if (!button) return;
-  const { flow: f, part: p, step: s, move } = button.dataset;
-  if (f) [flow, step, part] = [f, 0, null];
-  else if (p) part = p === part ? null : p;
-  else if (s) step = +s;
-  else if (move) step += +move;
-  const inPanel = $("panel").contains(button);
-  render();
-  reveal();
-  // The panel was redrawn, so put keyboard focus back where it was.
-  if (inPanel) (document.querySelector(s ? `[data-step="${s}"]` : f ? `#flows [data-flow="${f}"]` : `[data-move="${move}"]:enabled`) ?? document.querySelector("[data-step][aria-current]"))?.focus({ preventScroll: true });
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) show(button.dataset);
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && part) { part = null; render(); } });
-
-// Finds a path for every line through the gaps between boxes, so moving or adding parts needs no hand-drawing.
-const GRID = 8;
-function route() {
-  const origin = $("map").getBoundingClientRect();
-  const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top }; };
-  const W = Math.floor(origin.width / GRID) + 1, H = Math.floor(origin.height / GRID) + 1;
-  const boxOf = (id) => rect(document.querySelector(`[data-part="${id}"], [data-group="${id}"]`));
-  const cost = new Float64Array(W * H).fill(1);
-  const near = (r, gap, x, y) => x > r.l - gap && x < r.r + gap && y > r.t - gap && y < r.b + gap;
-  const each = (visit) => { for (let n = 0; n < W * H; n++) visit(n, (n % W) * GRID, Math.floor(n / W) * GRID); };
-
-  document.querySelectorAll(".group").forEach((g) => { const r = rect(g); each((n, x, y) => { if (near(r, 4, x, y) && !near(r, -4, x, y)) cost[n] += 3; }); });
-  // Titles get extra room, so a number on a passing line doesn't touch them.
-  document.querySelectorAll(".part, .group h3").forEach((el) => { const r = rect(el), gap = el.matches("h3") ? 12 : 6; each((n, x, y) => { if (near(r, gap, x, y)) cost[n] = Infinity; }); });
-
-  // Directions: 0 right, 1 down, 2 left, 3 up. A port is a grid point just outside a box, facing away from it.
-  const moves = [1, W, -1, -W];
-  const ports = (r) => {
-    const found = new Map(), m = 12, lo = 6, hi = 6 + GRID;
-    each((n, x, y) => {
-      if (cost[n] === Infinity) return;
-      const across = y > r.t + m && y < r.b - m, along = x > r.l + m && x < r.r - m;
-      if (across && x >= r.r + lo && x < r.r + hi) found.set(n, { dir: 0, at: [r.r, y] });
-      if (across && x <= r.l - lo && x > r.l - hi) found.set(n, { dir: 2, at: [r.l, y] });
-      if (along && y >= r.b + lo && y < r.b + hi) found.set(n, { dir: 1, at: [x, r.b] });
-      if (along && y <= r.t - lo && y > r.t - hi) found.set(n, { dir: 3, at: [x, r.t] });
-    });
-    return found;
-  };
-
-  routes = {};
-  for (const [key, [a, b]] of pairs) {
-    const from = ports(boxOf(a)), to = ports(boxOf(b));
-    const best = new Map(), queue = [];
-    const push = (state, total, prev) => { if (total < (best.get(state)?.total ?? Infinity)) { best.set(state, { total, prev }); (queue[Math.round(total)] ??= []).push(state); } };
-    from.forEach((p, n) => push(n * 4 + p.dir, cost[n]));
-    let end;
-    search: for (let c = 0; c < queue.length; c++) for (const state of queue[c] ?? []) {
-      const { total } = best.get(state);
-      if (Math.round(total) !== c) continue;
-      const n = state >> 2, dir = state & 3;
-      if (to.get(n)?.dir === (dir + 2) % 4) { end = state; break search; }
-      moves.forEach((move, d) => {
-        const next = n + move, x = n % W;
-        if (d === (dir + 2) % 4 || (d === 0 && x === W - 1) || (d === 2 && x === 0) || cost[next] === undefined || cost[next] === Infinity) return;
-        push(next * 4 + d, total + cost[next] + (d === dir ? 0 : 5), state);
-      });
-    }
-    if (end === undefined) { console.error("No room for a line:", key); continue; }
-    const cells = [];
-    for (let s = end; s !== undefined; s = best.get(s).prev) cells.unshift(s >> 2);
-    routes[key] = [from.get(cells[0]).at, ...cells.map((n) => [(n % W) * GRID, Math.floor(n / W) * GRID]), to.get(cells.at(-1)).at];
-    // Keep later lines from running on top of this one.
-    for (const n of cells) for (const [d, extra] of [[0, 14], [1, 4], [-1, 4], [W, 4], [-W, 4]]) if (n + d in cost) cost[n + d] += extra;
-  }
-}
-
-function pathData(points) {
-  const corners = points.filter(([x, y], i) => { const p = points[i - 1], n = points[i + 1]; return !p || !n || (n[0] - x) * (y - p[1]) !== (x - p[0]) * (n[1] - y); });
-  const toward = ([x, y], [u, v]) => { const d = Math.hypot(u - x, v - y) || 1, k = Math.min(5, d / 2) / d; return [x + (u - x) * k, y + (v - y) * k]; };
-  return corners.map((c, i) => (i === 0 ? `M${c}` : i === corners.length - 1 ? `L${c}` : `L${toward(c, corners[i - 1])}Q${c} ${toward(c, corners[i + 1])}`)).join("");
-}
-
-function draw() {
-  $("flyer")?.remove();
-  const steps = part ? [] : flows[flow].steps;
-  const line = (points, cls = "", from, to) => `<path d="${pathData(points)}" class="${cls}" ${from ? 'marker-start="url(#tip)"' : ""} ${to ? 'marker-end="url(#tip)"' : ""}/>`;
-  const quiet = [], loud = [], badges = [];
-  const used = [...pairs].filter(([key, pair]) => routes[key] && (part ? pair.includes(part) : steps.some((s) => s.length === 3 && keyOf(s[0], s[1]) === key)));
-
-  for (const [key, points] of Object.entries(routes)) quiet.push(line(points));
-  for (const [key, [a]] of used) {
-    const mine = steps.filter((s) => s.length === 3 && keyOf(s[0], s[1]) === key);
-    loud.push(line(routes[key], mine.includes(steps[step]) ? "on now" : "on", mine.some((s) => s[0] !== a), mine.some((s) => s[0] === a)));
-  }
-
-  const placed = [], perBox = {}, origin = $("map").getBoundingClientRect();
-  steps.forEach((s, i) => {
-    let spot;
-    if (s.length === 2) {
-      const r = document.querySelector(`[data-part="${s[0]}"]`).getBoundingClientRect();
-      spot = [r.right - origin.left - 12 - 22 * (perBox[s[0]] = (perBox[s[0]] ?? -1) + 1), r.top - origin.top];
-    } else {
-      // Sit near the middle of the line, away from other numbers and other lines.
-      const key = keyOf(s[0], s[1]), points = routes[key];
-      if (!points) return;
-      const others = used.filter(([k]) => k !== key).flatMap(([k]) => routes[k]);
-      const gap = (list, [x, y], cap) => Math.min(cap, ...list.map(([u, v]) => Math.hypot(u - x, v - y)));
-      const score = (p, j) => gap(placed, p, 22) * 5 + gap(others, p, 14) * 2 + gap([points[0], points.at(-1)], p, 18) * 3 - Math.abs(j - points.length / 2) * 0.3;
-      spot = points.reduce((top, p, j) => (score(p, j) > top.score ? { p, score: score(p, j) } : top), { score: -Infinity }).p;
-    }
-    placed.push(spot);
-    badges.push(`<g class="${i === step ? "now" : ""}" transform="translate(${spot})"><circle r="9"/><text y="4">${i + 1}</text></g>`);
-  });
-  $("lines").innerHTML = `<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z"/></marker></defs>${quiet.join("")}${loud.join("")}${badges.join("")}`;
-
-  // A butterfly flies the current step.
-  const now = steps[step];
-  const points = now?.length === 3 && routes[keyOf(now[0], now[1])];
-  if (points) $("map").insertAdjacentHTML("beforeend", `<span id="flyer" aria-hidden="true" style="offset-path:path('${pathData(now[0] < now[1] ? points : points.toReversed())}')">🦋</span>`);
-}
-
-render();
-new ResizeObserver(() => { route(); draw(); }).observe($("map"));
+show({ flow: "open" });
 </script>
 </body>
 </html>

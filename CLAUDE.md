@@ -8,6 +8,14 @@ One personal app for one person: todos now, money and journaling next. Used on a
 
 - Simple and concise wins: fewest files, dependencies and lines that do the job properly.
 - UI: minimal and sleek, with a little whimsy. It must work at phone width, and in light and dark mode.
+- Whimsy means one playful touch on an otherwise quiet screen, like the garden in Todos.
+- Docs are declarative and high level. If a page needs explaining, it's too complicated.
+
+## Working with the owner
+
+- For a new feature, ask about the product decisions that matter before designing it.
+- Let them try it locally first. Commit and push only when they say so.
+- Give setup instructions as plain, numbered steps.
 
 ## Documentation is part of the work
 
@@ -15,7 +23,7 @@ A change isn't finished until the docs match it. Update them in the same commit.
 
 | File | Covers | Update when |
 | --- | --- | --- |
-| `docs/architecture.html` | Interactive map of how everything connects: client, server, database, auth, MCP, notifications, schedules, deploys | A part, connection, route, table, schedule, env var or outside service changes |
+| `docs/architecture.html` | One simple picture of how the live app works, with its main flows. No dev setup, deploys or settings | A part, connection, flow or outside service changes |
 | `docs/<feature>.html` | How one feature works and what it's meant to do | That feature's behaviour changes |
 | `README.md` | Setup and everyday commands | Setup or commands change |
 | `CLAUDE.md` | These rules | A convention changes |
@@ -45,6 +53,11 @@ A change isn't finished until the docs match it. Update them in the same commit.
 - `.env.local` points at Neon's `dev` branch. Test there, and delete only the rows you created.
 - After editing the schema: `npm run db:generate`, then `npm run db:migrate`.
 - `production` holds real data. Migrate it only when the owner says to ship, and before pushing code that needs it, because pushing to `main` deploys.
+- To migrate production, using the Neon CLI:
+  1. `PROD=$(neon connection-string production)`. Never print it.
+  2. Check that its host isn't the one in `.env.local`.
+  3. `DATABASE_URL_UNPOOLED="$PROD" npm run db:migrate`
+  4. `neon branches schema-diff production dev` should show no differences.
 
 ## Before calling something done
 

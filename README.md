@@ -9,7 +9,7 @@ One personal app for everything, on laptop and phone.
 
 Open these in a browser:
 
-- `docs/architecture.html`: how everything connects
+- `docs/architecture.html`: how the live app works
 - `docs/todos.html`: how Todos works
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
