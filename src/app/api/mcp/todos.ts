@@ -1,13 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createTodo, deleteTodo, listTodos, updateTodo } from "@/lib/todos";
+import * as db from "@/lib/todos";
 
 const id = z.int32().positive();
-const title = z.string().trim().min(1);
+const hasChange = (values: object) => Object.entries(values).some(([key, value]) => key !== "id" && value !== undefined);
+const needsChange = "Pass at least one field to change";
+
+const adds = { destructiveHint: false, openWorldHint: false };
+const changes = { destructiveHint: true, idempotentHint: true, openWorldHint: false };
 
 // Thrown errors reach the client as MCP error results.
 function result(data: object | undefined) {
-  if (!data) throw new Error("No todo with that id");
+  if (!data) throw new Error("Nothing with that id");
   return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
 }
 
@@ -15,42 +19,62 @@ export function registerTodoTools(server: McpServer) {
   server.registerTool(
     "list_todos",
     {
-      description: "List todos, open ones first. Pass done to get only completed (true) or open (false) ones.",
+      description: "List todos with their subtasks. Pass done to get only completed (true) or open (false) ones.",
       inputSchema: z.object({ done: z.boolean().optional() }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async ({ done }) => result(await listTodos(done)),
+    async ({ done }) => result(await db.listTodos(done)),
   );
 
   server.registerTool(
     "add_todo",
-    {
-      description: "Add an open todo.",
-      inputSchema: z.object({ title }),
-      annotations: { destructiveHint: false, openWorldHint: false },
-    },
-    async ({ title }) => result(await createTodo(title)),
+    { description: "Add an open todo.", inputSchema: db.newTodo, annotations: adds },
+    async (values) => result(await db.createTodo(values)),
   );
 
   server.registerTool(
     "update_todo",
     {
-      description: "Rename a todo and/or mark it done or open. Omitted fields keep their value.",
-      inputSchema: z
-        .object({ id, title: title.optional(), done: z.boolean().optional() })
-        .refine((todo) => todo.title !== undefined || todo.done !== undefined, "Pass title and/or done"),
-      annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      description: "Edit a todo, or mark it done or open. Omitted fields keep their value.",
+      inputSchema: db.todoPatch.extend({ id }).refine(hasChange, needsChange),
+      annotations: changes,
     },
-    async ({ id, ...values }) => result(await updateTodo(id, values)),
+    async ({ id, ...values }) => result(await db.updateTodo(id, values)),
   );
 
   server.registerTool(
     "delete_todo",
     {
-      description: "Permanently delete a todo.",
+      description: "Permanently delete a todo and its subtasks.",
       inputSchema: z.object({ id }),
-      annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+      annotations: changes,
     },
-    async ({ id }) => result(await deleteTodo(id)),
+    async ({ id }) => result(await db.deleteTodo(id)),
+  );
+
+  server.registerTool(
+    "add_subtask",
+    { description: "Add a subtask to a todo.", inputSchema: db.newSubtask, annotations: adds },
+    async (values) => result(await db.createSubtask(values)),
+  );
+
+  server.registerTool(
+    "update_subtask",
+    {
+      description: "Rename a subtask, or mark it done or open. id is the subtask's own id.",
+      inputSchema: db.subtaskPatch.extend({ id }).refine(hasChange, needsChange),
+      annotations: changes,
+    },
+    async ({ id, ...values }) => result(await db.updateSubtask(id, values)),
+  );
+
+  server.registerTool(
+    "delete_subtask",
+    {
+      description: "Permanently delete a subtask. id is the subtask's own id.",
+      inputSchema: z.object({ id }),
+      annotations: changes,
+    },
+    async ({ id }) => result(await db.deleteSubtask(id)),
   );
 }
