@@ -23,6 +23,7 @@ export async function GET(request: Request) {
         body: due.map((todo) => todo.title).join("\n").slice(0, 500),
         tag: `due-${today}`,
         url: "/",
+        badge: due.length,
         ttl: ((24 - hour) * 60 - minute) * 60, // Until midnight.
       })
     : 0;

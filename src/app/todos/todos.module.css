@@ -98,12 +98,6 @@
   border-bottom: 1px solid var(--border);
 }
 
-.item fieldset {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-}
-
 .line {
   display: flex;
   align-items: center;

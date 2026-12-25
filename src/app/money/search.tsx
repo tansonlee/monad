@@ -1,9 +1,8 @@
-import Form from "next/form";
-import Link from "next/link";
+import { Go, go } from "@/components/go";
 import type { Contribution } from "@/lib/money";
 import { searcher } from "@/lib/search";
 import { allCategories } from "@/lib/sorting";
-import type { Item } from "@/lib/transactions";
+import type { Item } from "@/lib/items";
 import { nameOf } from "./bars";
 import { Filter } from "./filter";
 import { Contributions, ItemRow, Revealed } from "./item";
@@ -18,13 +17,18 @@ type Props = {
   items: Item[]; // Newest first.
   contributions: Contribution[];
   today: string;
-  params: Record<string, string | string[] | undefined>;
+  params: URLSearchParams;
   children?: React.ReactNode;
 };
 
+function pick(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  go(`/money?${new URLSearchParams([...new FormData(event.currentTarget)] as [string, string][])}`);
+}
+
 /** Every transaction. Shows the last 7 days until you search or pick a category, which looks at all of them. */
 export function Search({ items, contributions, today, params, children }: Props) {
-  const text = (name: string) => (typeof params[name] === "string" ? params[name] : "");
+  const text = (name: string) => params.get(name) ?? "";
   const [month, search, category, sort] = [text("month"), text("search").trim(), text("category"), text("sort")];
   const narrowed = Boolean(search || category);
   const when = narrowed && text("when") === "any" ? "" : text("when");
@@ -41,14 +45,14 @@ export function Search({ items, contributions, today, params, children }: Props)
       (!category || [item.category, item.state, item.move].some((value) => value === category)),
   );
   if (sort === "amount") found.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-  const shown = params.all ? found : found.slice(0, pageSize);
+  const shown = params.has("all") ? found : found.slice(0, pageSize);
   return (
     <section id="transactions">
       <Revealed key={`${when}|${category}`} now={Boolean(category)}>
         Transactions
         {children}
       </Revealed>
-      <Form key={[month, search, when, category, sort].join("|")} action="/money" scroll={false} className={styles.search}>
+      <form key={[month, search, when, category, sort].join("|")} className={styles.search} onSubmit={pick}>
         {month && <input type="hidden" name="month" value={month} />}
         <input name="search" type="search" placeholder="Name, price, date…" aria-label="Search" defaultValue={search} />
         <Filter name="when" aria-label="When" defaultValue={when}>
@@ -75,7 +79,7 @@ export function Search({ items, contributions, today, params, children }: Props)
           <option value="">Newest</option>
           <option value="amount">Largest</option>
         </Filter>
-      </Form>
+      </form>
       {found.length + paidIn.length === 0 && <p className={styles.quiet}>Nothing here.</p>}
       {paidIn.length > 0 && <Contributions items={paidIn} today={today} />}
       <ul>
@@ -85,9 +89,9 @@ export function Search({ items, contributions, today, params, children }: Props)
       </ul>
       {shown.length < found.length && (
         <p className={styles.quiet}>
-          <Link href={{ pathname: "/money", query: { month, search, when, category, sort, all: 1 } }} scroll={false}>
+          <Go href={`/money?${new URLSearchParams({ month, search, when, category, sort, all: "1" })}`}>
             Show all {found.length}
-          </Link>
+          </Go>
         </p>
       )}
     </section>

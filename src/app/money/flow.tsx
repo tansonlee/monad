@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { Go } from "@/components/go";
 import { moneyFlow } from "@/lib/flow";
 import { categories, type Category } from "@/lib/sorting";
-import type { Month } from "@/lib/transactions";
+import type { Month } from "@/lib/items";
 import { wholeDollars } from "./dollars";
 import styles from "./money.module.css";
 
@@ -36,9 +36,9 @@ export function Flow({ month, paidIn, picked, linkTo }: Props) {
         return (
           <li key={name} style={{ height: rem(room) }}>
             {of ? (
-              <Link href={linkTo(of)} scroll={false} aria-current={of === picked || undefined}>
+              <Go href={linkTo(of)} aria-current={of === picked || undefined}>
                 {text}
-              </Link>
+              </Go>
             ) : (
               <div>{text}</div>
             )}
@@ -59,9 +59,9 @@ export function Flow({ month, paidIn, picked, linkTo }: Props) {
               <path d={path} data-kind={kind} vectorEffect="non-scaling-stroke" data-off={(lit && of !== picked) || undefined} />
             );
             return of ? (
-              <Link key={`${name}${i}`} href={linkTo(of)} scroll={false} tabIndex={-1}>
+              <Go key={`${name}${i}`} href={linkTo(of)} tabIndex={-1}>
                 {band}
-              </Link>
+              </Go>
             ) : (
               <g key={`${name}${i}`}>{band}</g>
             );

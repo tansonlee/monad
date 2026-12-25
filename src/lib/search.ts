@@ -1,4 +1,4 @@
-import type { Item } from "@/lib/transactions";
+import type { Item } from "@/lib/items";
 
 type Match = (item: Item) => boolean;
 

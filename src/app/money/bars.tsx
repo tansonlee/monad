@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Go } from "@/components/go";
 import { shortDollars } from "./dollars";
 import styles from "./money.module.css";
 
@@ -44,15 +44,14 @@ export function Bars({ label, bars, thisMonth, selected, onPick }: Props) {
                 {bar}
               </button>
             ) : (
-              <Link
+              <Go
                 href={`/money?month=${month}`}
-                scroll={false}
                 aria-current={current}
                 aria-label={text}
                 title={text}
               >
                 {bar}
-              </Link>
+              </Go>
             )}
           </li>
         );

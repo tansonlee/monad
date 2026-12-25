@@ -7,7 +7,15 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Monad",
   description: "One app for everything",
-  appleWebApp: { capable: true, title: "Monad" },
+  appleWebApp: {
+    capable: true,
+    title: "Monad",
+    // Shown while the app opens. An iPhone only uses one made for its exact screen: this is 402 × 874, as on iPhone 18 Pro.
+    startupImage: ["light", "dark"].map((mode) => ({
+      url: `/launch-${mode}.png`,
+      media: `(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: ${mode})`,
+    })),
+  },
 };
 
 export const viewport: Viewport = {

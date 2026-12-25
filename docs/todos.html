@@ -147,25 +147,23 @@ const behaviours = [
     "It sets the due date to today, replacing any date that was there. That’s all it does.",
     "The app hides it on todos that are done, due or overdue, because they don’t need it.",
   ]],
-  ["Instant updates and failed saves", [
-    "Changes show right away, then save in the background. A new todo can’t be edited until it has saved.",
-    "If a save fails, the change is undone and you see “That didn’t save. Please try again.” That message goes away after the next save that works.",
-    "If a new todo fails to save, its title goes back in the box, unless you’ve started typing another. Its date and Today choice need setting again.",
-    "If you’ve been signed out, saving takes you to the sign-in page.",
+  ["Instant updates", [
+    "Changes show right away, then save in the background. Without a connection they wait on your device. See <a href=\"offline.html\">Offline</a>.",
+    "If you’ve been signed out, saving takes you to the sign-in page, and the change is sent after you sign in.",
   ]],
   ["What counts as “today”", [
-    "On the page, it’s the date where you are. Vercel works out your time zone from your internet connection, so a VPN can change it. On your own computer, it’s the computer’s time zone.",
+    "On the page, it’s the date on your device.",
     "For reminders, it’s always the date in Toronto. When you travel, the two can differ.",
   ]],
   ["Coming back to the app", [
-    "Returning to the app or tab fetches the latest todos and the current date. That’s how changes from agents or your other devices appear.",
+    "Returning to the app or tab, or getting back online, fetches the latest todos and the current date. That’s how changes from agents or your other devices appear.",
     "A page left open and in view doesn’t update by itself. Saving any change also refreshes it.",
   ]],
   ["The 8pm reminder", [
     "One notification lists every open todo that’s due that day or overdue. Overdue ones come back every evening. If there are none, nothing is sent.",
     "You turn it on for each device, at the bottom of the sidebar, or by tapping the sun or moon on a phone. A test notification checks that it works. The same switch turns on Money’s 9pm reminder.",
     "On iPhone, it only works from the app on your Home Screen.",
-    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos.",
+    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos. It also puts the number due on the app’s icon.",
     "Signing out turns it off on that device.",
   ]],
 ];
@@ -191,7 +189,7 @@ const data = {
   intro: "Two tables hold the todos. A third holds the devices that get reminders.",
   tables: [
     { name: "todos", about: "One row per todo", columns: [
-      { name: "id", type: "number", key: true, use: "Set by the database" },
+      { name: "id", type: "number", key: true, use: "A random number, picked by the device that adds it" },
       { name: "title", type: "text", use: "What to do" },
       { name: "notes", type: "text", use: "Blank until you write some" },
       { name: "due_date", type: "date", empty: true, use: "A day, with no time" },
@@ -200,7 +198,7 @@ const data = {
       { name: "created_at", type: "date and time", use: "For sorting by newest" },
     ] },
     { name: "subtasks", about: "One todo has many subtasks. Deleting a todo deletes its subtasks.", columns: [
-      { name: "id", type: "number", key: true, use: "Set by the database" },
+      { name: "id", type: "number", key: true, use: "Picked the same way, but always after the todo’s other steps" },
       { name: "todo_id", type: "number", link: "todos.id", use: "The todo it belongs to" },
       { name: "title", type: "text", use: "The step to do" },
       { name: "done", type: "yes/no", use: "Ticked or not" },
@@ -215,8 +213,8 @@ const data = {
 
 const files = [
   ["src/app/page.tsx", "The page. Todos is the home page"],
-  ["src/app/todos/", "Its components, and the server actions that save changes"],
-  ["src/components/", "What pages share: Mo and the scene, the plants, the nav, reminders and signing out"],
+  ["src/app/todos/", "Its components"],
+  ["src/components/", "What pages share: the store that keeps and sends changes, Mo and the scene, the plants, the nav, reminders and signing out"],
   ["src/lib/todos.ts", "Queries and input rules, shared by the app and MCP"],
   ["src/lib/dates.ts", "Which day it is, and friendly dates"],
   ["src/lib/push.ts", "Saves devices and sends notifications"],
@@ -224,7 +222,7 @@ const files = [
   ["src/app/api/mcp/todos.ts", "The MCP tools"],
   ["src/app/api/reminders/route.ts", "The evening reminder"],
   ["vercel.json", "Runs the reminder at 8pm Toronto time"],
-  ["public/sw.js", "Shows notifications, even when the app is closed"],
+  ["public/sw.js", "Shows notifications, even when the app is closed, and opens the app offline"],
 ];
 
 /* ---------- Rendering: rarely needs to change. ---------- */

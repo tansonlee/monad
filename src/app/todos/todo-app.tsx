@@ -1,20 +1,18 @@
 "use client";
 
-import { type FormEvent, useEffect, useOptimistic, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Scene } from "@/components/scene";
 import { plantFor } from "@/components/plants";
-import { useSave } from "@/components/use-save";
-import { dayOf } from "@/lib/dates";
-import type { Todo } from "@/lib/todos";
-import { addTodo, editTodo } from "./actions";
+import { change, useStore } from "@/components/store";
+import { newId, type Todo } from "@/lib/changes";
+import { dayOf, today as findToday } from "@/lib/dates";
 import { DueDate } from "./due-date";
-import { type Patch, TodoItem } from "./todo-item";
+import { TodoItem } from "./todo-item";
 import scene from "@/components/scene.module.css";
 import styles from "./todos.module.css";
 
-export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: string; timeZone: string }) {
-  const { failed, save } = useSave();
-  const [todos, applyUpdate] = useOptimistic(items, (list: Todo[], update: (list: Todo[]) => Todo[]) => update(list));
+export function TodoApp() {
+  const { todos } = useStore().data;
   const [added, setAdded] = useState(0);
   const [byDate, setByDate] = useState(true);
   const [openId, setOpenId] = useState<number>();
@@ -30,20 +28,9 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     return () => document.removeEventListener("click", onClick, true);
   }, []);
 
-  /** Shows a change right away, then saves it. A failed save reverts by itself. */
-  const run = (update: (list: Todo[]) => Todo[], work: () => Promise<void>) =>
-    save(async () => {
-      applyUpdate(update);
-      await work();
-    });
-
-  function patch(todo: Todo, values: Patch) {
-    const completedAt = values.done === undefined ? todo.completedAt : values.done ? new Date() : null;
-    run(
-      (list) => list.map((t) => (t.id === todo.id ? { ...t, ...values, completedAt } : t)),
-      () => editTodo(todo.id, values),
-    );
-    if (values.done !== undefined) setBloomed(values.done ? todo : undefined);
+  function finish(todo: Todo, done: boolean) {
+    change({ type: "editTodo", id: todo.id, values: { done } });
+    setBloomed(done ? todo : undefined);
   }
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -52,31 +39,23 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     const data = new FormData(form);
     const title = String(data.get("title")).trim();
     if (!title) return;
-    const values = { title, dueDate: String(data.get("dueDate") ?? "") || (data.has("today") ? today : null) };
-    const draft = { ...values, id: -Date.now(), notes: "", done: false, completedAt: null, createdAt: new Date(), subtasks: [] };
-    const input = form.querySelector("input")!;
-    run(
-      (list) => [...list, draft],
-      () =>
-        addTodo(values).catch((error) => {
-          input.value ||= title; // So it doesn't have to be typed again.
-          throw error;
-        }),
-    );
+    change({ type: "addTodo", id: newId(), title, dueDate: String(data.get("dueDate") ?? "") || (data.has("today") ? findToday() : null) });
     form.reset();
     setAdded(added + 1);
-    input.focus();
+    form.querySelector("input")!.focus();
   }
 
+  if (!todos) return <Scene title="Todos" />;
+  const today = findToday();
   const open = todos.filter((t) => !t.done);
-  open.sort((a, b) => (byDate && (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")) || b.createdAt.getTime() - a.createdAt.getTime());
+  open.sort((a, b) => (byDate && (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")) || b.createdAt.localeCompare(a.createdAt));
   const isToday = (t: Todo) => t.dueDate !== null && t.dueDate <= today;
   const forToday = open.filter(isToday);
   const later = open.filter((t) => !isToday(t));
   const done = todos
     .filter((t) => t.done)
-    .sort((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0));
-  const grown = done.filter((t) => t.completedAt && dayOf(t.completedAt, timeZone) === today).reverse();
+    .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+  const grown = done.filter((t) => t.completedAt && dayOf(new Date(t.completedAt)) === today).reverse();
 
   const list = (items: Todo[], sprouted = false) => (
     <ul>
@@ -88,8 +67,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
           sprouted={sprouted}
           open={todo.id === openId}
           onToggle={() => setOpenId(todo.id === openId ? undefined : todo.id)}
-          patch={(values) => patch(todo, values)}
-          run={run}
+          onFinish={() => finish(todo, !todo.done)}
         />
       ))}
     </ul>
@@ -123,7 +101,6 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
         </div>
       </form>
 
-      {failed && <p role="alert">That didn’t save. Please try again.</p>}
       {open.length === 0 && <p className={styles.empty}>All clear.</p>}
 
       {open.length > 1 && (
@@ -162,7 +139,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
       {bloomed && (
         <div key={bloomed.id} role="status" className={styles.toast} onAnimationEnd={() => setBloomed(undefined)}>
           {plantFor(bloomed.id)} Done
-          <button onClick={() => patch(bloomed, { done: false })}>Undo</button>
+          <button onClick={() => finish(bloomed, false)}>Undo</button>
         </div>
       )}
     </>

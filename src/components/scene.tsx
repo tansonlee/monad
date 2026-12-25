@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { Connection } from "./connection";
 import { Mo } from "./mo";
 import styles from "./scene.module.css";
 
@@ -17,6 +18,7 @@ export function Scene({ title, mood, children }: Props) {
       <button className={styles.sun} popoverTarget="settings" aria-label="Settings">
         {"\u2699\uFE0E"}
       </button>
+      <Connection />
       <div className={styles.ground}>
         {children}
         <Mo mood={mood} />

@@ -1,7 +1,8 @@
 import { hasBearer } from "@/lib/bearer";
+import { toSort } from "@/lib/items";
 import { syncBanks } from "@/lib/money";
 import { notifyAll } from "@/lib/push";
-import { listItems, toSort } from "@/lib/transactions";
+import { listItems } from "@/lib/transactions";
 
 /** Called by Vercel each night. Updates the banks, then says if anything needs sorting. */
 export async function GET(request: Request) {

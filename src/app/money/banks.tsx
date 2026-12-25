@@ -1,9 +1,9 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useSave } from "@/components/use-save";
-import type { Bank } from "@/lib/money";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { isFresh, sync as reload } from "@/components/store";
+import type { Bank } from "@/lib/changes";
 import { finishLink, startLink, sync } from "./actions";
 import styles from "./money.module.css";
 
@@ -34,9 +34,10 @@ function loadPlaid() {
 function useCatchUp(banks: Bank[], update: () => void) {
   const tried = useRef(0);
   useEffect(() => {
-    const old = (time = 0) => Date.now() - time > hour;
-    const stale = banks.some(({ connection }) => connection?.ready && old(connection.syncedAt?.getTime()));
-    if (!stale || !old(tried.current)) return;
+    const old = (time: number) => Date.now() - time > hour;
+    const stale = banks.some(({ connection }) => connection?.ready && old(Date.parse(connection.syncedAt ?? "1970")));
+    // The phone's copy may be old even if the banks were read since.
+    if (!stale || !isFresh("money") || !old(tried.current)) return;
     tried.current = Date.now();
     void Promise.resolve().then(update);
   }, [banks, update]);
@@ -44,8 +45,12 @@ function useCatchUp(banks: Bank[], update: () => void) {
 
 /** Catches up quietly, for pages that don't list the banks. */
 export function CatchUp({ banks }: { banks: Bank[] }) {
-  const { busy, save } = useSave();
-  useCatchUp(banks, () => save(sync));
+  const [busy, start] = useTransition();
+  useCatchUp(banks, () =>
+    start(async () => {
+      await sync().then(() => reload("money"), () => {}); // Without a connection, it waits for another time.
+    }),
+  );
   return <span role="status">{busy && "Updating…"}</span>;
 }
 
@@ -58,6 +63,7 @@ export function Banks({ banks, real }: { banks: Bank[]; real: boolean }) {
     setProblem("");
     try {
       setProblem((await work()) ?? "");
+      await reload("money");
     } catch (error) {
       unstable_rethrow(error); // Lets the redirect to /login through.
       setProblem("Something went wrong. Reload the page before trying again.");

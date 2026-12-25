@@ -15,8 +15,6 @@ const banks: Record<string, { name: string; products: string[]; optional?: strin
 
 const hasTransactions = (institutionId: string) => banks[institutionId].products.includes("transactions");
 
-export type Bank = Awaited<ReturnType<typeof listBanks>>[number];
-
 /** Every allowed bank, with its accounts if it's connected. Never includes the access token. */
 export async function listBanks() {
   const [connected, all] = await Promise.all([
@@ -40,28 +38,6 @@ export async function listBanks() {
       accounts: all.filter((account) => account.connectionId === connection?.id),
     };
   });
-}
-
-const retirement = /ira|roth|401|403|457|keogh|pension|retirement|thrift/;
-
-/** Net worth in a few parts that always add up to it. */
-export function netWorthParts<T extends Pick<typeof accounts.$inferSelect, "type" | "subtype">>(all: T[]) {
-  const parts = new Map(["💵 Cash", "📈 Invested", "🌴 Retirement", "📦 Other", "💳 Owed"].map((name) => [name, [] as T[]]));
-  for (const account of all) {
-    const { type, subtype } = account;
-    const name =
-      type === "credit" || type === "loan"
-        ? "💳 Owed"
-        : type === "depository"
-          ? "💵 Cash"
-          : retirement.test(subtype ?? "")
-            ? "🌴 Retirement"
-            : type === "investment" || type === "brokerage"
-              ? "📈 Invested"
-              : "📦 Other";
-    parts.get(name)!.push(account);
-  }
-  return [...parts].filter(([, some]) => some.length > 0);
 }
 
 /** Net worth at the end of each day. An account that wasn't read one day keeps its last balance. */

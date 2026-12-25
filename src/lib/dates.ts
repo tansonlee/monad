@@ -1,8 +1,9 @@
 /** Where the owner lives. Keep it in step with vercel.json. */
 export const homeTimeZone = "America/Toronto";
 
-/** The calendar day in a time zone, as YYYY-MM-DD. */
-export const dayOf = (date: Date, timeZone: string) => date.toLocaleDateString("en-CA", { timeZone });
+/** The calendar day in a time zone, as YYYY-MM-DD. Leave it out for where you are now. */
+export const dayOf = (date: Date, timeZone?: string) => date.toLocaleDateString("en-CA", { timeZone });
+export const today = (timeZone?: string) => dayOf(new Date(), timeZone);
 
 /** "today", "tomorrow", "3 days ago", or "Mar 4" when it's a week or more away. */
 export function friendlyDate(day: string, today: string) {

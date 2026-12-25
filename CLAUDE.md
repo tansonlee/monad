@@ -38,15 +38,18 @@ A change isn't finished until the docs match it. Update them in the same commit.
 ## How the code is organised
 
 - `src/db/schema.ts`: all tables. `src/lib/<feature>.ts`: queries and zod schemas, shared by the web app and MCP.
-- `src/app/<feature>/`: page, components and server actions. Todos is the home page, so its page is `src/app/page.tsx`. Sections in the nav come from `src/lib/sections.ts`.
+- Everything works offline. Pages are static and hold no data: components read it from `src/components/store.ts`, and save by calling `change()`. A new kind of change needs three things: its schema and saving in `src/lib/sync.ts`, how it looks in `src/lib/changes.ts`, and being safe to send twice. Server actions are only for what needs a connection, such as banks.
+- `src/lib/changes.ts`, `items.ts`, `sorting.ts` and others without a database import also run in the browser. Keep it that way.
+- `src/app/<feature>/`: page and components. Todos is the home page, so its page is `src/app/page.tsx`. Sections in the nav come from `src/lib/sections.ts`.
 - `src/components/`: what features share. Every page starts with a `Scene`. The app is one garden, day or night: use the colours in `globals.css`, and let new things grow, bloom or be gathered like the rest.
 - `src/app/api/mcp/<feature>.ts`: a feature's MCP tools, registered in `route.ts`.
 
 ## Security
 
 - `src/proxy.ts` makes everything private by default. Anything exempted there must do its own check.
-- The proxy isn't enough: server actions can be called through public pages. Every action, and every component that loads private data, calls `requireUser()` first.
+- The proxy isn't enough: server actions can be called through public pages. Every action, and every component that loads private data, calls `requireUser()` first. Routes for signed-in devices, like `/sync`, check `getUser()`.
 - Routes for machines check a bearer key with `hasBearer()`, which refuses everything if the key isn't set.
+- Pages are kept on the device, so never put private data in one.
 - Never commit secrets. Add new env vars to `.env.example` with blank values.
 
 ## Database
@@ -63,5 +66,5 @@ A change isn't finished until the docs match it. Update them in the same commit.
 ## Before calling something done
 
 - `npm run build` and `npm run lint` pass.
-- Try it in a real browser at phone and laptop sizes, and look at the result.
+- Try it in a real browser at phone and laptop sizes, and look at the result. Also try it with the server stopped.
 - When testing that something is blocked, also show that the same request works when it's allowed.

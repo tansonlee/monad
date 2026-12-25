@@ -26,7 +26,7 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
   useEffect(() => {
     async function check(): Promise<State> {
       if (!isSupported()) return "unsupported";
-      const worker = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+      const worker = await navigator.serviceWorker.ready;
       const subscription = await worker.pushManager.getSubscription();
       if (!subscription) return "off";
       await saveDevice(toSaved(subscription)); // In case the server lost track of it.

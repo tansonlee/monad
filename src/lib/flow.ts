@@ -1,4 +1,4 @@
-import type { Month } from "./transactions";
+import type { Month } from "./items";
 
 /** What a band is, which decides its look. `of` picks its transactions: a category, state, move or "401k". */
 type Band = { name: string; kind: "spend" | "rent" | "moved" | "plain" | "unsorted" | "rest"; cents: number; of?: string };

@@ -61,7 +61,7 @@ const columns = [
     timer: { icon: "⏰", name: "Evening timers", sub: "Vercel schedule", what: "Scheduled jobs on Vercel. They call Monad every evening, Toronto time: at 8pm for todos and 9pm for money.", lock: "They need their own secret key." },
   }],
   ["Monad server", {
-    pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Loads each page and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
+    pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Sends each page, then your data, and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
     tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
     reminders: { icon: "🌙", name: "Reminders", sub: "/api/reminders", what: "Looks for unfinished todos that are due or overdue. If there are any, it sends a notification to your devices.", lock: "It refuses any request without the timers’ key." },
     sync: { icon: "🌰", name: "Money sync", sub: "/api/money-sync", what: "Brings in the latest balances and transactions from your banks. If any need sorting, it sends one notification.", lock: "It refuses any request without the timers’ key. Opening Money runs the same update, once you’re signed in." },
@@ -77,22 +77,22 @@ const columns = [
 // Each step is [box, what happens there].
 const flows = {
   open: { name: "Opening Todos", steps: [
-    ["you", "You open Todos. Your browser sends its sign-in cookie along."],
-    ["pages", "The server checks the cookie. Without a valid one, you go to the sign-in page."],
+    ["you", "You open Todos. The copy kept on your device appears straight away, even offline."],
+    ["pages", "Your device asks for the latest. The server checks your sign-in cookie. Without a valid one, you go to the sign-in page."],
     ["database", "The server loads your todos and their subtasks."],
-    ["you", "Your list appears. It refreshes whenever you come back to the app."],
+    ["you", "Your list updates. It does this whenever you come back to the app."],
   ] },
   change: { name: "Changing a todo", steps: [
-    ["you", "You tick a todo. The screen updates right away, before it’s saved."],
+    ["you", "You tick a todo. The screen updates right away, and the change waits on your device until it can be sent."],
     ["pages", "The server checks that you’re signed in and that the change makes sense."],
     ["database", "The change is saved."],
-    ["you", "You see the saved list. If saving failed, the change is undone and you’re told."],
+    ["you", "Your device hears that it’s saved, and stops keeping it."],
   ] },
   journal: { name: "Writing in the journal", steps: [
     ["you", "You write. A moment after you stop, your words are sent."],
     ["pages", "The server checks that you’re signed in."],
     ["database", "They’re saved, unless that day was changed somewhere else since you opened it."],
-    ["you", "You see “Saved”. If the connection dropped, it keeps trying while the page is open."],
+    ["you", "You see “Saved”. If the connection dropped, your words stay on your device and it keeps trying."],
   ] },
   signin: { name: "Signing in", steps: [
     ["you", "You press “Sign in with Google”."],
@@ -129,7 +129,7 @@ const flows = {
   ] },
 };
 
-const features = [["todos.html", "Todos"], ["money.html", "Money"], ["journal.html", "Journal"]];
+const features = [["todos.html", "Todos"], ["money.html", "Money"], ["journal.html", "Journal"], ["offline.html", "Offline"]];
 
 // ---------- Drawing ----------
 

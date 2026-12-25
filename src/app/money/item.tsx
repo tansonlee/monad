@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSave } from "@/components/use-save";
+import { useState } from "react";
+import { change, itemsOf, useStore } from "@/components/store";
 import { friendlyDate } from "@/lib/dates";
+import { findPurchases, type Item } from "@/lib/items";
 import type { Contribution } from "@/lib/money";
 import { allCategories, categories } from "@/lib/sorting";
-import type { Item } from "@/lib/transactions";
-import { findPurchases, payBack, renameItem, resetItem, sortItem } from "./actions";
+import type { NewChange } from "@/lib/sync";
 import { dollars } from "./dollars";
 import styles from "./money.module.css";
 
@@ -35,7 +35,6 @@ export function Details({ item, today }: { item: Item; today: string }) {
 /** A transaction in a list. Tap it to change what it was. */
 export function ItemRow({ item, today }: { item: Item; today: string }) {
   const [open, setOpen] = useState(false);
-  const { busy, failed, save } = useSave();
   return (
     <li className={styles.item}>
       <button className={styles.line} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -45,16 +44,12 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
         <Editor
           item={item}
           today={today}
-          busy={busy}
-          onSave={(work) =>
-            save(async () => {
-              await work();
-              setOpen(false);
-            })
-          }
+          onSave={(made) => {
+            change(made);
+            setOpen(false);
+          }}
         />
       )}
-      {failed && <p className={styles.late}>That didn’t save. Please try again.</p>}
     </li>
   );
 }
@@ -125,12 +120,11 @@ export function Picked({ title, items, today, children }: PickedProps) {
 type EditorProps = {
   item: Item;
   today: string;
-  busy?: boolean;
-  onSave: (work: () => Promise<void>, label: string, madeRule: boolean) => void;
+  onSave: (made: NewChange, label: string, madeRule: boolean) => void;
 };
 
 /** Says what a transaction was: a category or, for money in, the purchase it pays back. */
-export function Editor({ item, today, busy = false, onSave }: EditorProps) {
+export function Editor({ item, today, onSave }: EditorProps) {
   const [always, setAlways] = useState(false);
   return (
     <div className={styles.editor}>
@@ -153,8 +147,7 @@ export function Editor({ item, today, busy = false, onSave }: EditorProps) {
         <Purchases
           item={item}
           today={today}
-          busy={busy}
-          onPick={(purchase) => onSave(() => payBack(item.id, purchase.id), `pays back ${purchase.name}`, false)}
+          onPick={(purchase) => onSave({ type: "payBack", id: item.id, purchaseId: purchase.id }, `pays back ${purchase.name}`, false)}
         />
       )}
       <div className={styles.chips} role="group" aria-label="Category">
@@ -163,10 +156,9 @@ export function Editor({ item, today, busy = false, onSave }: EditorProps) {
           .map((category) => (
             <button
               key={category}
-              disabled={busy}
               aria-pressed={item.category === category}
               data-last={item.lastPick === category || undefined}
-              onClick={() => onSave(() => sortItem(item.id, category, always), category, always)}
+              onClick={() => onSave({ type: "sort", id: item.id, category, always }, category, always)}
             >
               <span aria-hidden>{categories[category]}</span>
               {category}
@@ -178,7 +170,7 @@ export function Editor({ item, today, busy = false, onSave }: EditorProps) {
         Always do this for “{groupOf(item)}”
       </label>
       {item.state === "yours" && (
-        <button className={styles.reset} disabled={busy} onClick={() => onSave(() => resetItem(item.id, item.rule), "reset", false)}>
+        <button className={styles.reset} onClick={() => onSave({ type: "reset", id: item.id, alsoRule: item.rule }, "reset", false)}>
           {item.rule ? `Stop always using ${item.category}` : "Undo my choice"}
         </button>
       )}
@@ -191,7 +183,6 @@ const groupOf = (item: Item) => (item.renamedAll ? item.name : item.bankName);
 
 function Rename({ item }: { item: Item }) {
   const [open, setOpen] = useState(false);
-  const { busy, failed, save } = useSave();
   if (!open) {
     return (
       <button className={styles.reset} onClick={() => setOpen(true)}>
@@ -202,43 +193,27 @@ function Rename({ item }: { item: Item }) {
   return (
     <form
       className={styles.rename}
-      action={(form) =>
-        save(async () => {
-          await renameItem(item.id, String(form.get("name")), form.has("always"));
-          setOpen(false);
-        })
-      }
+      action={(form) => {
+        change({ type: "rename", id: item.id, to: String(form.get("name")).trim(), always: form.has("always") });
+        setOpen(false);
+      }}
     >
       <input name="name" aria-label="Name" defaultValue={item.name} placeholder={item.bankName} maxLength={100} autoFocus />
-      <button disabled={busy}>Save</button>
+      <button>Save</button>
       <label>
         <input type="checkbox" name="always" defaultChecked={item.renamedAll} />
         Rename everything from “{groupOf(item)}”
       </label>
-      {failed && <p className={styles.late}>That didn’t save. Please try again.</p>}
     </form>
   );
 }
 
-type PurchasesProps = { item: Item; today: string; busy: boolean; onPick: (purchase: Item) => void };
+type PurchasesProps = { item: Item; today: string; onPick: (purchase: Item) => void };
 
-function Purchases({ item, today, busy, onPick }: PurchasesProps) {
+function Purchases({ item, today, onPick }: PurchasesProps) {
   const [search, setSearch] = useState("");
-  const [found, setFound] = useState<Item[]>();
-
-  useEffect(() => {
-    let current = true; // Ignore answers to an older search.
-    const timer = setTimeout(() => {
-      findPurchases(item.id, search).then(
-        (purchases) => current && setFound(purchases),
-        () => current && setFound([]),
-      );
-    }, search ? 250 : 0);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [item.id, search]);
+  const { money } = useStore().data;
+  const found = money && findPurchases(itemsOf(money), item, search);
 
   return (
     <div>
@@ -248,7 +223,7 @@ function Purchases({ item, today, busy, onPick }: PurchasesProps) {
       </label>
       <div className={styles.purchases}>
         {found?.map((purchase) => (
-          <button key={purchase.id} className={styles.line} disabled={busy} onClick={() => onPick(purchase)}>
+          <button key={purchase.id} className={styles.line} onClick={() => onPick(purchase)}>
             <Details item={purchase} today={today} />
           </button>
         ))}

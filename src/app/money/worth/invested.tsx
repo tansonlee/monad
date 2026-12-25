@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Contribution } from "@/lib/money";
-import type { Item } from "@/lib/transactions";
+import type { Item } from "@/lib/items";
 import { Bars, nameOf } from "../bars";
 import { wholeDollars } from "../dollars";
 import { Contributions, Picked } from "../item";

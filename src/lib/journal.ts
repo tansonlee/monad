@@ -10,8 +10,6 @@ export const writing = z.object({ day, text: z.string().max(100_000), was: z.arr
 export const rating = z.object({ day, area: z.enum(allAreas), score: z.int().min(1).max(5).nullable() });
 export const ticking = z.object({ day, area: z.enum(allAreas), item: z.string().trim().min(1).max(60), on: z.boolean() });
 
-export type Entry = Awaited<ReturnType<typeof listEntries>>[number];
-
 /** Every day with something in it, newest first. */
 export async function listEntries() {
   const rows = await db.select().from(journal).orderBy(desc(journal.day));

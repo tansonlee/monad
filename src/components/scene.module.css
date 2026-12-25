@@ -39,6 +39,10 @@
   }
 }
 
+.cloud {
+  font-size: 0.875rem;
+}
+
 .hills {
   position: absolute;
   z-index: -1;

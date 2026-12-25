@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lte, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { subtasks, todos } from "@/db/schema";
+import { newId } from "@/lib/changes";
 
 const title = z.string().trim().min(1);
 
@@ -15,8 +16,6 @@ export const newTodo = fields.partial().required({ title: true });
 export const todoPatch = fields.extend({ done: z.boolean() }).partial();
 export const newSubtask = z.object({ todoId: z.int32().positive(), title });
 export const subtaskPatch = z.object({ title, done: z.boolean() }).partial();
-
-export type Todo = Awaited<ReturnType<typeof listTodos>>[number];
 
 export function listTodos(done?: boolean) {
   return db.query.todos.findMany({
@@ -35,14 +34,20 @@ export function listDue(day: string) {
     .orderBy(desc(todos.dueDate), asc(todos.id));
 }
 
-export async function createTodo(values: z.infer<typeof newTodo>) {
-  const [todo] = await db.insert(todos).values(values).returning();
+/** Devices send their own id. If it's already here, this is a repeat, so nothing happens. */
+export async function createTodo(values: z.infer<typeof newTodo> & { id?: number; createdAt?: Date }) {
+  const [todo] = await db
+    .insert(todos)
+    .overridingSystemValue()
+    .values({ ...values, id: values.id ?? newId() })
+    .onConflictDoNothing()
+    .returning();
   return todo;
 }
 
-export async function updateTodo(id: number, values: z.infer<typeof todoPatch>) {
+export async function updateTodo(id: number, values: z.infer<typeof todoPatch>, at = new Date()) {
   const completedAt =
-    values.done === undefined ? undefined : values.done ? sql`coalesce(${todos.completedAt}, now())` : null;
+    values.done === undefined ? undefined : values.done ? sql`coalesce(${todos.completedAt}, ${at.toISOString()}::timestamptz)` : null;
   const [todo] = await db.update(todos).set({ ...values, completedAt }).where(eq(todos.id, id)).returning();
   return todo;
 }
@@ -52,10 +57,13 @@ export async function deleteTodo(id: number) {
   return todo;
 }
 
-export async function createSubtask(values: z.infer<typeof newSubtask>) {
+export async function createSubtask(values: z.infer<typeof newSubtask> & { id?: number }) {
+  const last = values.id ? null : (await db.select({ id: max(subtasks.id) }).from(subtasks).where(eq(subtasks.todoId, values.todoId)))[0].id;
   const [subtask] = await db
     .insert(subtasks)
-    .values(values)
+    .overridingSystemValue()
+    .values({ ...values, id: values.id ?? newId(last ?? 0) })
+    .onConflictDoNothing()
     .returning()
     .catch((error) => {
       if (error.cause?.code === "23503") return []; // No such todo.

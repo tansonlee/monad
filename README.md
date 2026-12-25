@@ -13,10 +13,11 @@ Open these in a browser:
 - `docs/todos.html`: how Todos works
 - `docs/money.html`: how Money works
 - `docs/journal.html`: how the Journal works
+- `docs/offline.html`: how it works without a connection
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
 
-To add a section, add it to `src/lib/sections.ts` and create `src/app/<name>/page.tsx`.
+To add a section, add it to `src/lib/sections.ts` and create `src/app/<name>/page.tsx`. To make it work offline, add its data to `src/lib/sync.ts` and its page to `public/sw.js`.
 
 ## Database
 
@@ -66,6 +67,6 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
 
-Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. One switch covers both, and the number on the app's icon. On iPhone, that only works in the app added to the Home Screen.
 
-Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table.
+Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table. Its offline copy stays on it, so erase the device too.

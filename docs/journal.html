@@ -81,7 +81,7 @@ const behaviours = [
     "Days you didn’t rate leave a gap, and don’t count against you.",
   ]],
   ["Keeping your words safe", [
-    "If a save fails or takes longer than 10 seconds, it says so and keeps trying while the page is open. Until it’s saved, your writing is also kept on that device.",
+    "If a save fails or takes longer than 10 seconds, it says so and keeps trying. Until it’s saved, your writing is kept on that device, and is sent when you next open the app.",
     "It also saves when you leave the page or switch apps.",
     "If the same day was changed on another device, it stops instead of writing over it. “Keep both” joins the two.",
     "If you’ve been signed out, it says so. Your words are still there after you sign in.",
@@ -101,7 +101,7 @@ const table1 = {
 };
 
 const files = [
-  ["src/app/journal/", "The page and its components. Ratings and ticks save through server actions, and writing through `save/route.ts`"],
+  ["src/app/journal/", "The page and its components. Ratings and ticks save like every other change, and writing through `draft.ts` and `save/route.ts`"],
   ["src/lib/areas.ts", "The areas and ticks. Edit this to change them"],
   ["src/lib/journal.ts", "Queries and input rules"],
   ["src/db/schema.ts", "The table"],
