@@ -6,7 +6,6 @@ export const todos = pgTable("todos", {
   title: text().notNull(),
   notes: text().notNull().default(""),
   dueDate: date("due_date"),
-  today: boolean().notNull().default(false), // No longer used. Drop it once nothing live reads it.
   done: boolean().notNull().default(false),
   completedAt: timestamp("completed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -110,7 +109,6 @@ export const balances = pgTable(
 /** One row per day. Ratings are 1 to 5 by area, such as {"Health": 4}, so areas can change without a migration. */
 export const journal = pgTable("journal", {
   day: date().primaryKey(),
-  prompt: text().notNull().default(""), // No longer used. Drop it once nothing live reads it.
   text: text().notNull().default(""),
   ratings: jsonb().$type<Partial<Record<string, number>>>().notNull().default({}),
   extra: jsonb().$type<Partial<Record<string, string[]>>>().notNull().default({}), // Lists by area, such as {"People": ["Sam"]}.

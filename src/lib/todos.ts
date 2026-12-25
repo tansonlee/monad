@@ -22,7 +22,6 @@ export function listTodos(done?: boolean) {
   return db.query.todos.findMany({
     where: done === undefined ? undefined : eq(todos.done, done),
     orderBy: asc(todos.id),
-    columns: { today: false },
     with: { subtasks: { orderBy: asc(subtasks.id) } },
   });
 }

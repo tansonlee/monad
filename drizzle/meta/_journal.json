@@ -92,6 +92,13 @@
       "when": 1798228701422,
       "tag": "0012_journal_extra",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798230303879,
+      "tag": "0013_drop_unused",
+      "breakpoints": true
     }
   ]
 }
