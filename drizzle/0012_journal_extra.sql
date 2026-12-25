@@ -1,0 +1,1 @@
+ALTER TABLE "journal" ADD COLUMN "extra" jsonb DEFAULT '{}'::jsonb NOT NULL;

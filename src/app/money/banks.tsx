@@ -1,7 +1,8 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSave } from "@/components/use-save";
 import type { Bank } from "@/lib/money";
 import { finishLink, startLink, sync } from "./actions";
 import styles from "./money.module.css";
@@ -29,32 +30,22 @@ function loadPlaid() {
   });
 }
 
-/** Updates the banks when you open Money, at most once an hour. */
+/** Updates the banks when you open or come back to Money, at most once an hour. */
 function useCatchUp(banks: Bank[], update: () => void) {
-  const checked = useRef(false);
+  const tried = useRef(0);
   useEffect(() => {
-    if (checked.current) return;
-    checked.current = true;
-    const stale = banks.some(
-      ({ connection }) =>
-        connection?.ready && Date.now() - (connection.syncedAt?.getTime() ?? 0) > hour,
-    );
-    if (stale) void Promise.resolve().then(update);
+    const old = (time = 0) => Date.now() - time > hour;
+    const stale = banks.some(({ connection }) => connection?.ready && old(connection.syncedAt?.getTime()));
+    if (!stale || !old(tried.current)) return;
+    tried.current = Date.now();
+    void Promise.resolve().then(update);
   }, [banks, update]);
 }
 
 /** Catches up quietly, for pages that don't list the banks. */
 export function CatchUp({ banks }: { banks: Bank[] }) {
-  const [busy, start] = useTransition();
-  useCatchUp(banks, () =>
-    start(async () => {
-      try {
-        await sync();
-      } catch (error) {
-        unstable_rethrow(error); // Lets the redirect to /login through.
-      }
-    }),
-  );
+  const { busy, save } = useSave();
+  useCatchUp(banks, () => save(sync));
   return <span role="status">{busy && "Updating…"}</span>;
 }
 
@@ -75,7 +66,7 @@ export function Banks({ banks, real }: { banks: Bank[]; real: boolean }) {
     }
   }
 
-  useCatchUp(banks, () => run("Updating…", sync));
+  useCatchUp(banks, () => void (busy || run("Updating…", sync)));
 
   const open = (bank: Bank) => {
     const warning = `This uses 1 of your 10 real Plaid connections, for good. Connect ${bank.name}?`;

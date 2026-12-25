@@ -1,9 +1,9 @@
 import type { FormEvent } from "react";
+import { plantFor } from "@/components/plants";
 import { friendlyDate } from "@/lib/dates";
 import type { Todo } from "@/lib/todos";
 import { addSubtask, type editTodo, removeSubtask, removeTodo, toggleSubtask } from "./actions";
 import { DueDate } from "./due-date";
-import { plantFor } from "./garden";
 import styles from "./todos.module.css";
 
 export type Patch = Parameters<typeof editTodo>[1];
@@ -11,13 +11,14 @@ export type Patch = Parameters<typeof editTodo>[1];
 type Props = {
   todo: Todo;
   today: string;
+  sprouted: boolean; // For Today, so it has started growing.
   open: boolean;
   onToggle: () => void;
   patch: (values: Patch) => void;
   run: (update: (list: Todo[]) => Todo[], save: () => Promise<void>) => void;
 };
 
-export function TodoItem({ todo, today, open, onToggle, patch, run }: Props) {
+export function TodoItem({ todo, today, sprouted, open, onToggle, patch, run }: Props) {
   const { id, title, notes, dueDate, done, subtasks } = todo;
   const saving = id < 0; // Just added, so it has no real id yet.
   const due = dueDate !== null && dueDate <= today;
@@ -59,7 +60,7 @@ export function TodoItem({ todo, today, open, onToggle, patch, run }: Props) {
             aria-label={`${done ? "Reopen" : "Complete"} ${title}`}
             onClick={() => patch({ done: !done })}
           >
-            {done && plantFor(id)}
+            {done ? plantFor(id) : sprouted && "🌱"}
           </button>
           {open ? (
             <input
@@ -83,9 +84,9 @@ export function TodoItem({ todo, today, open, onToggle, patch, run }: Props) {
           {!done && !due && (
             <button
               className={styles.sun}
-              aria-label={`Today: ${title}`}
-              aria-pressed={todo.today}
-              onClick={() => patch({ today: !todo.today })}
+              aria-label={`Do today: ${title}`}
+              title="Do today"
+              onClick={() => patch({ dueDate: today })}
             >
               {"\u2600\uFE0E"}
             </button>

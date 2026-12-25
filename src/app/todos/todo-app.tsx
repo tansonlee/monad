@@ -1,30 +1,24 @@
 "use client";
 
-import { unstable_rethrow, useRouter } from "next/navigation";
-import { type FormEvent, startTransition, useEffect, useOptimistic, useState } from "react";
+import { type FormEvent, useEffect, useOptimistic, useState } from "react";
+import { Scene } from "@/components/scene";
+import { plantFor } from "@/components/plants";
+import { useSave } from "@/components/use-save";
 import { dayOf } from "@/lib/dates";
 import type { Todo } from "@/lib/todos";
 import { addTodo, editTodo } from "./actions";
 import { DueDate } from "./due-date";
-import { Garden, plantFor } from "./garden";
 import { type Patch, TodoItem } from "./todo-item";
+import scene from "@/components/scene.module.css";
 import styles from "./todos.module.css";
 
 export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: string; timeZone: string }) {
-  const router = useRouter();
+  const { failed, save } = useSave();
   const [todos, applyUpdate] = useOptimistic(items, (list: Todo[], update: (list: Todo[]) => Todo[]) => update(list));
   const [added, setAdded] = useState(0);
   const [byDate, setByDate] = useState(true);
   const [openId, setOpenId] = useState<number>();
   const [bloomed, setBloomed] = useState<Todo>();
-  const [failed, setFailed] = useState(false);
-
-  // Coming back to the app picks up a new day and changes made elsewhere.
-  useEffect(() => {
-    const onVisible = () => document.visibilityState === "visible" && router.refresh();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [router]);
 
   // Fields save when you leave them, but tapping a button on a phone can leave focus behind.
   useEffect(() => {
@@ -37,18 +31,11 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
   }, []);
 
   /** Shows a change right away, then saves it. A failed save reverts by itself. */
-  function run(update: (list: Todo[]) => Todo[], save: () => Promise<void>) {
-    startTransition(async () => {
+  const run = (update: (list: Todo[]) => Todo[], work: () => Promise<void>) =>
+    save(async () => {
       applyUpdate(update);
-      try {
-        await save();
-        setFailed(false);
-      } catch (error) {
-        unstable_rethrow(error); // Lets the redirect to /login through.
-        setFailed(true);
-      }
+      await work();
     });
-  }
 
   function patch(todo: Todo, values: Patch) {
     const completedAt = values.done === undefined ? todo.completedAt : values.done ? new Date() : null;
@@ -65,7 +52,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     const data = new FormData(form);
     const title = String(data.get("title")).trim();
     if (!title) return;
-    const values = { title, dueDate: String(data.get("dueDate") ?? "") || null, today: data.has("today") };
+    const values = { title, dueDate: String(data.get("dueDate") ?? "") || (data.has("today") ? today : null) };
     const draft = { ...values, id: -Date.now(), notes: "", done: false, completedAt: null, createdAt: new Date(), subtasks: [] };
     const input = form.querySelector("input")!;
     run(
@@ -83,7 +70,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
 
   const open = todos.filter((t) => !t.done);
   open.sort((a, b) => (byDate && (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")) || b.createdAt.getTime() - a.createdAt.getTime());
-  const isToday = (t: Todo) => t.today || (t.dueDate !== null && t.dueDate <= today);
+  const isToday = (t: Todo) => t.dueDate !== null && t.dueDate <= today;
   const forToday = open.filter(isToday);
   const later = open.filter((t) => !isToday(t));
   const done = todos
@@ -91,13 +78,14 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
     .sort((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0));
   const grown = done.filter((t) => t.completedAt && dayOf(t.completedAt, timeZone) === today).reverse();
 
-  const list = (items: Todo[]) => (
+  const list = (items: Todo[], sprouted = false) => (
     <ul>
       {items.map((todo) => (
         <TodoItem
           key={todo.id}
           todo={todo}
           today={today}
+          sprouted={sprouted}
           open={todo.id === openId}
           onToggle={() => setOpenId(todo.id === openId ? undefined : todo.id)}
           patch={(values) => patch(todo, values)}
@@ -109,11 +97,23 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
 
   return (
     <>
-      <h1>Todos</h1>
-      <Garden grown={grown} left={forToday.length} />
+      {/* One thing grown for each todo finished today, and one waiting for each left. */}
+      <Scene title="Todos" mood={forToday.length ? "awake" : grown.length ? "happy" : "asleep"}>
+        <span className="hidden">{`${grown.length} finished today, ${forToday.length} to go`}</span>
+        {grown.map(({ id }) => (
+          <span key={id} className={scene.grown} aria-hidden>
+            {plantFor(id)}
+          </span>
+        ))}
+        {forToday.map(({ id }) => (
+          <span key={`next-${id}`} aria-hidden>
+            🌱
+          </span>
+        ))}
+      </Scene>
 
       <form onSubmit={add} className={styles.add}>
-        <input name="title" placeholder="Add a todo" aria-label="Add a todo" autoComplete="off" required />
+        <input name="title" placeholder="Plant a todo" aria-label="Add a todo" autoComplete="off" required />
         <div className={styles.options}>
           <label>
             <input type="checkbox" name="today" /> Today
@@ -141,7 +141,7 @@ export function TodoApp({ items, today, timeZone }: { items: Todo[]; today: stri
       {forToday.length > 0 && (
         <section>
           <h2>Today</h2>
-          {list(forToday)}
+          {list(forToday, true)}
         </section>
       )}
 

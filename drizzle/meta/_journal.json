@@ -78,6 +78,20 @@
       "when": 1798184429788,
       "tag": "0010_nicknames",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798188195133,
+      "tag": "0011_journal",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798228701422,
+      "tag": "0012_journal_extra",
+      "breakpoints": true
     }
   ]
 }

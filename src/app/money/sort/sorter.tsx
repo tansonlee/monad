@@ -1,9 +1,10 @@
 "use client";
 
 import { useOptimistic, useState } from "react";
+import { useSave } from "@/components/use-save";
 import type { Item } from "@/lib/transactions";
 import { acceptGuesses, resetItem } from "../actions";
-import { Details, Editor, useSave } from "../item";
+import { Details, Editor } from "../item";
 import styles from "../money.module.css";
 
 type Props = { items: Item[]; done: number; today: string };
@@ -20,7 +21,7 @@ export function Sorter({ items, done, today }: Props) {
   const left = items.filter((item) => !gone.includes(item.id));
   const guesses = left.filter((item) => item.state === "guess");
   const open = picked === undefined ? left.find((item) => item.state === "unsorted")?.id : picked;
-  const coins = done + items.length - left.length;
+  const acorns = done + items.length - left.length;
 
   function finish(ids: string[], text: string, work: () => Promise<void>, madeRule = false) {
     setPicked(undefined);
@@ -41,10 +42,10 @@ export function Sorter({ items, done, today }: Props) {
   return (
     <>
       <div className={styles.progress}>
-        {/* A coin for everything you've sorted. */}
-        <div className={styles.jar} role="img" aria-label={`${coins} sorted`}>
-          {Array.from({ length: Math.min(coins, 24) }, (_, i) => (
-            <span key={i} />
+        {/* An acorn for everything you've sorted. */}
+        <div className={styles.jar} role="img" aria-label={`${acorns} sorted`}>
+          {Array.from({ length: Math.min(acorns, 24) }, (_, i) => (
+            <span key={i}>🌰</span>
           ))}
         </div>
         <p role="status">

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
 import { dayOf, homeTimeZone } from "@/lib/dates";
 import { listItems, toSort } from "@/lib/transactions";
-import { Reminders } from "../../todos/reminders";
 import styles from "../money.module.css";
 import { Shell } from "../shell";
 import { Sorter } from "./sorter";
@@ -27,7 +26,6 @@ async function Loaded() {
           <Link href="/money">Back to your spending</Link>
         </p>
       )}
-      <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
     </Shell>
   );
 }

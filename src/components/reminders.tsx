@@ -2,8 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState } from "react";
-import { removeDevice, saveDevice, turnOnReminders } from "./actions";
-import styles from "./todos.module.css";
+import { removeDevice, saveDevice, turnOnReminders } from "./reminder-actions";
 
 type State = "loading" | "unsupported" | "off" | "on" | "blocked" | "failed";
 
@@ -60,7 +59,7 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
 
   if (!publicKey || state === "loading") return null;
   return (
-    <footer className={styles.reminders}>
+    <span>
       {state === "unsupported" && "For evening reminders on iPhone, add this app to your Home Screen."}
       {state === "blocked" && "Notifications are blocked. Allow them for Monad in your device’s settings."}
       {state === "failed" && "Couldn’t set up reminders. "}
@@ -69,6 +68,6 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
           {state === "on" ? "Evening reminders on · Turn off" : "Remind me in the evening"}
         </button>
       )}
-    </footer>
+    </span>
   );
 }

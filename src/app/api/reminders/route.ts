@@ -22,6 +22,7 @@ export async function GET(request: Request) {
         title: due.length === 1 ? "Still due" : `${due.length} todos still due`,
         body: due.map((todo) => todo.title).join("\n").slice(0, 500),
         tag: `due-${today}`,
+        url: "/",
         ttl: ((24 - hour) * 60 - minute) * 60, // Until midnight.
       })
     : 0;

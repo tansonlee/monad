@@ -9,7 +9,6 @@
   /* Only what this page needs. Shared styles belong in docs.css. */
   :root {
     --late: light-dark(#b3261e, #ff9d94);
-    --sun: light-dark(#b26a00, #ffc46b);
   }
   h1 { margin-top: 1rem; }
   h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
@@ -24,8 +23,8 @@
   .controls small { display: block; margin-top: 0.5rem; }
   .why { padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--tint); }
 
-  /* The garden and rows copy the look of src/app/todos/todos.module.css. */
-  .garden {
+  /* These copy the look of the app. */
+  .scene {
     display: flex; justify-content: center; align-items: flex-end; gap: 0.25rem;
     height: 5.5rem; padding-bottom: 0.375rem;
     border-bottom: 0.75rem solid light-dark(#9ccc8a, #35583a); border-radius: 1rem;
@@ -35,7 +34,8 @@
     line-height: 1;
   }
   .plant { font-size: 2rem; transform-origin: bottom; animation: grow 0.7s cubic-bezier(0.3, 1.8, 0.5, 1); }
-  .butterfly { align-self: center; animation: flutter 5s ease-in-out infinite alternate; }
+  .mo { width: 3.75rem; }
+  .line { fill: none; stroke: #16181d; stroke-width: 3; stroke-linecap: round; }
   .section { padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
   .section b { color: var(--muted); font-size: 0.875rem; }
   .section:not([data-here]) { opacity: 0.55; }
@@ -43,10 +43,9 @@
   .todo > :nth-child(2) { flex: 1; }
   .todo small { display: block; }
   .todo .late { color: var(--late); }
-  .check { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--muted); border-radius: 50%; }
+  .check { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--leaf); border-radius: 50%; font-size: 0.8125rem; }
   .check.done { border: 0; font-size: 1.125rem; }
-  .sun { opacity: 0.4; font-size: 1.125rem; }
-  .sun.on { color: var(--sun); opacity: 1; }
+  .sun { border: 0; opacity: 0.5; font-size: 1.125rem; }
   .push { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px dashed var(--border); border-radius: 1rem; color: var(--muted); }
   .push[data-sent] { border: 1px solid var(--leaf); color: var(--fg); }
   .push small { display: block; }
@@ -76,8 +75,7 @@
 
   @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } .schema { grid-template-columns: 1fr 1fr; gap: 4rem; padding-left: 0; } }
   @keyframes grow { from { transform: scale(0); } }
-  @keyframes flutter { 50% { transform: translate(1.5rem, -1rem) rotate(15deg); } to { transform: translate(-1rem, -0.5rem) rotate(-10deg); } }
-  @media (prefers-reduced-motion: reduce) { .plant, .butterfly { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .plant { animation: none; } }
 </style>
 </head>
 <body>
@@ -89,7 +87,7 @@
 
 const intro = {
   title: "Todos",
-  lede: "One list for everything you need to do. The app shows what matters today, grows a small garden as you finish things, and reminds you at 8pm if something is still due.",
+  lede: "One list for everything you need to do. The app shows what matters today, grows something for each thing you finish, and reminds you at 8pm if something is still due.",
 };
 
 // Days from today. `text` is what the app shows on the todo.
@@ -100,9 +98,9 @@ const dueDates = [
   { name: "Later", days: 3, text: "in 3 days" },
 ];
 
-// The rules. Copies todo-app.tsx, garden.tsx and, for `reminded`, listDue() in lib/todos.ts.
-function outcome({ days, picked, done }) {
-  const isToday = picked || (days !== null && days <= 0);
+// The rules. Copies todo-app.tsx and, for `reminded`, listDue() in lib/todos.ts.
+function outcome({ days, done }) {
+  const isToday = days !== null && days <= 0;
   const section = done ? "Done" : isToday ? "Today" : "Later";
   const plants = done ? 1 : 0;
   const sprouts = section === "Today" ? 1 : 0;
@@ -110,19 +108,18 @@ function outcome({ days, picked, done }) {
     section,
     plants,
     sprouts,
-    butterfly: plants > 0 && sprouts === 0,
+    mood: sprouts ? "awake" : plants ? "happy" : "asleep",
     sunShown: !done && !(days !== null && days <= 0),
     reminded: days !== null && days <= 0 && !done,
   };
 }
 
-function reason({ days, picked, done }) {
+function reason({ days, done }) {
   if (done) return "It’s finished, so it moves to Done and there’s nothing to remind you about.";
   if (days === 0) return "It’s due today, so it’s in Today and in the reminder.";
   if (days < 0) return "It’s overdue, so it stays in Today and in the reminder every evening until you finish it or move the date.";
-  if (picked) return `You picked it for Today, and it stays there until you unpick or finish it. The reminder only looks at due dates, and this one ${days ? "is due another day" : "has none"}.`;
   if (days > 0) return "It waits in Later, and moves to Today by itself on its due date.";
-  return "With no due date and no ☀️, it waits in Later until you pick it.";
+  return "With no due date, it waits in Later. Tap ☀️ to make it due today.";
 }
 
 const actions = [
@@ -132,21 +129,23 @@ const actions = [
   ["Notes", "Free text. A closed todo just shows “Note”."],
   ["Subtasks", "Add, tick off or delete them inside a todo. A closed todo shows a count, like 1/3. Ticking them all doesn’t finish the todo."],
   ["Sort", "Pick due date or date added (newest first) above the list. It sorts Today and Later, and appears when two or more todos are open. Reloading goes back to due date."],
-  ["Complete", "Tap the circle. Undo shows for 5 seconds. After that, tap the plant in Done to reopen it."],
+  ["Complete", "Tap the circle. Undo shows for 5 seconds. After that, tap its plant in Done to reopen it."],
   ["Delete", "Asks first, then removes the todo and its subtasks for good."],
 ];
 
 const behaviours = [
-  ["The garden", [
+  ["Mo and the garden", [
+    "Mo, the one-eyed creature, lives at the top of every page. In Todos, Mo is happy when Today is empty and you’ve finished something today, asleep when there’s nothing either way, and awake otherwise.",
     "One plant for each todo finished today, in the order you finished them. Todos finished from Later count too.",
     "One sprout 🌱 for each todo still in Today.",
-    "The butterfly 🦋 comes when Today is empty and you’ve finished at least one thing today.",
     "Each todo always gets the same one of ten plants, chosen by its id.",
+    "A todo in Today also has a sprout in its circle. When you tick it, it blooms.",
+    "It’s day in light mode and night in dark mode, following your device.",
     "It starts fresh each day. Nothing is stored for it: it’s worked out from when todos were completed.",
   ]],
-  ["Picking for Today with ☀️", [
-    "A pick doesn’t run out overnight. It stays until you unpick or finish the todo.",
-    "The app hides ☀️ on todos that are due, overdue or done, because it would change nothing. The pick is still saved underneath, so it counts again if you move the date or reopen the todo.",
+  ["The ☀️ button", [
+    "It sets the due date to today, replacing any date that was there. That’s all it does.",
+    "The app hides it on todos that are done, due or overdue, because they don’t need it.",
   ]],
   ["Instant updates and failed saves", [
     "Changes show right away, then save in the background. A new todo can’t be edited until it has saved.",
@@ -164,7 +163,7 @@ const behaviours = [
   ]],
   ["The 8pm reminder", [
     "One notification lists every open todo that’s due that day or overdue. Overdue ones come back every evening. If there are none, nothing is sent.",
-    "You turn it on for each device, at the bottom of Todos. A test notification checks that it works. The same switch turns on Money’s 9pm reminder.",
+    "You turn it on for each device, at the bottom of the sidebar, or at the end of any page on a phone. A test notification checks that it works. The same switch turns on Money’s 9pm reminder.",
     "On iPhone, it only works from the app on your Home Screen.",
     "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos.",
     "Signing out turns it off on that device.",
@@ -176,14 +175,14 @@ const tools = {
   head: ["Tool", "Accepts"],
   rows: [
     ["`list_todos`", "`done?` for only finished or only open ones. Subtasks are included."],
-    ["`add_todo`", "`title`, `notes?`, `dueDate?`, `today?`"],
-    ["`update_todo`", "`id`, plus at least one of `title`, `notes`, `dueDate`, `today`, `done`"],
+    ["`add_todo`", "`title`, `notes?`, `dueDate?`"],
+    ["`update_todo`", "`id`, plus at least one of `title`, `notes`, `dueDate`, `done`"],
     ["`delete_todo`", "`id`. Deletes its subtasks too, without asking."],
     ["`add_subtask`", "`todoId`, `title`"],
     ["`update_subtask`", "`id`, plus `title` or `done` or both. The app itself can’t rename subtasks."],
     ["`delete_subtask`", "`id`"],
   ],
-  note: "Dates are `YYYY-MM-DD`, and `null` clears one. `today` is the ☀️ pick. An id that doesn’t exist returns an error.",
+  note: "Dates are `YYYY-MM-DD`, and `null` clears one. An id that doesn’t exist returns an error.",
 };
 
 // The first table sits on the left, the rest stack on the right. `link` draws a line to another
@@ -196,7 +195,7 @@ const data = {
       { name: "title", type: "text", use: "What to do" },
       { name: "notes", type: "text", use: "Blank until you write some" },
       { name: "due_date", type: "date", empty: true, use: "A day, with no time" },
-      { name: "today", type: "yes/no", use: "The ☀️ pick" },
+      { name: "today", type: "yes/no", use: "No longer used" },
       { name: "done", type: "yes/no", use: "Finished or not" },
       { name: "completed_at", type: "date and time", empty: true, use: "When it was finished. The garden uses it" },
       { name: "created_at", type: "date and time", use: "For sorting by newest" },
@@ -216,7 +215,9 @@ const data = {
 };
 
 const files = [
-  ["src/app/todos/", "The page, its components, and the server actions that save changes"],
+  ["src/app/page.tsx", "The page. Todos is the home page"],
+  ["src/app/todos/", "Its components, and the server actions that save changes"],
+  ["src/components/", "What pages share: Mo and the scene, the plants, the nav, reminders and signing out"],
   ["src/lib/todos.ts", "Queries and input rules, shared by the app and MCP"],
   ["src/lib/dates.ts", "Which day it is, and friendly dates"],
   ["src/lib/push.ts", "Saves devices and sends notifications"],
@@ -225,7 +226,6 @@ const files = [
   ["src/app/api/reminders/route.ts", "The evening reminder"],
   ["vercel.json", "Runs the reminder at 8pm Toronto time"],
   ["public/sw.js", "Shows notifications, even when the app is closed"],
-  ["src/app/sign-out.tsx", "Turns reminders off on the device, then signs out"],
 ];
 
 /* ---------- Rendering: rarely needs to change. ---------- */
@@ -257,8 +257,8 @@ document.getElementById("page").innerHTML = code(`
         <div class="row">${dueDates.map((d, i) => `<button data-due="${i}">${d.name}</button>`).join("")}</div>
       </div>
       <div role="group" aria-labelledby="switch-label">
-        <p class="label" id="switch-label">Switches</p>
-        <div class="row"><button data-flag="picked">☀️ Picked for Today</button><button data-flag="done">Done</button></div>
+        <p class="label" id="switch-label">Finished?</p>
+        <div class="row"><button data-flag="done">Done</button></div>
         <small id="hint"></small>
       </div>
       <p class="why" id="why" aria-live="polite"></p>
@@ -315,32 +315,38 @@ function drawLinks() {
 }
 new ResizeObserver(drawLinks).observe(document.querySelector(".schema"));
 
-const todo = { due: 2, picked: false, done: false };
+// The same drawing as src/components/mo.tsx.
+const mo = (mood) => `<svg class="mo" viewBox="0 0 64 64"><path d="M32 16V8" stroke="#3d8b4f" stroke-width="3" /><path fill="#3d8b4f" d="M32 9C24 10 19 7 18 1c8-1 13 2 14 8Zm0 0c0-5 4-8 11-7 0 5-4 8-11 7Z" />
+  <path fill="#79c78a" d="M32 14c14 0 23 9 23 24 0 15-7 23-11 23-3 0-4-3-7-3s-3 3-5 3-2-3-5-3-4 3-7 3C16 61 9 53 9 38c0-15 9-24 23-24Z" />
+  ${mood === "asleep" ? '<path class="line" d="M21 35q11 9 22 0m-19 3-2 4m10-2v4m8-6 2 4" />' : '<circle cx="32" cy="34" r="13" fill="#fff" /><circle cx="32" cy="34" r="6.5" fill="#16181d" /><circle cx="34.5" cy="31.5" r="2.2" fill="#fff" />'}
+  ${mood === "happy" ? '<path class="line" d="M26 50q6 6 12 0" />' : ""}</svg>`;
+
+const todo = { due: 2, done: false };
 
 function draw() {
   const { days, text } = dueDates[todo.due];
-  const state = { days, picked: todo.picked, done: todo.done };
-  const { section, plants, sprouts, butterfly, sunShown, reminded } = outcome(state);
+  const state = { days, done: todo.done };
+  const { section, plants, sprouts, mood, sunShown, reminded } = outcome(state);
   const row = `<div class="todo">
-    <span class="check ${todo.done ? "done" : ""}">${todo.done ? "🌷" : ""}</span>
+    <span class="check ${todo.done ? "done" : ""}">${todo.done ? "🌷" : section === "Today" ? "🌱" : ""}</span>
     <span>Water the plants${text ? `<small class="${days < 0 && !todo.done ? "late" : ""}">${text}</small>` : ""}</span>
-    ${sunShown ? `<span class="sun ${todo.picked ? "on" : ""}">\u2600\uFE0E</span>` : ""}
+    ${sunShown ? `<button class="sun" data-due="2" aria-label="Do today">\u2600\uFE0E</button>` : ""}
   </div>`;
-  const garden = [plants && "a plant", sprouts && "a sprout", butterfly && "a butterfly"].filter(Boolean).join(" and ") || "empty";
+  const scene = [plants && "a plant", sprouts && "a sprout", `Mo, ${mood}`].filter(Boolean).join(" and ");
 
   document.getElementById("result").innerHTML = `
-    <div class="garden" role="img" aria-label="Garden: ${garden}">
-      ${plants ? '<span class="plant">🌷</span>' : ""}${sprouts ? "<span>🌱</span>" : ""}${butterfly ? '<span class="butterfly">🦋</span>' : ""}
+    <div class="scene" role="img" aria-label="${scene}">
+      ${plants ? '<span class="plant">🌷</span>' : ""}${sprouts ? "<span>🌱</span>" : ""}${mo(mood)}
     </div>
     ${["Today", "Later", "Done"].map((name) => `<div class="section" ${name === section ? "data-here" : ""}><b>${name}</b>${name === section ? row : ""}</div>`).join("")}
     <div class="push" ${reminded ? "data-sent" : ""}><small>8pm reminder</small>${reminded ? "🔔 <strong>Still due</strong><br>Water the plants" : "Not included"}</div>`;
   document.getElementById("why").textContent = reason(state);
   document.getElementById("hint").textContent = sunShown ? "" : `The app hides ☀️ here because the todo is ${todo.done ? "done" : "already due"}.`;
-  document.querySelectorAll("[data-due]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.due) === todo.due));
+  document.querySelectorAll(".controls [data-due]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.due) === todo.due));
   document.querySelectorAll("[data-flag]").forEach((b) => b.setAttribute("aria-pressed", todo[b.dataset.flag]));
 }
 
-document.querySelector(".controls").addEventListener("click", ({ target }) => {
+document.querySelector(".demo").addEventListener("click", ({ target }) => {
   const { due, flag } = target.closest("button")?.dataset ?? {};
   if (due) todo.due = Number(due);
   else if (flag) todo[flag] = !todo[flag];

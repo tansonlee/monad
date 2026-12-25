@@ -12,6 +12,7 @@ Open these in a browser:
 - `docs/architecture.html`: how the live app works
 - `docs/todos.html`: how Todos works
 - `docs/money.html`: how Money works
+- `docs/journal.html`: how the Journal works
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
 
@@ -65,6 +66,6 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
 
-Turn reminders on at the bottom of Todos or Money’s Sort, on each device. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on at the bottom of the sidebar, or at the end of any page on a phone, on each device. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
 
 Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table.

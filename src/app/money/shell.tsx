@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Scene } from "@/components/scene";
 import styles from "./money.module.css";
 
 const tabs = {
@@ -7,11 +8,19 @@ const tabs = {
   "/money/worth": "Worth",
 };
 
-/** The title and tabs. */
-export function Shell({ at, children }: { at: keyof typeof tabs; children?: ReactNode }) {
+type Props = { at: keyof typeof tabs; waiting?: number; children?: ReactNode };
+
+/** The title and tabs. Transactions waiting to be sorted lie on the ground as acorns, and tapping them starts. */
+export function Shell({ at, waiting = 0, children }: Props) {
   return (
     <div className={styles.page}>
-      <h1>Money</h1>
+      <Scene title="Money">
+        {waiting > 0 && (
+          <Link href="/money/sort" className={styles.sort} aria-label={`Sort ${waiting} transactions`}>
+            <span aria-hidden>{"🌰".repeat(Math.min(waiting, 5))}</span> Sort <b>{waiting}</b>
+          </Link>
+        )}
+      </Scene>
       <div className={styles.tabs}>
         {Object.entries(tabs).map(([href, label]) => (
           <Link key={href} href={href} aria-current={href === at ? "page" : undefined}>

@@ -1,15 +1,9 @@
-.page {
-  --leaf: light-dark(#2f7a45, #8fd19e);
-  --late: light-dark(#b3261e, #ff9d94);
-}
-
 /* Quiet by default: controls look like text until they need to stand out. */
 .page button,
 .page input,
 .page textarea {
   border: 0;
   border-radius: 0;
-  accent-color: var(--leaf);
 }
 
 .page button {
@@ -18,57 +12,10 @@
   font-size: 0.875rem;
 }
 
-.page button,
-.page summary,
-.page label {
-  cursor: pointer;
-}
-
-.page :focus-visible {
-  outline: 2px solid var(--leaf);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
 .page input[type="checkbox"] {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-}
-
-/* Garden: sky, a sun (or moon, in dark mode) and a strip of grass. */
-.garden {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 0.25rem;
-  min-height: 6.5rem;
-  margin-top: 1rem;
-  padding: 2rem 3.5rem 0.375rem;
-  border-bottom: 0.75rem solid light-dark(#9ccc8a, #35583a);
-  border-radius: 1rem;
-  background:
-    radial-gradient(circle at calc(100% - 2rem) 1.75rem, light-dark(#ffd166, #e8e6d5) 0.75rem, transparent 0.8rem),
-    linear-gradient(light-dark(#dff1fc, #16233a), light-dark(#fdf8e6, #28303f));
-  line-height: 1;
-}
-
-.plant {
-  font-size: 2rem;
-  transform-origin: bottom;
-  animation:
-    grow 0.7s cubic-bezier(0.3, 1.8, 0.5, 1),
-    sway 4s 0.7s ease-in-out infinite alternate;
-}
-
-.plant:nth-child(even) {
-  animation-duration: 0.7s, 5s;
-}
-
-.butterfly {
-  align-self: center;
-  animation: flutter 5s ease-in-out infinite alternate;
 }
 
 /* Add */
@@ -78,7 +25,7 @@
 }
 
 .add:focus-within {
-  border-color: var(--leaf);
+  border-color: var(--accent);
 }
 
 .add > input {
@@ -113,7 +60,7 @@
 
 .options .primary {
   margin-left: auto;
-  color: var(--leaf);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -128,14 +75,7 @@
   margin: 1rem 0 -1rem auto;
   padding: 0.5rem 0;
   border: 0;
-  background: none;
   color: var(--muted);
-  font: inherit;
-}
-
-.sort option {
-  background: var(--bg);
-  color: var(--fg);
 }
 
 .page h2,
@@ -144,11 +84,6 @@
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.page ul {
-  padding: 0;
-  list-style: none;
 }
 
 .empty {
@@ -177,8 +112,9 @@
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
-  border: 1.5px solid var(--muted);
+  border: 1.5px solid var(--leaf);
   border-radius: 50%;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 
@@ -217,12 +153,8 @@
   font-size: 1.125rem;
 }
 
-.sun[aria-pressed="false"] {
+.sun:not(:hover) {
   opacity: 0.5;
-}
-
-.sun[aria-pressed="true"] {
-  color: light-dark(#b26a00, #ffc46b);
 }
 
 .details {
@@ -274,12 +206,6 @@
   color: var(--late);
 }
 
-.reminders {
-  margin-top: 2rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .toast {
   position: fixed;
   inset: auto 1rem calc(5rem + env(safe-area-inset-bottom));
@@ -301,30 +227,6 @@
   font-weight: 600;
 }
 
-@keyframes grow {
-  from {
-    transform: scale(0);
-  }
-}
-
-@keyframes sway {
-  from {
-    transform: rotate(-4deg);
-  }
-  to {
-    transform: rotate(4deg);
-  }
-}
-
-@keyframes flutter {
-  50% {
-    transform: translate(1.5rem, -1rem) rotate(15deg);
-  }
-  to {
-    transform: translate(-1rem, -0.5rem) rotate(-10deg);
-  }
-}
-
 @keyframes toast {
   0%,
   100% {
@@ -333,12 +235,5 @@
   5%,
   90% {
     opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plant,
-  .butterfly {
-    animation: none;
   }
 }

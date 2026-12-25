@@ -1,7 +1,7 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
+import { useSave } from "@/components/use-save";
 import { friendlyDate } from "@/lib/dates";
 import type { Contribution } from "@/lib/money";
 import { allCategories, categories } from "@/lib/sorting";
@@ -30,23 +30,6 @@ export function Details({ item, today }: { item: Item; today: string }) {
       </span>
     </>
   );
-}
-
-/** Runs a change, and says if it's still going or failed. */
-export function useSave() {
-  const [failed, setFailed] = useState(false);
-  const [busy, start] = useTransition();
-  const save = (work: () => Promise<void>) =>
-    start(async () => {
-      setFailed(false);
-      try {
-        await work();
-      } catch (error) {
-        unstable_rethrow(error); // Lets the redirect to /login through.
-        setFailed(true);
-      }
-    });
-  return { busy, failed, save };
 }
 
 /** A transaction in a list. Tap it to change what it was. */
@@ -79,7 +62,7 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
 const few = 8;
 
 /** Transactions listed in place. Long lists start short, so what's below stays close. */
-export function ItemList({ items, today }: { items: Item[]; today: string }) {
+function ItemList({ items, today }: { items: Item[]; today: string }) {
   const [all, setAll] = useState(false);
   return (
     <>

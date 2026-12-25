@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const waiting = toSort(await listItems()).waiting.length;
   const sent = waiting
     ? await notifyAll({
-        title: `${waiting} to sort 🪙`,
+        title: `${waiting} to sort 🌰`,
         body: "Tap to tidy up today’s spending.", // No names or amounts, because lock screens are public.
         tag: "money",
         url: "/money/sort",

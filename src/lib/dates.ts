@@ -15,3 +15,20 @@ export function friendlyDate(day: string, today: string) {
     year: day.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
   });
 }
+
+export const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+
+export const shiftDay = (day: string, by: number) => new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
+
+/** "Today", "Yesterday", or "Friday, Dec 18". */
+export function nameDay(day: string, today: string) {
+  if (day === today) return "Today";
+  if (day === shiftDay(today, -1)) return "Yesterday";
+  return new Date(day).toLocaleDateString("en", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: day.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+  });
+}

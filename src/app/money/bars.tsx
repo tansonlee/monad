@@ -16,7 +16,7 @@ type Props = {
   onPick?: (month: string) => void;
 };
 
-/** One bar for each month. The current one is dashed, because it isn't over. */
+/** One bar for each month. This month has a sprout, because it's still growing. */
 export function Bars({ label, bars, thisMonth, selected, onPick }: Props) {
   const biggest = Math.max(1, ...bars.map((bar) => bar.amount));
   const height = (amount: number) => `${(Math.max(0, amount) / biggest) * 7}rem`;
@@ -28,8 +28,9 @@ export function Bars({ label, bars, thisMonth, selected, onPick }: Props) {
         const bar = (
           <>
             <small>{amount !== 0 && shortDollars(amount)}</small>
+            {month === thisMonth && <span aria-hidden>🌱</span>}
             {upper > 0 && <i data-upper style={{ height: height(upper) }} />}
-            <i data-partial={month === thisMonth || undefined} style={{ height: height(amount - upper) }} />
+            <i style={{ height: height(amount - upper) }} />
             <b>
               {nameOf(month, { month: "narrow" })}
               <span>{nameOf(month, { month: "short" }).slice(1)}</span>

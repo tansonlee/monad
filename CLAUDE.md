@@ -2,13 +2,13 @@
 
 # Monad
 
-One personal app for one person: todos now, money and journaling next. Used on a laptop and as an iPhone PWA, with an MCP server so agents can work with the same data.
+One personal app for one person: todos, money and a journal. Used on a laptop and as an iPhone PWA, with an MCP server so agents can work with the same data.
 
 ## Principles
 
 - Simple and concise wins: fewest files, dependencies and lines that do the job properly.
 - UI: minimal and sleek, with a little whimsy. It must work at phone width, and in light and dark mode.
-- Whimsy means one playful touch on an otherwise quiet screen, like the garden in Todos.
+- Whimsy means one playful touch on an otherwise quiet screen, like Mo, the creature at the top of each page.
 - Docs are declarative and high level. If a page needs explaining, it's too complicated.
 
 ## Working with the owner
@@ -38,7 +38,8 @@ A change isn't finished until the docs match it. Update them in the same commit.
 ## How the code is organised
 
 - `src/db/schema.ts`: all tables. `src/lib/<feature>.ts`: queries and zod schemas, shared by the web app and MCP.
-- `src/app/<feature>/`: page, components and server actions. Sections in the nav come from `src/lib/sections.ts`.
+- `src/app/<feature>/`: page, components and server actions. Todos is the home page, so its page is `src/app/page.tsx`. Sections in the nav come from `src/lib/sections.ts`.
+- `src/components/`: what features share. Every page starts with a `Scene`. The app is one garden, day or night: use the colours in `globals.css`, and let new things grow, bloom or be gathered like the rest.
 - `src/app/api/mcp/<feature>.ts`: a feature's MCP tools, registered in `route.ts`.
 
 ## Security

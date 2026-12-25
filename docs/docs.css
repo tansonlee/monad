@@ -1,12 +1,12 @@
 /* Shared by every page in docs/. Matches the app: quiet, with green as the only accent. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #111);
-  --fg: light-dark(#111, #eee);
-  --muted: light-dark(#666, #999);
-  --border: light-dark(#e5e5e5, #2a2a2a);
+  --bg: light-dark(#f8fbf1, #101812);
+  --fg: light-dark(#17211a, #e9efe6);
+  --muted: light-dark(#5f6b60, #97a596);
+  --border: light-dark(#dde7d3, #27332a);
   --leaf: light-dark(#2f7a45, #8fd19e);
-  --tint: light-dark(#f0f7f1, #18211a);
+  --tint: light-dark(#e9f4e2, #1a271d);
 }
 
 * {

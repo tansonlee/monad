@@ -41,7 +41,7 @@ type Raw = {
  * - `guess`: counts, but is worth a look.
  * - `unsorted`: doesn't count until you say what it was.
  */
-export type State = "yours" | "sure" | "guess" | "unsorted";
+type State = "yours" | "sure" | "guess" | "unsorted";
 /** For Moved: money that really left (or came back to) the accounts Monad follows. Card payments and matches don't. */
 type Move = "invested" | "elsewhere" | null;
 type Sorted = { category: Category | null; state: State; countsOn: string; move: Move };

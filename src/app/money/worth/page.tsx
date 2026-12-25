@@ -84,7 +84,8 @@ function Chart({ days }: { days: { day: string; total: number }[] }) {
   );
   return (
     <svg className={styles.chart} viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={`Net worth since ${days[0].day}`}>
-      <polyline points={points.join(" ")} vectorEffect="non-scaling-stroke" />
+      {/* A hill, with its sides and bottom out of sight. */}
+      <polygon points={`-2,60 -2,${points[0].split(",")[1]} ${points.join(" ")} 102,${points.at(-1)!.split(",")[1]} 102,60`} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

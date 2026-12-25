@@ -1,0 +1,139 @@
+/* Sky from edge to edge, with hills that fade into the page. */
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 11rem;
+  margin: calc(-1 * var(--top)) calc(-1 * var(--right)) 0 calc(-1 * var(--left));
+  padding: var(--top) var(--right) 0 var(--left);
+  background:
+    radial-gradient(circle at calc(100% - 2.5rem) calc(var(--top) + 1rem), var(--orb) 0.9rem, transparent 0.95rem),
+    radial-gradient(circle at 48% 1.5rem, var(--star) 1px, transparent 1.5px),
+    radial-gradient(circle at 63% 3.5rem, var(--star) 1px, transparent 1.5px),
+    radial-gradient(circle at 76% 1.75rem, var(--star) 1px, transparent 1.5px),
+    linear-gradient(var(--sky), var(--haze));
+}
+
+.hills {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 5.5rem;
+}
+
+.hills path {
+  fill: var(--hill);
+}
+
+.hills path + path {
+  fill: var(--ground);
+}
+
+/* The grass thins out into the page. */
+.scene::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 2.75rem;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+.ground {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.5rem 0.25rem;
+  padding-bottom: 1.25rem;
+  line-height: 1;
+}
+
+.mo {
+  width: 3.75rem;
+  height: 3.75rem;
+  margin: 0 0.25rem -0.25rem;
+  overflow: visible;
+  transform-origin: bottom;
+  animation: breathe 3.5s ease-in-out infinite alternate;
+}
+
+.mo[data-mood="happy"] {
+  animation: hop 0.5s 4 alternate cubic-bezier(0.3, 0.7, 0.5, 1);
+}
+
+.body {
+  fill: var(--mo);
+}
+
+.sprout {
+  fill: var(--leaf);
+  stroke: var(--leaf);
+}
+
+.line {
+  fill: none;
+  stroke: #16181d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.eye {
+  transform-origin: 32px 34px;
+  animation: blink 5s infinite;
+}
+
+/* Something you finished. */
+.grown {
+  font-size: 2rem;
+  transform-origin: bottom;
+  animation:
+    grow 0.7s cubic-bezier(0.3, 1.8, 0.5, 1),
+    sway 4s 0.7s ease-in-out infinite alternate;
+}
+
+.grown:nth-child(even) {
+  animation-duration: 0.7s, 5s;
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@keyframes hop {
+  to {
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}

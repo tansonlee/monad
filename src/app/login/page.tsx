@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import { Scene } from "@/components/scene";
 import { signIn } from "./actions";
 
 export default function Login({ searchParams }: PageProps<"/login">) {
   return (
     <>
-      <h1>Monad</h1>
+      <Scene title="Monad" />
       <form action={signIn} className="row">
         <button>Sign in with Google</button>
       </form>

@@ -8,8 +8,7 @@ const title = z.string().trim().min(1);
 const fields = z.object({
   title,
   notes: z.string(),
-  dueDate: z.iso.date().nullable().describe("YYYY-MM-DD, or null for no due date"),
-  today: z.boolean().describe("Hand-pick for the Today section. Todos that are due or overdue appear there anyway."),
+  dueDate: z.iso.date().nullable().describe("YYYY-MM-DD, or null for no due date. Due today or earlier shows under Today."),
 });
 
 export const newTodo = fields.partial().required({ title: true });
@@ -23,6 +22,7 @@ export function listTodos(done?: boolean) {
   return db.query.todos.findMany({
     where: done === undefined ? undefined : eq(todos.done, done),
     orderBy: asc(todos.id),
+    columns: { today: false },
     with: { subtasks: { orderBy: asc(subtasks.id) } },
   });
 }

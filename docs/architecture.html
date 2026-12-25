@@ -57,18 +57,18 @@
 const columns = [
   ["Who calls", {
     you: { icon: "📱", name: "You", sub: "Browser or iPhone", what: "Monad in a browser, or on your iPhone’s Home Screen. It shows your data and sends your changes to the server.", lock: "You sign in with Google. Only your account is allowed, and each sign-in lasts 90 days." },
-    agents: { icon: "🤖", name: "AI agents", sub: "Such as Claude", what: "Assistants like Claude, working with the same data as you.", lock: "They need a secret key." },
+    agents: { icon: "🤖", name: "AI agents", sub: "Such as Claude", what: "Assistants like Claude, working with the same todos as you.", lock: "They need a secret key." },
     timer: { icon: "⏰", name: "Evening timers", sub: "Vercel schedule", what: "Scheduled jobs on Vercel. They call Monad every evening, Toronto time: at 8pm for todos and 9pm for money.", lock: "They need their own secret key." },
   }],
   ["Monad server", {
     pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Loads each page and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
     tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
     reminders: { icon: "🌙", name: "Reminders", sub: "/api/reminders", what: "Looks for unfinished todos that are due or overdue. If there are any, it sends a notification to your devices.", lock: "It refuses any request without the timers’ key." },
-    sync: { icon: "🪙", name: "Money sync", sub: "/api/money-sync", what: "Brings in the latest balances and transactions from your banks. If any need sorting, it sends one notification.", lock: "It refuses any request without the timers’ key. Opening Money runs the same update, once you’re signed in." },
+    sync: { icon: "🌰", name: "Money sync", sub: "/api/money-sync", what: "Brings in the latest balances and transactions from your banks. If any need sorting, it sends one notification.", lock: "It refuses any request without the timers’ key. Opening Money runs the same update, once you’re signed in." },
   }],
   ["What it uses", {
     google: { icon: "🔑", name: "Google", sub: "Sign-in", what: "Confirms who you are when you sign in.", lock: "Monad never sees your password." },
-    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
+    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, your journal, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
     push: { icon: "🔔", name: "Push service", sub: "Apple’s, on iPhone", what: "Delivers notifications to your devices, even when Monad is closed. On iPhone, this is Apple’s.", lock: "Messages are encrypted, so only your device can read them." },
     plaid: { icon: "🏦", name: "Plaid", sub: "Reads your banks", what: "The service that connects to your banks. Monad asks it for balances and transactions, and nothing else.", lock: "You sign in to your bank through Plaid, so Monad never sees your password. The keys Plaid gives Monad are encrypted before they’re saved." },
   }],
@@ -88,6 +88,12 @@ const flows = {
     ["database", "The change is saved."],
     ["you", "You see the saved list. If saving failed, the change is undone and you’re told."],
   ] },
+  journal: { name: "Writing in the journal", steps: [
+    ["you", "You write. A moment after you stop, your words are sent."],
+    ["pages", "The server checks that you’re signed in."],
+    ["database", "They’re saved, unless that day was changed somewhere else since you opened it."],
+    ["you", "You see “Saved”. If the connection dropped, it keeps trying while the page is open."],
+  ] },
   signin: { name: "Signing in", steps: [
     ["you", "You press “Sign in with Google”."],
     ["google", "You choose your account there. Google sends you back with a one-time code."],
@@ -101,7 +107,7 @@ const flows = {
     ["agents", "The agent hears back that it worked. You see the todo next time you open Monad."],
   ] },
   subscribe: { name: "Turning reminders on", steps: [
-    ["you", "You tap the reminder button in Todos and allow notifications."],
+    ["you", "You tap the reminder button in the sidebar, or at the end of a page on a phone, and allow notifications."],
     ["push", "It gives your device its own address for receiving notifications."],
     ["pages", "Your device sends that address to the server, which checks that you’re signed in."],
     ["database", "The address is saved, one for each device."],
@@ -123,7 +129,7 @@ const flows = {
   ] },
 };
 
-const features = [["todos.html", "Todos"], ["money.html", "Money"]];
+const features = [["todos.html", "Todos"], ["money.html", "Money"], ["journal.html", "Journal"]];
 
 // ---------- Drawing ----------
 

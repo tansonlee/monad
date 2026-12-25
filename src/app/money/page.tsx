@@ -38,7 +38,6 @@ async function Loaded({ searchParams }: Pick<PageProps<"/money">, "searchParams"
     );
   }
 
-  const waiting = toSort(items).waiting.length;
   const today = dayOf(new Date(), homeTimeZone);
   const thisMonth = today.slice(0, 7);
   const firstMonth = items[items.length - 1].date.slice(0, 7);
@@ -63,26 +62,20 @@ async function Loaded({ searchParams }: Pick<PageProps<"/money">, "searchParams"
     about: `${wholeDollars(spent)} spent${month === thisMonth ? " so far" : ""}, plus ${wholeDollars(rent)} rent${unsorted ? `, ${unsorted} not sorted` : ""}`,
   }));
 
-  // Filters the list at the bottom to one thing from this month, or clears it if it's already on.
+  // Filters the list at the bottom to one thing from this month, largest first, or clears it if it's already on.
   const picked = params.when === month.month ? String(params.category ?? "") : "";
   const linkTo = (filter: string) =>
     `/money?${new URLSearchParams({
       month: month.month,
-      ...(filter !== picked && { when: month.month, category: filter }),
-      ...(params.sort && { sort: String(params.sort) }),
+      ...(filter !== picked && { when: month.month, category: filter, sort: "amount" }),
     })}`;
 
   return (
-    <Shell at="/money">
+    <Shell at="/money" waiting={toSort(items).waiting.length}>
       {banks.some(({ connection }) => connection?.error) && (
         <p className={styles.quiet}>
           <Link href="/money/worth">A bank couldn’t update. See Banks in Worth.</Link>
         </p>
-      )}
-      {waiting > 0 && (
-        <Link href="/money/sort" className={styles.sort} aria-label={`Sort ${waiting} transactions`}>
-          🪙 Sort <b>{waiting}</b>
-        </Link>
       )}
       <Bars label="Spending by month, without rent" bars={bars} selected={month.month} thisMonth={thisMonth} />
       <section>
