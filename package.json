@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate"
+    "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
+    "db:migrate:test": "node --env-file=.env.test.local node_modules/drizzle-kit/bin.cjs migrate"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",

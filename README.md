@@ -19,12 +19,13 @@ To add a section, add it to `src/lib/sections.ts` and create `src/app/<name>/pag
 
 ## Database
 
-Neon Postgres, using Drizzle. `.env.local` points at the `dev` branch.
+Neon Postgres, using Drizzle. `.env.local` points at the `production` branch, so localhost and the live app share the same data. Tests use the `dev` branch, through `.env.test.local`.
 
 After changing `src/db/schema.ts`:
 
 1. `npm run db:generate` writes the migration.
-2. `npm run db:migrate` applies it to `dev`.
+2. `npm run db:migrate:test` applies it to `dev`, for testing.
+3. `npm run db:migrate` applies it to the real data.
 
 ## Sign-in
 

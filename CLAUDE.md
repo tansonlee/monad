@@ -50,13 +50,13 @@ A change isn't finished until the docs match it. Update them in the same commit.
 
 ## Database
 
-- `.env.local` points at Neon's `dev` branch. Test there, and delete only the rows you created.
-- After editing the schema: `npm run db:generate`, then `npm run db:migrate`.
-- `production` holds real data. Migrate it only when the owner says to ship, and before pushing code that needs it, because pushing to `main` deploys.
-- To migrate production, using the Neon CLI:
-  1. `PROD=$(neon connection-string production)`. Never print it.
-  2. Check that its host isn't the one in `.env.local`.
-  3. `DATABASE_URL_UNPOOLED="$PROD" npm run db:migrate`
+- There's one set of real data. The app uses it both live and on localhost, because `.env.local` points at Neon's `production` branch.
+- Never test on it. Automated tests use the `dev` branch: load `.env.test.local` after `.env.local`. Read real data only when needed, and never change it yourself unless the owner asks.
+- Schema changes reach the live app at once, before its code does. So only add things, and remove old ones after the new code is live.
+- After editing the schema:
+  1. `npm run db:generate`
+  2. `npm run db:migrate:test`, then run the tests.
+  3. `npm run db:migrate` changes the real database. Ask the owner first.
   4. `neon branches schema-diff production dev` should show no differences.
 
 ## Before calling something done
