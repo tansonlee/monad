@@ -122,6 +122,14 @@ footer {
     background: var(--bg);
   }
 
+  /* A strip of sky along the top. Without something solid fixed there, iOS 27 blurs the top of the page. */
+  .edge {
+    position: fixed;
+    inset: 0 0 auto;
+    height: max(0.5rem, env(safe-area-inset-top));
+    background: var(--sky);
+  }
+
   nav {
     position: static;
     order: 1;

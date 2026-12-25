@@ -30,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </footer>
         </Nav>
         <main>{children}</main>
+        <div className="edge" />
       </body>
     </html>
   );
