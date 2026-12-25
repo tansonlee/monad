@@ -11,6 +11,7 @@ Open these in a browser:
 
 - `docs/architecture.html`: how the live app works
 - `docs/todos.html`: how Todos works
+- `docs/money.html`: how Money works
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
 
@@ -37,6 +38,18 @@ Google only, and only for `ALLOWED_EMAIL`. Sessions live in an encrypted cookie 
 
 Changing `BETTER_AUTH_SECRET` signs out every device.
 
+## Money
+
+Money reads your banks through [Plaid](https://dashboard.plaid.com). It uses Plaid's Sandbox, which has fake banks, unless `PLAID_ENV` is `production`.
+
+1. Copy your client ID and Sandbox secret from Plaid into `.env.local`.
+2. Generate `PLAID_TOKEN_KEY` with `openssl rand -base64 32`, and keep a backup. Saved connections can't be read without it.
+3. Open Money on a laptop and connect a bank. The username is `user_good` and the password is `pass_good`.
+
+A Plaid Trial allows 10 real connections ever, and removing one doesn't free it. Never delete a real bank's row from `connections`. Fake and real banks can't share a database, so clear the fake ones before switching.
+
+Vercel calls `/api/money-sync` at 9pm Toronto time to update balances and transactions, then send a notification if anything needs sorting. Opening Money also updates them, at most once an hour.
+
 ## MCP
 
 Every request needs a key. Generate one with `openssl rand -hex 32` and set it as `MCP_API_KEY` in `.env.local` (and in Vercel). To connect Claude Code:
@@ -49,8 +62,8 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 ## Reminders
 
-At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and the route.
+At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
 
-Turn reminders on at the bottom of Todos, on each device. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on at the bottom of Todos or Money’s Sort, on each device. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
 
 Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table.

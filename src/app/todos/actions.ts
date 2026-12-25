@@ -53,7 +53,7 @@ export async function turnOnReminders(subscription: Subscription) {
   await saveDevice(subscription);
   const sent = await push.notify(push.subscription.parse(subscription), {
     title: "Reminders are on 🌱",
-    body: "You’ll hear from me around 8pm if something is due.",
+    body: "You’ll hear from me in the evening if something needs you.",
     tag: "welcome",
     ttl: 60 * 60,
   });

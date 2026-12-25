@@ -164,7 +164,7 @@ const behaviours = [
   ]],
   ["The 8pm reminder", [
     "One notification lists every open todo that’s due that day or overdue. Overdue ones come back every evening. If there are none, nothing is sent.",
-    "You turn it on for each device, at the bottom of Todos. A test notification checks that it works.",
+    "You turn it on for each device, at the bottom of Todos. A test notification checks that it works. The same switch turns on Money’s 9pm reminder.",
     "On iPhone, it only works from the app on your Home Screen.",
     "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos.",
     "Signing out turns it off on that device.",
@@ -211,7 +211,7 @@ const data = {
       { name: "endpoint", type: "text", key: true, use: "The web address to send to" },
       { name: "p256dh", type: "text", use: "Encrypts messages for the device" },
       { name: "auth", type: "text", use: "A second secret for that encryption" },
-    ], alone: "Not linked to the other tables. The 8pm reminder code brings them together: it reads the todos due today or overdue, then sends them to every device here." },
+    ], alone: "Not linked to the other tables. The 8pm reminder code brings them together: it reads the todos due today or overdue, then sends them to every device here. Money’s 9pm reminder uses these devices too." },
   ],
 };
 

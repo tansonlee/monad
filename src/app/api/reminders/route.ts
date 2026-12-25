@@ -1,10 +1,9 @@
 import { hasBearer } from "@/lib/bearer";
-import { dayOf } from "@/lib/dates";
+import { dayOf, homeTimeZone as timeZone } from "@/lib/dates";
 import { notifyAll } from "@/lib/push";
 import { listDue } from "@/lib/todos";
 
-// Keep these in step with vercel.json.
-const timeZone = "America/Toronto";
+// Keep this in step with vercel.json.
 const reminderHour = 20;
 
 /** Called by Vercel each evening. */

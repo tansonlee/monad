@@ -22,6 +22,62 @@
       "when": 1798141178687,
       "tag": "0002_push_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798145647746,
+      "tag": "0003_money",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798148164819,
+      "tag": "0004_sorting",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798149052049,
+      "tag": "0005_account_subtype",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798180044281,
+      "tag": "0006_contributions",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798183610377,
+      "tag": "0007_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798184110961,
+      "tag": "0008_quick_bites",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798184243171,
+      "tag": "0009_home",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798184429788,
+      "tag": "0010_nicknames",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,7 @@ export async function forgetDevice() {
   await removeDevice(subscription.endpoint);
 }
 
-/** Turns push notifications on or off for this device. */
+/** Turns push notifications on or off for this device: todos that are due, and money to sort. */
 export function Reminders({ publicKey }: { publicKey?: string }) {
   const [state, setState] = useState<State>("loading");
 
@@ -66,7 +66,7 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
       {state === "failed" && "Couldn’t set up reminders. "}
       {(state === "off" || state === "on" || state === "failed") && (
         <button onClick={toggle}>
-          {state === "on" ? "Evening reminders on · Turn off" : "Remind me at 8pm if something’s due"}
+          {state === "on" ? "Evening reminders on · Turn off" : "Remind me in the evening"}
         </button>
       )}
     </footer>

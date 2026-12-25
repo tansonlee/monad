@@ -6,6 +6,12 @@
       "timezone": "America/Toronto",
       "path": "/api/reminders",
       "requestMethod": "GET"
+    },
+    "money-sync": {
+      "schedule": "0 21 * * *",
+      "timezone": "America/Toronto",
+      "path": "/api/money-sync",
+      "requestMethod": "GET"
     }
   }
 }

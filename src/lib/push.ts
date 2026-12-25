@@ -15,8 +15,8 @@ export const subscription = z.object({
 
 type Subscription = z.infer<typeof subscription>;
 
-/** Devices replace a notification that has the same tag. ttl is how long to keep trying, in seconds. */
-type Message = { title: string; body: string; tag: string; ttl: number };
+/** Devices replace a notification that has the same tag. ttl is how long to keep trying, in seconds. Opens Todos unless there's a url. */
+type Message = { title: string; body: string; tag: string; ttl: number; url?: string };
 
 export async function saveSubscription({ endpoint, keys }: Subscription) {
   const row = { endpoint, p256dh: keys.p256dh, auth: keys.auth };

@@ -1,3 +1,6 @@
+/** Where the owner lives. Keep it in step with vercel.json. */
+export const homeTimeZone = "America/Toronto";
+
 /** The calendar day in a time zone, as YYYY-MM-DD. */
 export const dayOf = (date: Date, timeZone: string) => date.toLocaleDateString("en-CA", { timeZone });
 

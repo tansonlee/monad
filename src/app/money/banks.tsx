@@ -1,0 +1,141 @@
+"use client";
+
+import { unstable_rethrow } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { Bank } from "@/lib/money";
+import { finishLink, startLink, sync } from "./actions";
+import styles from "./money.module.css";
+
+type Plaid = {
+  create(options: {
+    token: string;
+    onSuccess(publicToken: string, metadata: { institution: { institution_id: string } | null }): void;
+    onExit(): void;
+  }): { open(): void };
+};
+
+const hour = 60 * 60 * 1000;
+
+/** Plaid's own window, where you sign in to the bank. Monad never sees the password. */
+function loadPlaid() {
+  const loaded = () => (window as unknown as { Plaid?: Plaid }).Plaid;
+  return new Promise<Plaid>((resolve, reject) => {
+    if (loaded()) return resolve(loaded()!);
+    const script = document.createElement("script");
+    script.src = "https://cdn.plaid.com/link/v2/stable/link-initialize.js";
+    script.onload = () => resolve(loaded()!);
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+export function Banks({ banks, real }: { banks: Bank[]; real: boolean }) {
+  const [busy, setBusy] = useState("");
+  const [problem, setProblem] = useState("");
+  const checked = useRef(false);
+
+  async function run(label: string, work: () => Promise<string | undefined | void>) {
+    setBusy(label);
+    setProblem("");
+    try {
+      setProblem((await work()) ?? "");
+    } catch (error) {
+      unstable_rethrow(error); // Lets the redirect to /login through.
+      setProblem("Something went wrong. Reload the page before trying again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  // Catch up when you open Money, at most once an hour.
+  useEffect(() => {
+    if (checked.current) return;
+    checked.current = true;
+    const stale = banks.some(
+      ({ connection }) =>
+        connection?.ready && Date.now() - (connection.syncedAt?.getTime() ?? 0) > hour,
+    );
+    if (stale) void Promise.resolve().then(() => run("Updating…", sync));
+  }, [banks]);
+
+  const open = (bank: Bank) => {
+    const warning = `This uses 1 of your 10 real Plaid connections, for good. Connect ${bank.name}?`;
+    if (real && !bank.connection && !confirm(warning)) return;
+    return run(`Opening ${bank.name}…`, async () => {
+      const [plaid, { token, repairing }] = await Promise.all([loadPlaid(), startLink(bank.institutionId)]);
+      return new Promise<string | undefined>((resolve, reject) => {
+        plaid
+          .create({
+            token,
+            onExit: () => resolve(undefined),
+            onSuccess: (publicToken, { institution }) => {
+              if (repairing) {
+                // The existing connection is fixed. Swapping this code would use up a new one.
+                sync().then(() => resolve(undefined), reject);
+              } else if (institution?.institution_id !== bank.institutionId) {
+                resolve(`You picked a different bank from ${bank.name}, so nothing was connected.`);
+              } else {
+                setBusy(`Connecting ${bank.name}…`);
+                finishLink(bank.institutionId, publicToken).then(resolve, reject);
+              }
+            },
+          })
+          .open();
+      });
+    });
+  };
+
+  const connected = banks.filter((bank) => bank.connection);
+  const missing = banks.filter((bank) => !bank.connection);
+  const needsYou = banks.some(({ connection }) => connection && (connection.error || !connection.ready));
+
+  return (
+    <>
+      <p className={styles.status} role="status">
+        {busy || problem || (real ? "" : "Test mode: fake banks only")}
+        {connected.length > 0 && (
+          <button disabled={Boolean(busy)} onClick={() => run("Updating…", sync)}>
+            Refresh
+          </button>
+        )}
+      </p>
+      <details className={styles.banks} open={needsYou || connected.length === 0}>
+        <summary>Banks</summary>
+        {connected.map((bank) => (
+          <section key={bank.institutionId}>
+            <h2>
+              {bank.name}
+              {bank.connection!.ready && (
+                <button disabled={Boolean(busy)} onClick={() => open(bank)}>
+                  {bank.connection!.error === "ITEM_LOGIN_REQUIRED" ? "Sign in again" : "Edit accounts"}
+                </button>
+              )}
+            </h2>
+            {!bank.connection!.ready && (
+              <p className={styles.late}>Connecting was cut off, and may have used a connection. Don’t try again yet.</p>
+            )}
+            {bank.connection!.error && (
+              <p className={styles.late}>
+                {bank.connection!.error === "ITEM_LOGIN_REQUIRED"
+                  ? `${bank.name} needs you to sign in again. This won’t use another connection.`
+                  : `Couldn’t update (${bank.connection!.error}). Showing the last balances.`}
+              </p>
+            )}
+          </section>
+        ))}
+        {missing.length > 0 && (
+          <section>
+            <h2>Not connected</h2>
+            <div className={styles.missing}>
+              {missing.map((bank) => (
+                <button key={bank.institutionId} disabled={Boolean(busy)} onClick={() => open(bank)}>
+                  Connect {bank.name}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </details>
+    </>
+  );
+}

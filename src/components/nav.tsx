@@ -10,7 +10,7 @@ export function Nav() {
   return (
     <nav>
       {sections.map(({ href, label, icon }) => (
-        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+        <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}>
           <span aria-hidden>{icon}</span>
           {label}
         </Link>
