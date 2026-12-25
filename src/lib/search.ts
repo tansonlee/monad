@@ -10,7 +10,7 @@ const two = (number: string | number) => String(number).padStart(2, "0");
 const monthOf = (word: string) => months.findIndex((month) => word === month || word === month.slice(0, 3)) + 1;
 
 const textOf = (item: Item) =>
-  [item.name, item.bankName, item.description, item.account, item.category ?? "not sorted", item.kind].join("\n").toLowerCase();
+  [item.name, item.bankName, item.description, item.account, item.accountName, item.category ?? "not sorted", item.kind].join("\n").toLowerCase();
 const wholeWord = (item: Item, word: string) => textOf(item).split(/[^\w.-]+/).includes(word);
 
 /**

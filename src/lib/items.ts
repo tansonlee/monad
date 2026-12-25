@@ -23,9 +23,10 @@ export function toItems({ rows, rules }: Stored) {
   // Both go oldest to newest. The newest pick stays, and so does the first visit.
   const lastPicks = new Map(rows.toReversed().flatMap((row) => (row.choice ? [[ruleName(row.name), row.choice as Category]] : [])));
   const firsts = new Map(rows.map((row) => [ruleName(row.name), row.id]));
-  return sorted.map(({ id, account, date, amount, name, description, pending, plaidCategory, category, state, countsOn, move, toPerson, choice, paysBack }) => ({
+  return sorted.map(({ id, account, accountName, date, amount, name, description, pending, plaidCategory, category, state, countsOn, move, toPerson, choice, paysBack }) => ({
     id,
     account,
+    accountName,
     date,
     amount,
     name: names.get(id)!,

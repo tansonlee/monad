@@ -500,6 +500,23 @@
   text-align: left;
 }
 
+/* What it was, then where. */
+.item .line > :first-child {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.item .line > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
 /* Sort, or one transaction. It comes up from the bottom, near your thumb. */
 .sheet {
   position: fixed;

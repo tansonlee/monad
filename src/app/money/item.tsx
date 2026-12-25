@@ -15,15 +15,18 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
   return (
     <li className={styles.item}>
       <button className={styles.line} aria-haspopup="dialog" onClick={() => openItem(item.id)}>
+        <span aria-hidden>{item.category ? categories[item.category] : "🌰"}</span>
         <span>
           {item.name}
           <small>
+            <b>
+              {item.category ?? "Not sorted"}
+              {item.state === "guess" && "?"}
+            </b>
+            {" · "}
             {friendlyDate(item.date, today)} · {item.account}
             {item.pending && " · Pending"}
-            {" · "}
-            {item.category ? `${categories[item.category]} ${item.category}` : "Not sorted"}
-            {item.state === "guess" && "?"}
-            {item.paysBack && `, paying back ${item.paysBack}`}
+            {item.paysBack && ` · Paying back ${item.paysBack}`}
             {isNew && " · New place"}
           </small>
         </span>

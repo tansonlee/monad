@@ -1,8 +1,9 @@
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { accounts, rules, transactions } from "@/db/schema";
+import { accounts, connections, rules, transactions } from "@/db/schema";
 import { canBePaidBack, remember, toItems } from "@/lib/items";
+import { sourceOf } from "@/lib/money";
 import { allCategories, type Category, ruleName } from "@/lib/sorting";
 
 export const id = z.string().min(1);
@@ -15,8 +16,10 @@ export async function listRows() {
       .select({
         id: transactions.id,
         accountId: transactions.accountId,
-        account: accounts.name,
+        accountName: accounts.name,
         accountType: accounts.type,
+        subtype: accounts.subtype,
+        institutionId: connections.institutionId,
         date: transactions.date,
         amount: transactions.amount,
         name: transactions.name,
@@ -30,10 +33,14 @@ export async function listRows() {
       })
       .from(transactions)
       .innerJoin(accounts, eq(transactions.accountId, accounts.id))
+      .innerJoin(connections, eq(accounts.connectionId, connections.id))
       .orderBy(desc(transactions.date), asc(transactions.id)),
     db.select({ name: rules.name, category: rules.category }).from(rules),
   ]);
-  return { rows, rules: allRules };
+  return {
+    rows: rows.map(({ institutionId, subtype, ...row }) => ({ ...row, account: sourceOf(institutionId, subtype) })),
+    rules: allRules,
+  };
 }
 
 export const listItems = async () => toItems(await listRows());

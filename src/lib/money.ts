@@ -7,12 +7,16 @@ import { decrypt, encrypt, plaid, PlaidError } from "@/lib/plaid";
 export const banks: Record<string, { name: string; products: string[]; optional?: string[] }> = {
   ins_56: { name: "Chase", products: ["transactions"] },
   ins_54: { name: "Robinhood", products: ["transactions"], optional: ["investments"] },
-  ins_10: { name: "American Express", products: ["transactions"] },
+  ins_10: { name: "Amex", products: ["transactions"] },
   ins_12: { name: "Fidelity", products: ["investments"] },
   ins_132083: { name: "Venmo", products: ["transactions"] },
 };
 
 export const hasTransactions = (institutionId: string) => banks[institutionId].products.includes("transactions");
+
+/** A short name for where a transaction came from: "Checking", or "Amex" for a card. Banks' own names are long and loud. */
+export const sourceOf = (institutionId: string, subtype: string | null) =>
+  subtype === "checking" ? "Checking" : subtype === "savings" ? "Savings" : banks[institutionId].name;
 
 /** Every allowed bank, with its accounts if it's connected. Never includes the access token. */
 export async function listBanks() {
