@@ -44,7 +44,7 @@ export function moneyFlow(month: Month, paidIn = 0) {
       return { band, size, room: Math.max(least, size + 6) };
     });
   const left = rows(into, 44);
-  const right = rows(out, 28);
+  const right = rows(out, 34);
   const tall = (side: { room: number }[]) => side.reduce((all, row) => all + row.room, 0);
   const whole = Math.max(tall(left), tall(right), height);
 

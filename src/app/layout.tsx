@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en">
       <body>
         <Nav>
-          <footer>
+          <footer id="settings" popover="auto">
             <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
             <SignOut />
           </footer>

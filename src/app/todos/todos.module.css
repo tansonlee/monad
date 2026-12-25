@@ -53,12 +53,15 @@
 }
 
 .options label {
+  min-height: 2.75rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .options .primary {
+  min-width: 2.75rem;
+  text-align: right;
   margin-left: auto;
   color: var(--accent);
   font-weight: 600;
@@ -108,14 +111,23 @@
 }
 
 .line .check {
+  position: relative;
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  min-height: 0;
   padding: 0;
   border: 1.5px solid var(--leaf);
   border-radius: 50%;
   font-size: 0.8125rem;
   line-height: 1;
+}
+
+/* Reaches past the circle, so it's easy to tap. */
+.check::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.625rem;
 }
 
 .item[data-done="true"] .check {
@@ -153,8 +165,15 @@
   font-size: 1.125rem;
 }
 
-.sun:not(:hover) {
+.sun {
+  min-width: 2.75rem;
   opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .sun:hover {
+    opacity: 1;
+  }
 }
 
 .details {
@@ -190,6 +209,7 @@
 
 .subtask button,
 .due button {
+  min-width: 2.5rem;
   padding: 0.5rem;
 }
 

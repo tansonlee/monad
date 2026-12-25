@@ -66,6 +66,6 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
 
-Turn reminders on at the bottom of the sidebar, or at the end of any page on a phone, on each device. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. One switch covers both. On iPhone, that only works in the app added to the Home Screen.
 
 Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table.
