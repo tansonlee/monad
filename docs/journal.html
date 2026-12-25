@@ -9,37 +9,20 @@
   /* Only what this page needs. Shared styles belong in docs.css. */
   h1 { margin-top: 1rem; }
   h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
-  table { font-size: 0.875rem; }
-  th { color: var(--muted); }
-  .paths td:first-child { width: 55%; }
   .demo { display: grid; gap: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
-  .controls { display: grid; gap: 1.25rem; align-content: start; }
-  .controls .label { margin-bottom: 0.375rem; color: var(--muted); font-size: 0.875rem; }
-  .controls small { display: block; margin-top: 0.5rem; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; }
   .cards p { color: var(--muted); font-size: 0.9375rem; }
-  .card { padding: 1rem 1rem 0.5rem; border: 1px solid var(--border); border-radius: 1rem; }
-  .card[data-alone] { border-style: dashed; }
-  .card table { margin-top: 0.5rem; table-layout: fixed; }
-  .card tr:last-child > * { border-bottom: 0; }
-  .card th, .card td { padding: 0.5rem; }
-  .card th { color: var(--fg); font-weight: 600; }
-  .card th small, .card td small { display: block; font-weight: 400; }
-  .card tr[data-linked] { background: var(--tint); }
-  .card tr[data-linked] code { color: var(--leaf); }
   details { border-bottom: 1px solid var(--border); }
   summary { padding: 0.75rem 0; cursor: pointer; }
   details ul { padding: 0 0 1rem 1.25rem; color: var(--muted); }
   details li + li { margin-top: 0.375rem; }
   .note { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; }
-  .alone { margin: 0.5rem 0; padding: 0.75rem; border-radius: 0.5rem; background: var(--tint); font-size: 0.875rem; }
   .demo { max-width: 32rem; }
   .bed { display: grid; grid-template-columns: repeat(5, 1fr); }
   .bed button { padding: 0; border: 0; font-size: 0.875rem; }
   .bed i { width: 0.25rem; margin-top: -0.25rem; background: var(--leaf); transition: height 0.4s; }
   .bed span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 5.75rem; margin-bottom: 0.375rem; border-bottom: 0.5rem solid light-dark(#9a6b45, #b58a63); font-size: 2rem; line-height: 1; }
   .bed small { display: block; min-height: 1.25rem; }
-  .card { max-width: 32rem; }
 </style>
 </head>
 <body>
@@ -81,41 +64,16 @@ const behaviours = [
     "Days you didn’t rate leave a gap, and don’t count against you.",
   ]],
   ["Keeping your words safe", [
-    "If a save fails or takes longer than 10 seconds, it says so and keeps trying. Until it’s saved, your writing is kept on that device, and is sent when you next open the app.",
-    "It also saves when you leave the page or switch apps.",
-    "If the same day was changed on another device, it stops instead of writing over it. “Keep both” joins the two.",
-    "If you’ve been signed out, it says so. Your words are still there after you sign in.",
+    "What you type is kept on that device straight away, and sent when you pause or leave the app. Without a connection it waits, and is sent once you’re back online and Monad is open.",
+    "If you wrote about the same day on two devices, both are kept, one after the other. It can repeat a little, so tidy it if you like.",
+    "Your words are never dropped, even if saving keeps failing.",
     "Agents can’t read or change the journal.",
   ]],
-];
-
-const table1 = {
-  name: "journal", about: "One row per day",
-  columns: [
-    { name: "day", type: "date", key: true, use: "The day it’s about" },
-    { name: "text", type: "text", use: "What you wrote. Blank if you only rated" },
-    { name: "ratings", type: "list of scores", use: "A score for each area you rated: 5 is great, 3 is okay, 1 is rough" },
-    { name: "extra", type: "lists of text", use: "What you ticked and who you saw, by area, such as People: Sam" },
-  ],
-  alone: "Not linked to any other table. Areas, ticks and people are kept inside `ratings` and `extra`, so they can change without changing the table. Renaming one doesn’t rename it on older days.",
-};
-
-const files = [
-  ["src/app/journal/", "The page and its components. Ratings and ticks save like every other change, and writing through `draft.ts` and `save/route.ts`"],
-  ["src/lib/areas.ts", "The areas and ticks. Edit this to change them"],
-  ["src/lib/journal.ts", "Queries and input rules"],
-  ["src/db/schema.ts", "The table"],
 ];
 
 /* ---------- Rendering: rarely needs to change. ---------- */
 
 const code = (text) => text.replace(/`([^`]+)`/g, "<code>$1</code>");
-const table = (rows, head) => `<table>
-  ${head ? `<thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>` : ""}
-  <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${code(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
-</table>`;
-const asCode = (rows) => rows.map(([name, text]) => [`\`${name}\``, text]);
-
 document.getElementById("page").innerHTML = code(`
   <h1>${intro.title}</h1>
   <p class="lede">${intro.lede}</p>
@@ -132,16 +90,6 @@ document.getElementById("page").innerHTML = code(`
   <h2>What’s less obvious</h2>
   ${behaviours.map(([name, points], i) => `<details ${i ? "" : "open"}><summary>${name}</summary><ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
 
-  <h2>The data</h2>
-  <div class="card" data-alone>
-    <h3>\`${table1.name}\`</h3><small>${table1.about}</small>
-    <table><tbody>${table1.columns.map((c) => `<tr><th scope="row">\`${c.name}\`${c.key ? ' <span role="img" aria-label="key">🔑</span>' : ""}<small>${c.type}</small></th><td>${c.use}</td></tr>`).join("")}</tbody></table>
-    <p class="alone">${table1.alone}</p>
-  </div>
-  <p class="note">🔑 identifies each row, so a day can only have one.</p>
-
-  <h2>The files</h2>
-  <div class="paths">${table(asCode(files))}</div>
   <p class="note">See <a href="architecture.html">how Monad works</a> for the rest of the app.</p>
 `);
 

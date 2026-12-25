@@ -1,5 +1,2 @@
-import { Sorter } from "./sorter";
-
-export default function Page() {
-  return <Sorter />;
-}
+// Spending, with Sort open over it. The sheet reads the address.
+export { default } from "../page";

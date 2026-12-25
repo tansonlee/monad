@@ -10,8 +10,6 @@
   h1 { margin-top: 1rem; }
   h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
   .status { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 0.5rem; background: var(--tint); }
-  table { font-size: 0.875rem; }
-  .paths td:first-child { width: 55%; }
   .note { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; }
 
   .demo { display: grid; gap: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
@@ -35,20 +33,7 @@
   details ul { padding: 0 0 1rem 1.25rem; color: var(--muted); }
   details li + li { margin-top: 0.375rem; }
 
-  .schema { position: relative; display: grid; gap: 1.5rem; margin-top: 1rem; padding-left: 1.25rem; }
-  .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--leaf); stroke-width: 2; }
-  .schema circle { fill: var(--leaf); stroke: none; }
-  .schema > div { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
-  .card { padding: 1rem 1rem 0.5rem; border: 1px solid var(--border); border-radius: 1rem; }
-  .card table { margin-top: 0.5rem; table-layout: fixed; }
-  .card tr:last-child > * { border-bottom: 0; }
-  .card th, .card td { padding: 0.5rem; }
-  .card th { font-weight: 600; }
-  .card th small, .card td small { display: block; font-weight: 400; }
-  .card tr[data-linked] { background: var(--tint); }
-  .card tr[data-linked] code { color: var(--leaf); }
-
-  @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } .schema { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } }
 </style>
 </head>
 <body>
@@ -96,21 +81,21 @@ const attempts = [
 ];
 
 const parts = [
-  ["Spending", "A bar for each month’s spending. Tap one to see a diagram of its money in and out. Tap anything in the diagram to filter the list at the bottom to it, largest first, and again to clear that. “All of 2026” shows the whole year the same way. Your transactions are at the bottom."],
-  ["Transactions, in Spending", "The last 7 days, newest first. Searching or picking a category looks at any time, unless you pick a month or year. Search by name, statement text, account, category, price or date, such as “coffee oct”, “6.26” or “10/21”. Tap one to see how it reads on your statement, rename it, or change what it was. Renaming can cover everything from the same place, and never changes how things are sorted."],
-  ["Worth", "What you’re worth now, split into Cash, Invested, Retirement and Owed. Tap one to see its accounts. A line of your net worth appears after two days of balances. Bars show what you put into investments in each of the last 12 months: from your bank, and into your 401k from your pay. Tap a bar to list what made it up. Banks are folded away at the bottom."],
-  ["Sort", "A button beside Mo at the top of Spending, with how many are waiting. It’s hidden when there are none. It opens a quick todo list: tap a category and the next one opens. Tick a guess if it’s right. Everything you sort adds an acorn to the jar."],
+  ["Spending", "A bar for each month’s spending, back to your first. A phone shows six at a time: swipe for the rest. A laptop shows twelve: use the arrows beside them, or scroll sideways. Tap a bar, and the whole page shows that month: a diagram of its money in and out, then its transactions. Tap anything in the diagram to filter the list to it, and again to clear that. “All of 2026” shows the whole year the same way, with every other year beside it."],
+  ["Transactions, in Spending", "The month or year you’re looking at. The list starts with the newest when you open Money, and with the largest once you open a month, a year or a category, with money in after what you spent. The picker shows which, and if you change it, it stays that way until you leave Spending. Searching looks at all time. Search by name, statement text, account, category, price or date, such as “coffee oct”, “6.26” or “10/21”. Tap one to see how it reads on your statement, rename it, or pick another category. Renaming covers just that one, and never changes how it’s sorted. “New place” marks the first visit to somewhere Monad sorted by itself."],
+  ["Worth", "What you’re worth now, split into Cash, Invested, Retirement and Owed. Tap one to see its accounts. A line of your net worth appears after two days of balances. Bars show what you put into investments each month, from your bank and into your 401k from your pay. They slide like the ones in Spending. Tap a bar to list what made it up. Banks are folded away at the bottom."],
+  ["Sort", "A button beside Mo, with how many questions are waiting. It’s hidden when there are none. It asks about one thing at a time, with every category always in the same spot. Your answer covers that place from now on, unless you tap “Just this one”. You can skip a question or undo the last answer. Each one you sort turns an acorn into a sprout."],
 ];
 
 // The first match wins. Copies sortAll() and automatic() in lib/sorting.ts.
 const sorting = [
   ["You picked it", "Your choice always wins, and updates never change it."],
   ["It moved between your accounts", "The same amount left one account and reached another within 5 days, and Plaid calls both transfers. This is how card payments are found."],
-  ["You made a rule", "“Always do this” sorts every transaction with that name, past and future. Reference numbers in names are ignored."],
+  ["You’ve sorted the place before", "New visits get the category you last picked for it from now on. Reference numbers in names are ignored."],
   ["It went to investments or savings", "It counts as moved."],
-  ["It’s Zelle, Venmo, or unclear", "It waits in Sort and isn’t counted. So do deposits without a clear label, and payments to a card that isn’t connected, because Monad can’t see what it bought."],
+  ["It’s Zelle, Venmo, or unclear", "It waits in Sort. So do deposits without a clear label, and payments to a card that isn’t connected, because Monad can’t see what it bought."],
   ["Plaid is confident", "Its category is used."],
-  ["Plaid isn’t sure", "Its best guess counts, marked with a “?”, and waits in Sort for a quick check."],
+  ["Plaid isn’t sure", "Its best guess counts, marked with a “?”, and waits in Sort."],
 ];
 
 const behaviours = [
@@ -120,33 +105,41 @@ const behaviours = [
     "Spending is every category except Income and Moved. Card purchases count when you buy, so paying the card doesn’t count again.",
     "Rent barely changes, so it’s left out of each month’s total and the bars. You’ll see it in the diagram.",
     "Money in under a spending category, such as a refund, lowers that category.",
-    "Anything not sorted is left out of the totals, and Spending says how many there are.",
+    "Money you send to someone counts in the month’s total right away, and gets a category once you sort it. Anything else not sorted is left out, and Spending says how many there are.",
   ]],
   ["Paybacks", [
     "When a friend pays you back, pick the purchase it was for. It takes that purchase’s category and month, so December’s dinner gets cheaper even if they pay in January.",
-    "You’re offered purchases at least as big, from 90 days before to a week after, because a card can date a purchase late. The same amount comes first, and searching finds smaller ones too.",
+    "You’re offered purchases at least as big, from 90 days before to a week after, because a card can date a purchase late. The same amount comes first, then things people often share that split evenly. Searching finds smaller ones too.",
     "Several paybacks can go to one purchase.",
     "You can link one to a payment that isn’t sorted yet. If they cancel out exactly, both are ignored. Otherwise the payback gets the payment’s category once you pick it.",
   ]],
   ["Reading Spending", [
+    "Bars are compared with your biggest month ever, so the same height always means the same amount, however far back you go.",
     "In the diagram, both sides always match. If more went out than came in, the difference shows as “Over income”.",
     "“Left over” is income minus everything else in the diagram. It isn’t your bank balance, because card purchases count when you buy.",
     "Every category is named, however small. A category with more refunds than spending moves to the money-in side.",
     "Income is take-home pay, so 401k contributions aren’t in it. In the diagram they come in as “Pay to 401k” and go out as part of Invested.",
   ]],
-  ["The 9pm reminder", [
-    "If anything is waiting in Sort, one notification says how many. It never shows names or amounts, because lock screens are public.",
-    "It uses the same switch as the todo reminder, at the bottom of the sidebar, or by tapping the sun or moon on a phone. Each device has its own.",
+  ["The 8pm reminder", [
+    "If anything is waiting in Sort, the evening notification says how many, along with any todos that are due. It never shows what you spent, because lock screens are public.",
+    "See <a href=\"todos.html\">Todos</a> for turning it on.",
   ]],
-  ["What Sort includes", [
+  ["What an answer changes", [
+    "It covers that transaction, any others from the same place that are waiting, and new ones from now on. Nothing you’ve already sorted changes.",
+    "Changing a category from the list of transactions works the same way.",
+    "People are never remembered, because each payment can be for something different. Every one is asked about.",
+    "“Just this one” leaves the place as it was. Undo puts everything back.",
+  ]],
+  ["What Sort asks about", [
     "Transactions since November 2026. You can still change older ones by searching in Spending.",
-    "A dashed category is what you picked last time for the same name.",
-    "Pending ones wait until they clear, because they can still change. You can change one sooner in Spending, and your choice carries over when Plaid links the cleared charge to it.",
+    "People come first, because you forget those soonest. Several visits to one place are one question.",
+    "A dashed category is a suggestion: what you picked last time, or the likeliest one.",
+    "Pending ones wait until they clear, because they can still change. You can look at one in Spending, but not change it or link a payback to it yet.",
   ]],
   ["Which banks can be connected", [
     "Only Chase, Robinhood, American Express, Fidelity and Venmo, once each.",
     "One connection covers every account under that login, such as Chase checking and a Chase card.",
-    "Fidelity is asked only for investment accounts, so it shows a balance and what was paid into the 401k, but no spending. Its buying, selling and fees are ignored.",
+    "Fidelity is asked only for investment accounts, so it shows a balance and what your pay put into a workplace plan such as a 401k, but no spending. Money you send to other accounts there, such as an IRA, counts when it leaves your bank. Its buying, selling and fees are ignored.",
   ]],
   ["Why connections are guarded", [
     "Plaid’s free Trial allows 10 real connections ever. Removing one doesn’t give it back.",
@@ -157,7 +150,7 @@ const behaviours = [
   ["When it updates", [
     "When you open or come back to Money, if any bank was last checked over an hour ago.",
     "When you tap Refresh in Worth, or finish in Plaid’s window. Plaid checks the banks a few times a day, so new purchases can take a while.",
-    "Every night at 9pm Toronto time, once this is live, so each day gets a balance even if you don’t open the app.",
+    "Every night at 8pm Toronto time, so each day gets a balance even if you don’t open the app.",
     "If one bank fails, the others still update. The failed one keeps its last balances and shows why.",
   ]],
   ["How transactions are read", [
@@ -171,91 +164,9 @@ const behaviours = [
   ]],
 ];
 
-// Two columns of tables. `link` draws a line to another table's column.
-const data = {
-  intro: "Six tables, used only by Money. Each bank connection has many accounts, and each account has many transactions, daily balances and, for a 401k, contributions. A connection or account can’t be deleted while others link to it. If Plaid withdraws a purchase, its paybacks stay but lose their link.",
-  columns: [[
-    { name: "connections", about: "One row per bank login", columns: [
-      { name: "id", type: "number", key: true, use: "Set by the database" },
-      { name: "institution_id", type: "text", use: "Plaid’s id for the bank. No two rows can share one, so a bank can’t be connected twice" },
-      { name: "item_id", type: "text", empty: true, use: "Plaid’s id for this connection. Also unique" },
-      { name: "access_token", type: "text", empty: true, use: "The encrypted token for reading the bank. Empty only while connecting, or if that was cut off" },
-      { name: "cursor", type: "text", empty: true, use: "Where the next update starts" },
-      { name: "error", type: "text", empty: true, use: "What went wrong in the last update" },
-      { name: "synced_at", type: "date and time", empty: true, use: "When it was last checked" },
-    ] },
-    { name: "accounts", about: "One connection has many accounts", columns: [
-      { name: "id", type: "text", key: true, use: "Set by Plaid" },
-      { name: "connection_id", type: "number", link: "connections.id", use: "The bank login it belongs to" },
-      { name: "name", type: "text", use: "What the bank calls it" },
-      { name: "mask", type: "text", empty: true, use: "Usually the last digits of its number" },
-      { name: "type", type: "text", use: "Such as credit, depository or investment" },
-      { name: "subtype", type: "text", empty: true, use: "Such as roth or 401k. Tells retirement from other investing" },
-      { name: "balance", type: "money", use: "The latest balance. Negative when you owe it" },
-    ] },
-  ], [
-    { name: "transactions", about: "One account has many transactions", columns: [
-      { name: "id", type: "text", key: true, use: "Set by Plaid" },
-      { name: "account_id", type: "text", link: "accounts.id", use: "The account it happened in" },
-      { name: "date", type: "date", use: "The day you paid" },
-      { name: "amount", type: "money", use: "Positive when money comes in, negative when it goes out" },
-      { name: "name", type: "text", use: "The shop, or the bank’s description" },
-      { name: "description", type: "text", empty: true, use: "How it reads on your statement" },
-      { name: "category", type: "text", empty: true, use: "Plaid’s guess at what it was for" },
-      { name: "confidence", type: "text", empty: true, use: "How sure Plaid is of that guess" },
-      { name: "pending", type: "yes/no", use: "Not cleared yet" },
-      { name: "choice", type: "text", empty: true, use: "The category you picked" },
-      { name: "nickname", type: "text", empty: true, use: "What you renamed this one to" },
-      { name: "pays_back", type: "text", empty: true, use: "For a payback, the id of the purchase, in this same table. One purchase can have many" },
-    ] },
-    { name: "balances", about: "One row per account per day, for net worth over time", columns: [
-      { name: "account_id", type: "text", key: true, link: "accounts.id", use: "The account" },
-      { name: "day", type: "date", key: true, use: "The date in Toronto. Later updates that day replace the balance" },
-      { name: "balance", type: "money", use: "Negative when you owe it" },
-    ] },
-    { name: "contributions", about: "One account has many. Only a 401k has any", columns: [
-      { name: "id", type: "text", key: true, use: "Set by Plaid" },
-      { name: "account_id", type: "text", link: "accounts.id", use: "The 401k" },
-      { name: "date", type: "date", use: "The day it was paid in" },
-      { name: "amount", type: "money", use: "What was paid in. Plaid doesn’t say whether it was you or your employer" },
-    ] },
-    { name: "rules", about: "One row per “Always do this”. Stands alone: it’s matched to transactions by name.", columns: [
-      { name: "name", type: "text", key: true, use: "The name in lower case, without reference numbers" },
-      { name: "category", type: "text", empty: true, use: "What to always use" },
-      { name: "nickname", type: "text", empty: true, use: "What to always call it" },
-    ] },
-  ]],
-};
-
-const files = [
-  ["src/app/money/", "The screens, the Plaid window, and the server actions that talk to banks"],
-  ["src/lib/money.ts", "The allowed banks, connecting, updating and daily net worth"],
-  ["src/lib/transactions.ts", "Transactions: reading them, and saving choices, rules and paybacks"],
-  ["src/lib/items.ts", "What each one was, totals, and what needs sorting. Also runs on your device"],
-  ["src/lib/worth.ts", "Splits net worth into parts"],
-  ["src/lib/sorting.ts", "The categories, and what decides each one"],
-  ["src/lib/search.ts", "Search by name, price or date"],
-  ["src/lib/flow.ts", "Lays out the money in and out diagram"],
-  ["src/lib/push.ts", "Sends notifications. Shared with Todos"],
-  ["src/lib/plaid.ts", "Calls to Plaid, and encryption"],
-  ["src/lib/dates.ts", "Which day it is in Toronto"],
-  ["src/db/schema.ts", "The tables"],
-  ["src/app/api/money-sync/route.ts", "The nightly update and reminder"],
-  ["vercel.json", "Runs that at 9pm Toronto time"],
-];
-
 /* ---------- Rendering: rarely needs to change. ---------- */
 
 const code = (text) => text.replace(/`([^`]+)`/g, "<code>$1</code>");
-const tables = data.columns.flat();
-const isLinked = (id) => tables.some((t) => t.columns.some((c) => c.link === id));
-const tableCard = ({ name, about, columns }) => `<div class="card">
-  <h3>\`${name}\`</h3><small>${about}</small>
-  <table><tbody>${columns.map((c) => `<tr id="${name}.${c.name}" ${c.link || isLinked(`${name}.${c.name}`) ? "data-linked" : ""}>
-    <th scope="row">\`${c.name}\`${c.key ? ' <span role="img" aria-label="key">🔑</span>' : ""}<small>${c.type}${c.empty ? ", can be empty" : ""}</small></th>
-    <td>${c.use}${c.link ? `<small>Links to \`${c.link}\`</small>` : ""}</td></tr>`).join("")}</tbody></table>
-</div>`;
-
 document.getElementById("page").innerHTML = code(`
   <h1>${intro.title}</h1>
   <p class="lede">${intro.lede}</p>
@@ -278,38 +189,8 @@ document.getElementById("page").innerHTML = code(`
   <h2>What’s less obvious</h2>
   ${behaviours.map(([name, points], i) => `<details ${i ? "" : "open"}><summary>${name}</summary><ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
 
-  <h2>The data</h2>
-  <p class="note">${data.intro}</p>
-  <div class="schema"><svg aria-hidden="true"></svg>${data.columns.map((column) => `<div>${column.map(tableCard).join("")}</div>`).join("")}</div>
-  <p class="note">🔑 identifies each row. In \`balances\`, the account and day do that together. Green lines join linked columns, and the fork is the “many” end. Columns always have a value unless marked “can be empty”.</p>
-
-  <h2>The files</h2>
-  <div class="paths"><table><tbody>${files.map(([name, text]) => `<tr><td>\`${name}\`</td><td>${text}</td></tr>`).join("")}</tbody></table></div>
   <p class="note">See <a href="architecture.html">how Monad works</a> for the rest of the app.</p>
 `);
-
-// Lines run through the gap between tables or, when they're stacked, down the left margin.
-function drawLinks() {
-  const schema = document.querySelector(".schema");
-  const origin = schema.getBoundingClientRect();
-  const box = (id) => {
-    const row = document.getElementById(id);
-    const card = row.closest(".card").getBoundingClientRect();
-    const { top, height } = row.getBoundingClientRect();
-    return { left: card.left - origin.left, right: card.right - origin.left, y: top + height / 2 - origin.top };
-  };
-  const links = tables.flatMap((t) => t.columns.filter((c) => c.link).map((c) => [`${t.name}.${c.name}`, c.link]));
-  schema.querySelector("svg").innerHTML = links.map(([from, to], i) => {
-    const many = box(from);
-    const one = box(to);
-    const beside = one.right < many.left;
-    const start = beside ? one.right : one.left;
-    const lane = beside ? (one.right + many.left) / 2 : many.left - 17 + i * 4;
-    const fork = many.left - 8;
-    return `<path d="M${start} ${one.y}H${lane}V${many.y}H${many.left}M${fork} ${many.y}l8 -6M${fork} ${many.y}l8 6"/><circle cx="${start}" cy="${one.y}" r="4"/>`;
-  }).join("");
-}
-new ResizeObserver(drawLinks).observe(document.querySelector(".schema"));
 
 function draw(index) {
   const { used, steps } = attempts[index];

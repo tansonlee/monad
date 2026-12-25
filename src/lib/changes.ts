@@ -1,11 +1,29 @@
-import { toItems, toSort } from "@/lib/items";
-import { type Category, ruleName } from "@/lib/sorting";
+import { answer, isWaiting, keepAs, remember, toItems } from "@/lib/items";
 import type { load, NewChange } from "@/lib/sync";
 
 // Shared with the browser, so there's no database here.
 
 export const parts = ["todos", "journal", "money"] as const;
 export type Part = (typeof parts)[number];
+
+/** The part each change belongs to, so it comes back up to date afterwards. */
+export const partOf: Record<NewChange["type"], Part> = {
+  addTodo: "todos",
+  editTodo: "todos",
+  removeTodo: "todos",
+  addSubtask: "todos",
+  tickSubtask: "todos",
+  removeSubtask: "todos",
+  rate: "journal",
+  tick: "journal",
+  write: "journal",
+  answer: "money",
+  payBack: "money",
+  rename: "money",
+  sort: "money",
+  reset: "money",
+  accept: "money",
+};
 
 /** How it looks once it has been through JSON: dates are text. */
 type Sent<T> = T extends Date ? string : T extends object ? { [K in keyof T]: Sent<T[K]> } : T;
@@ -24,6 +42,40 @@ const random = (below: number) => Math.floor(Math.random() * below);
  */
 export const newId = (after = 0) => (after < 1e9 ? 1e9 + random(1e9) : after + 1 + random(1000));
 
+/** Whether a day has anything in it. Clearing the last rating or tick empties it again. */
+export const isWritten = ({ text, ratings, extra }: { text: string; ratings: object; extra: Partial<Record<string, string[]>> }) =>
+  Boolean(text) || Object.values(ratings).some(Boolean) || Object.values(extra).some((list) => list?.length);
+
+/**
+ * Makes a change to words that may have changed somewhere else too. If yours can't replace what they were, both are kept,
+ * one after the other. Doing it twice is the same as once.
+ */
+export function merge(now: string, was: string, text: string) {
+  if (now === was || !now) return text;
+  if (text === was || !text) return now;
+  const gap = "\n\n";
+  const has = (words: string) => (gap + now + gap).includes(gap + words + gap);
+  if (has(text) && (!was || !has(was) || text.includes(was))) return now; // It's already there.
+  if (!was || !has(was)) return now + gap + text;
+  const at = (gap + now + gap).lastIndexOf(gap + was + gap);
+  return now.slice(0, at) + text + now.slice(at + was.length);
+}
+
+type Older = Extract<NewChange, { type: "sort" | "reset" | "accept" }>;
+/** A change made by an older version of the app, as it would be made now. */
+export function asAnswer(change: Older, data: Parameters<typeof toItems>[0]): Extract<NewChange, { type: "answer" }> {
+  const items = toItems(data);
+  if (change.type === "accept") {
+    return { type: "answer", keep: keepAs(items.filter((item) => change.ids.includes(item.id) && isWaiting(item) && item.category)) };
+  }
+  const item = items.find(({ id }) => id === change.id);
+  if (!item) return { type: "answer" };
+  if (change.type === "sort" && change.always) return answer(data, item, change.category);
+  const row = { id: item.id, choice: change.type === "sort" ? change.category : null, paysBack: null };
+  const forget = change.type === "reset" && change.alsoRule;
+  return { type: "answer", row, ...(forget && remember(items, data.rules, item.place, null, item.id)) };
+}
+
 /** What the data looks like after a change. Matches save() in lib/sync.ts, which does it for real. */
 export function apply(data: Data, change: NewChange & { at: string }): Data {
   const { todos, journal, money } = data;
@@ -32,24 +84,12 @@ export function apply(data: Data, change: NewChange & { at: string }): Data {
     if (!journal) return data;
     const entry = journal.find((each) => each.day === day) ?? { day, text: "", ratings: {}, extra: {} };
     const others = journal.filter((each) => each.day !== day);
-    return { ...data, journal: [...others, update(entry)].sort((a, b) => b.day.localeCompare(a.day)) };
+    return { ...data, journal: [...others, update(entry)].filter(isWritten).sort((a, b) => b.day.localeCompare(a.day)) };
   };
-  type Row = Money["rows"][number];
-  const inMoney = (ids: string[], update: (row: Row) => Partial<Row>, rule?: Partial<Omit<Money["rules"][number], "name">>): Data => {
-    if (!money) return data;
-    const row = money.rows.find(({ id }) => ids.includes(id));
-    if (!row) return data;
-    const name = ruleName(row.name);
-    const old = money.rules.find((each) => each.name === name) ?? { name, category: null, nickname: null };
-    return {
-      ...data,
-      money: {
-        ...money,
-        rows: money.rows.map((each) => (ids.includes(each.id) ? { ...each, ...update(each) } : each)),
-        rules: rule ? [...money.rules.filter((each) => each !== old), { ...old, ...rule }] : money.rules,
-      },
-    };
-  };
+  const inMoney = (id: string, values: Partial<Money["rows"][number]>): Data => ({
+    ...data,
+    money: money && { ...money, rows: money.rows.map((row) => (row.id === id ? { ...row, ...values } : row)) },
+  });
 
   switch (change.type) {
     case "addTodo": {
@@ -97,24 +137,30 @@ export function apply(data: Data, change: NewChange & { at: string }): Data {
         const list = (entry.extra[change.area] ?? []).filter((item) => item !== change.item);
         return { ...entry, extra: { ...entry.extra, [change.area]: change.on ? [...list, change.item] : list } };
       });
-    case "sort": {
-      const { id, category, always } = change;
-      return inMoney([id], () => ({ choice: category, paysBack: null }), always ? { category } : undefined);
+    case "write":
+      return inDay(change.day, (entry) => ({ ...entry, text: merge(entry.text, change.was, change.text) }));
+    case "answer": {
+      if (!money) return data;
+      const { row: one, keep = [], rule } = change;
+      const kept = new Map(keep.flatMap(({ ids, ...how }) => ids.map((id) => [id, how])));
+      const rows = money.rows.map((row) => {
+        if (row.id === one?.id) return { ...row, ...one };
+        const how = kept.get(row.id);
+        return how && how.from === row.choice && !row.paysBack ? { ...row, choice: how.to } : row;
+      });
+      const others = money.rules.filter(({ name }) => name !== rule?.name);
+      const rules = rule?.category === undefined ? others : [...others, { name: rule.name, category: rule.category }];
+      return { ...data, money: { ...money, rows, rules } };
     }
     case "payBack":
-      return inMoney([change.id], () => ({ choice: null, paysBack: change.purchaseId }));
+      return inMoney(change.id, { choice: null, paysBack: change.purchaseId });
+    case "rename":
+      return inMoney(change.id, { nickname: change.to || null });
+    case "sort":
     case "reset":
-      return inMoney([change.id], () => ({ choice: null, paysBack: null }), change.alsoRule ? { category: null } : undefined);
-    case "rename": {
-      const nickname = change.to || null;
-      return inMoney([change.id], () => ({ nickname: change.always ? null : nickname }), change.always ? { nickname } : undefined);
-    }
-    case "accept": {
-      if (!money) return data;
-      const guesses = toSort(toItems(money)).waiting.filter(({ id, state }) => state === "guess" && change.ids.includes(id));
-      const choices = new Map(guesses.map(({ id, category }) => [id, category as Category]));
-      return inMoney([...choices.keys()], ({ id }) => ({ choice: choices.get(id) }));
-    }
+    case "accept":
+      return money ? apply(data, { ...asAnswer(change, money), at: change.at }) : data;
   }
+  change satisfies never; // A new kind of change needs a case above.
   return data; // From another version of the app. The server decides.
 }

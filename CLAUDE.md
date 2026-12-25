@@ -29,7 +29,7 @@ A change isn't finished until the docs match it. Update them in the same commit.
 | `CLAUDE.md` | These rules | A convention changes |
 
 - Every fully built feature gets its own `docs/<feature>.html`. Use `docs/todos.html` as the model, and link it from `docs/architecture.html`.
-- Every feature page has a small diagram of the database tables the feature uses: each table's columns with a plain-language type and purpose, its keys, and how the tables connect (for example, one todo has many subtasks, and deleting it deletes them). Include tables shared with other features, and say when a table stands alone.
+- Pages say how things behave. Leave out database tables and lists of files, because the code already shows them.
 - Pages are concise, interactive and self-contained apart from the shared `docs/docs.css`: no build step, no libraries, no network requests. They must open straight from disk.
 - Keep each page's content in plain data at the top of its script, so updates are small edits.
 - Check every claim against the code. Describe what exists, not what's planned.
@@ -38,11 +38,19 @@ A change isn't finished until the docs match it. Update them in the same commit.
 ## How the code is organised
 
 - `src/db/schema.ts`: all tables. `src/lib/<feature>.ts`: queries and zod schemas, shared by the web app and MCP.
-- Everything works offline. Pages are static and hold no data: components read it from `src/components/store.ts`, and save by calling `change()`. A new kind of change needs three things: its schema and saving in `src/lib/sync.ts`, how it looks in `src/lib/changes.ts`, and being safe to send twice. Server actions are only for what needs a connection, such as banks.
+- Everything works offline. Pages are static and hold no data: components read it from `src/components/store.ts`, and save by calling `change()`. A new kind of change starts with its schema in `src/lib/sync.ts`; the build then fails until you say how it's saved, how it looks and which part it belongs to. It also has to be safe to send twice, which only its test checks. Server actions are only for what needs a connection, such as banks.
+- Devices keep a copy from before your change. New code has to work with it, and with changes still waiting to be sent.
 - `src/lib/changes.ts`, `items.ts`, `sorting.ts` and others without a database import also run in the browser. Keep it that way.
 - `src/app/<feature>/`: page and components. Todos is the home page, so its page is `src/app/page.tsx`. Sections in the nav come from `src/lib/sections.ts`.
 - `src/components/`: what features share. Every page starts with a `Scene`. The app is one garden, day or night: use the colours in `globals.css`, and let new things grow, bloom or be gathered like the rest.
 - `src/app/api/mcp/<feature>.ts`: a feature's MCP tools, registered in `route.ts`.
+
+## Tests
+
+- `tests/` checks what you'd notice or lose: data, totals, days and privacy. Never test wording, looks or how the code is written.
+- Add as few as possible, and only for something that would hurt if it broke. A new kind of change goes in the list in `tests/changes.test.mts`.
+- Tests reach the app only through `tests/app.mts`, which makes up every setting and refuses the internet. Keep it that way.
+- A test marked `todo` is a known issue. It fails without failing `npm test`.
 
 ## Security
 
@@ -55,7 +63,7 @@ A change isn't finished until the docs match it. Update them in the same commit.
 ## Database
 
 - There's one set of real data. The app uses it both live and on localhost, because `.env.local` points at Neon's `production` branch.
-- Never test on it. Automated tests use the `dev` branch: load `.env.test.local` after `.env.local`. Read real data only when needed, and never change it yourself unless the owner asks.
+- Never test on it. `npm test` makes its own empty database in memory. To try things by hand, use the `dev` branch: load `.env.test.local` after `.env.local`. Read real data only when needed, and never change it yourself unless the owner asks.
 - Schema changes reach the live app at once, before its code does. So only add things, and remove old ones after the new code is live.
 - After editing the schema:
   1. `npm run db:generate`
@@ -65,6 +73,6 @@ A change isn't finished until the docs match it. Update them in the same commit.
 
 ## Before calling something done
 
-- `npm run build` and `npm run lint` pass.
+- `npm test`, `npm run build` and `npm run lint` pass.
 - Try it in a real browser at phone and laptop sizes, and look at the result. Also try it with the server stopped.
 - When testing that something is blocked, also show that the same request works when it's allowed.

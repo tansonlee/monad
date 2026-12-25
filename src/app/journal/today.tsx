@@ -1,12 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { change, sync } from "@/components/store";
+import { change, useStore } from "@/components/store";
 import type { Entry } from "@/lib/changes";
 import { nameDay } from "@/lib/dates";
 import { allAreas, type Area, nameScore, nextScore, plantScore, ticks } from "@/lib/areas";
-import { type Draft, keepDraft, readDraft, write } from "./draft";
 import styles from "./journal.module.css";
 
 type Props = { day: string; today: string; entry?: Entry; people: string[] };
@@ -22,100 +19,21 @@ export function Today({ day, today, entry, people }: Props) {
   );
 }
 
-type WritingProps = { day: string; text: string };
-
-function Writing({ day, text: latest }: WritingProps) {
-  const [stored, setDraft] = useState<Draft>();
-  const [status, setStatus] = useState<"ok" | "retrying" | "conflict" | "signed out">("ok");
-  const [tries, setTries] = useState(0);
-  const live = useRef<Draft>(undefined);
-  const saving = useRef<Promise<void>>(undefined);
-
-  // Once yours is saved, newer words from another device replace it.
-  const draft = stored?.text === stored?.saved && !stored?.mine.includes(latest) ? undefined : stored;
-  const text = draft?.text ?? latest;
-
-  function edit(next: Draft) {
-    live.current = next;
-    setDraft(next);
-    keepDraft(day, next);
-  }
-
-  async function save() {
-    const now = live.current;
-    if (!now || now.text === now.saved || status === "conflict") return;
-    edit({ ...now, mine: [...new Set([...now.mine, now.text])] });
-    try {
-      const result = await write({ day, text: now.text, was: now.mine });
-      setStatus(result);
-      // `now.saved` stays, because the page may not have caught up yet.
-      if (result === "ok") edit({ text: live.current!.text, saved: now.text, mine: [...new Set([now.saved, ...now.mine.slice(-3), now.text])] });
-      if (result !== "signed out") void sync("journal");
-    } catch {
-      setStatus("retrying");
-      setTries((count) => count + 1);
-    }
-  }
-  /** One at a time, so an older save can't land last. */
-  const queueSave = useEffectEvent(() => {
-    saving.current = (saving.current ?? Promise.resolve()).then(save);
-  });
-
-  // Saves a moment after you stop typing.
-  useEffect(() => {
-    const timer = setTimeout(queueSave, status === "retrying" ? 4000 : 700);
-    return () => clearTimeout(timer);
-  }, [text, status, tries]);
-
-  const restore = useEffectEvent(() => {
-    const kept = readDraft(day);
-    if (kept && !live.current) edit(kept);
-  });
-
-  // Picks up words that never got saved, and saves right away when you leave.
-  useEffect(() => {
-    void Promise.resolve().then(restore);
-    const onHide = () => void (document.visibilityState === "hidden" && queueSave());
-    document.addEventListener("visibilitychange", onHide);
-    return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      queueSave();
-    };
-  }, []);
-
-  function keepBoth() {
-    edit({ text: `${latest}\n\n${text}`, saved: latest, mine: [latest] });
-    setStatus("ok");
-  }
-
+function Writing({ day, text }: { day: string; text: string }) {
+  const { waiting, offline } = useStore();
   return (
     <section className={styles.writing}>
       <textarea
         id="journal"
-        data-day={day}
         aria-label="Journal"
         value={text}
         rows={4}
         maxLength={100_000}
         placeholder="What you did, and what you’re thinking"
-        onChange={(event) => edit({ ...(draft ?? { saved: latest, mine: [latest] }), text: event.target.value })}
+        onChange={(event) => change({ type: "write", day, text: event.target.value, was: text })}
       />
       <p role="status">
-        {status === "conflict" ? (
-          <>
-            You also wrote somewhere else. {!draft?.mine.includes(latest) && <button onClick={keepBoth}>Keep both</button>}
-          </>
-        ) : status === "signed out" ? (
-          <>
-            Your words are safe on this device. <Link href="/login">Sign in to save them</Link>
-          </>
-        ) : status === "retrying" ? (
-          "Not saved yet. Your words are safe on this device, and it will keep trying."
-        ) : draft && text !== draft.saved ? (
-          "Saving…"
-        ) : (
-          text && "Saved"
-        )}
+        {waiting === 0 ? text && "Saved" : offline ? "Safe on this device. It’ll be sent once you’re online." : "Saving…"}
       </p>
     </section>
   );

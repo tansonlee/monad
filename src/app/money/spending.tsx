@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Go } from "@/components/go";
 import { itemsOf, useStore } from "@/components/store";
 import { homeTimeZone, today as findToday } from "@/lib/dates";
-import { shiftMonth, summarise, toSort, yearTo } from "@/lib/items";
+import { allMonths, questions, shiftMonth, summarise } from "@/lib/items";
 import { CatchUp } from "./banks";
 import { Bars, nameOf } from "./bars";
 import { wholeDollars } from "./dollars";
@@ -42,53 +42,65 @@ export function Spending() {
   const year = month.month.slice(0, 4);
   const isYear = month.month === year;
   const current = thisMonth.startsWith(month.month);
-  const step = (by: number) => (isYear ? String(Number(year) + by) : shiftMonth(month.month, by));
+  const previous = isYear ? "" : shiftMonth(month.month, -1);
 
-  const previous = step(-1);
-
-  // The last 12 months, or the 12 up to an older one.
-  const last = isYear ? `${year}-12` : month.month;
-  const end = last > shiftMonth(thisMonth, -12) ? thisMonth : last;
-  const bars = yearTo(end, items).map(({ month, spent, rent, unsorted }) => ({
+  const months = allMonths(items, thisMonth);
+  const years = [...new Set(months.map(({ month }) => month.slice(0, 4)))].reverse();
+  const bars = months.map(({ month, spent, rent, unsorted }) => ({
     month,
     amount: spent,
     about: `${wholeDollars(spent)} spent${month === thisMonth ? " so far" : ""}, plus ${wholeDollars(rent)} rent${unsorted ? `, ${unsorted} not sorted` : ""}`,
   }));
 
-  // Filters the list at the bottom to one thing from this month, largest first, or clears it if it's already on.
-  const picked = params.get("when") === month.month ? (params.get("category") ?? "") : "";
-  const linkTo = (filter: string) =>
-    `/money?${new URLSearchParams({
-      month: month.month,
-      ...(filter !== picked && { when: month.month, category: filter, sort: "amount" }),
-    })}`;
+  const search = (params.get("search") ?? "").trim();
+  const picked = search ? "" : (params.get("category") ?? ""); // A search covers more than this month.
+  const [opened, sort] = [params.get("month"), params.get("sort")];
+  // If you picked how to sort, that stays on wherever you go.
+  const linkTo = (to: Record<string, string>) => `/money?${new URLSearchParams({ ...to, ...(sort && { sort }) })}`;
+  const open = (month: string) => linkTo({ month });
+  // Filters the list at the bottom to one thing, or clears it if it's already on.
+  const filter = (category: string) =>
+    linkTo({ ...(opened && { month: opened }), ...(category !== picked && { category }) });
 
   return (
-    <Shell at="/money" waiting={toSort(items).waiting.length}>
+    <Shell at="/money" waiting={questions(items).length}>
       {banks.some(({ connection }) => connection?.error) && (
         <p className={styles.quiet}>
           <Link href="/money/worth">A bank couldn’t update. See Banks in Worth.</Link>
         </p>
       )}
-      <Bars label="Spending by month, without rent" bars={bars} selected={month.month} thisMonth={thisMonth} />
+      <Bars
+        label="Spending by month, without rent"
+        bars={bars}
+        selected={month.month}
+        thisMonth={thisMonth}
+        linkTo={open}
+      />
       <section>
         <h2>
-          {isYear ? year : nameOf(month.month, { month: "long", year: "numeric" })}
+          {isYear ? `All of ${year}` : nameOf(month.month, { month: "long", year: "numeric" })}
           <span className={styles.months}>
-            {!isYear && (
-              <Go href={`/money?month=${year}`}>
-                All of {year}
-              </Go>
-            )}
-            {inData(previous) && (
-              <Go href={`/money?month=${previous}`} aria-label={isYear ? "Previous year" : "Previous month"}>
-                ←
-              </Go>
-            )}
-            {!current && (
-              <Go href={`/money?month=${step(1)}`} aria-label={isYear ? "Next year" : "Next month"}>
-                →
-              </Go>
+            {isYear ? (
+              years.length > 1 &&
+              years.map((each) => (
+                <Go key={each} href={open(each)} aria-current={each === year || undefined}>
+                  {each}
+                </Go>
+              ))
+            ) : (
+              <>
+                <Go href={open(year)}>All of {year}</Go>
+                {inData(previous) && (
+                  <Go href={open(previous)} aria-label="Previous month">
+                    ←
+                  </Go>
+                )}
+                {!current && (
+                  <Go href={open(shiftMonth(month.month, 1))} aria-label="Next month">
+                    →
+                  </Go>
+                )}
+              </>
             )}
           </span>
         </h2>
@@ -98,9 +110,10 @@ export function Spending() {
         </p>
         {month.unsorted > 0 && (
           <p className={styles.quiet}>
-            <Go href={linkTo("unsorted")}>
-              {month.unsorted} not sorted, so not counted
+            <Go href={filter("unsorted")}>
+              {month.unsorted} not sorted
             </Go>
+            {month.toPeople > 0 && `. ${wholeDollars(month.toPeople)} to people already counts.`}
           </p>
         )}
       </section>
@@ -108,9 +121,9 @@ export function Spending() {
         month={month}
         paidIn={contributions.reduce((sum, { date, amount }) => sum + (date.startsWith(month.month) ? amount : 0), 0)}
         picked={picked}
-        linkTo={linkTo}
+        linkTo={filter}
       />
-      <Search items={items} contributions={contributions} today={today} params={params}>
+      <Search items={items} contributions={contributions} today={today} month={month.month} params={params}>
         <CatchUp banks={banks} />
       </Search>
     </Shell>

@@ -3,6 +3,7 @@
 One personal app for everything, on laptop and phone.
 
 - `npm run dev` starts it at http://localhost:3000
+- `npm test` checks the behaviour that matters most. It needs Google Chrome, and never touches real data.
 - MCP endpoint: `/api/mcp`
 
 ## How it works
@@ -21,12 +22,12 @@ To add a section, add it to `src/lib/sections.ts` and create `src/app/<name>/pag
 
 ## Database
 
-Neon Postgres, using Drizzle. `.env.local` points at the `production` branch, so localhost and the live app share the same data. Tests use the `dev` branch, through `.env.test.local`.
+Neon Postgres, using Drizzle. `.env.local` points at the `production` branch, so localhost and the live app share the same data. The `dev` branch, through `.env.test.local`, is for trying things out. `npm test` uses neither: it makes an empty database in memory from the migrations in `drizzle/`.
 
 After changing `src/db/schema.ts`:
 
 1. `npm run db:generate` writes the migration.
-2. `npm run db:migrate:test` applies it to `dev`, for testing.
+2. `npm run db:migrate:test` applies it to `dev`, for trying it out.
 3. `npm run db:migrate` applies it to the real data.
 
 ## Sign-in
@@ -51,7 +52,7 @@ Money reads your banks through [Plaid](https://dashboard.plaid.com). It uses Pla
 
 A Plaid Trial allows 10 real connections ever, and removing one doesn't free it. Never delete a real bank's row from `connections`. Fake and real banks can't share a database, so clear the fake ones before switching.
 
-Vercel calls `/api/money-sync` at 9pm Toronto time to update balances and transactions, then send a notification if anything needs sorting. Opening Money also updates them, at most once an hour.
+Balances and transactions update every evening (see Reminders), and when you open Money, at most once an hour.
 
 ## MCP
 
@@ -65,8 +66,8 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 ## Reminders
 
-At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`), which sends a push notification if any open todo is due that day or overdue. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
+At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`). It updates the banks, then sends one push notification if any todo is due or anything needs sorting. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
 
-Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. One switch covers both, and the number on the app's icon. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. The number on the app's icon needs this too. On iPhone, that only works in the app added to the Home Screen.
 
 Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table. Its offline copy stays on it, so erase the device too.

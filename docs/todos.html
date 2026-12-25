@@ -15,7 +15,6 @@
   table { font-size: 0.875rem; }
   th { color: var(--muted); }
   .names td:first-child { white-space: nowrap; }
-  .paths td:first-child { width: 55%; }
 
   .demo { display: grid; gap: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
   .controls { display: grid; gap: 1.25rem; align-content: start; }
@@ -53,27 +52,13 @@
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; }
   .cards p { color: var(--muted); font-size: 0.9375rem; }
 
-  .schema { position: relative; display: grid; gap: 1.5rem; margin-top: 1rem; padding-left: 1.25rem; }
-  .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--leaf); stroke-width: 2; }
-  .schema circle { fill: var(--leaf); stroke: none; }
-  .schema > div { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
-  .card { padding: 1rem 1rem 0.5rem; border: 1px solid var(--border); border-radius: 1rem; }
-  .card[data-alone] { border-style: dashed; }
-  .card table { margin-top: 0.5rem; table-layout: fixed; }
-  .card tr:last-child > * { border-bottom: 0; }
-  .card th, .card td { padding: 0.5rem; }
-  .card th { color: var(--fg); font-weight: 600; }
-  .card th small, .card td small { display: block; font-weight: 400; }
-  .card tr[data-linked] { background: var(--tint); }
-  .card tr[data-linked] code { color: var(--leaf); }
-  .alone { margin: 0.5rem 0; padding: 0.75rem; border-radius: 0.5rem; background: var(--tint); font-size: 0.875rem; }
   details { border-bottom: 1px solid var(--border); }
   summary { padding: 0.75rem 0; cursor: pointer; }
   details ul { padding: 0 0 1rem 1.25rem; color: var(--muted); }
   details li + li { margin-top: 0.375rem; }
   .note { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; }
 
-  @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } .schema { grid-template-columns: 1fr 1fr; gap: 4rem; padding-left: 0; } }
+  @media (min-width: 48rem) { .demo { grid-template-columns: 2fr 3fr; gap: 2rem; padding: 1.5rem; } }
   @keyframes grow { from { transform: scale(0); } }
   @media (prefers-reduced-motion: reduce) { .plant { animation: none; } }
 </style>
@@ -160,10 +145,11 @@ const behaviours = [
     "A page left open and in view doesn’t update by itself. Saving any change also refreshes it.",
   ]],
   ["The 8pm reminder", [
-    "One notification lists every open todo that’s due that day or overdue. Overdue ones come back every evening. If there are none, nothing is sent.",
-    "You turn it on for each device, at the bottom of the sidebar, or by tapping the sun or moon on a phone. A test notification checks that it works. The same switch turns on Money’s 9pm reminder.",
+    "One notification says how many todos are due and how many transactions need sorting, such as “2 due, 5 to sort”, and lists the todos. If there’s nothing of either, nothing is sent.",
+    "It covers every open todo that’s due that day or overdue. Overdue ones come back every evening.",
+    "You turn it on for each device, at the bottom of the sidebar, or by tapping the sun or moon on a phone. A test notification checks that it works.",
     "On iPhone, it only works from the app on your Home Screen.",
-    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos. It also puts the number due on the app’s icon.",
+    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos, or Sort if only money is waiting. It also puts the number due on the app’s icon.",
     "Signing out turns it off on that device.",
   ]],
 ];
@@ -183,48 +169,6 @@ const tools = {
   note: "Dates are `YYYY-MM-DD`, and `null` clears one. An id that doesn’t exist returns an error.",
 };
 
-// The first table sits on the left, the rest stack on the right. `link` draws a line to another
-// table's column. `alone` marks a table that no line connects, and says what uses it instead.
-const data = {
-  intro: "Two tables hold the todos. A third holds the devices that get reminders.",
-  tables: [
-    { name: "todos", about: "One row per todo", columns: [
-      { name: "id", type: "number", key: true, use: "A random number, picked by the device that adds it" },
-      { name: "title", type: "text", use: "What to do" },
-      { name: "notes", type: "text", use: "Blank until you write some" },
-      { name: "due_date", type: "date", empty: true, use: "A day, with no time" },
-      { name: "done", type: "yes/no", use: "Finished or not" },
-      { name: "completed_at", type: "date and time", empty: true, use: "When it was finished. The garden uses it" },
-      { name: "created_at", type: "date and time", use: "For sorting by newest" },
-    ] },
-    { name: "subtasks", about: "One todo has many subtasks. Deleting a todo deletes its subtasks.", columns: [
-      { name: "id", type: "number", key: true, use: "Picked the same way, but always after the todo’s other steps" },
-      { name: "todo_id", type: "number", link: "todos.id", use: "The todo it belongs to" },
-      { name: "title", type: "text", use: "The step to do" },
-      { name: "done", type: "yes/no", use: "Ticked or not" },
-    ] },
-    { name: "push_subscriptions", about: "One row per device with reminders on", columns: [
-      { name: "endpoint", type: "text", key: true, use: "The web address to send to" },
-      { name: "p256dh", type: "text", use: "Encrypts messages for the device" },
-      { name: "auth", type: "text", use: "A second secret for that encryption" },
-    ], alone: "Not linked to the other tables. The 8pm reminder code brings them together: it reads the todos due today or overdue, then sends them to every device here. Money’s 9pm reminder uses these devices too." },
-  ],
-};
-
-const files = [
-  ["src/app/page.tsx", "The page. Todos is the home page"],
-  ["src/app/todos/", "Its components"],
-  ["src/components/", "What pages share: the store that keeps and sends changes, Mo and the scene, the plants, the nav, reminders and signing out"],
-  ["src/lib/todos.ts", "Queries and input rules, shared by the app and MCP"],
-  ["src/lib/dates.ts", "Which day it is, and friendly dates"],
-  ["src/lib/push.ts", "Saves devices and sends notifications"],
-  ["src/db/schema.ts", "The tables"],
-  ["src/app/api/mcp/todos.ts", "The MCP tools"],
-  ["src/app/api/reminders/route.ts", "The evening reminder"],
-  ["vercel.json", "Runs the reminder at 8pm Toronto time"],
-  ["public/sw.js", "Shows notifications, even when the app is closed, and opens the app offline"],
-];
-
 /* ---------- Rendering: rarely needs to change. ---------- */
 
 const code = (text) => text.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -232,16 +176,6 @@ const table = (rows, head) => `<table>
   ${head ? `<thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead>` : ""}
   <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${code(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
 </table>`;
-const isLinked = (id) => data.tables.some((t) => t.columns.some((c) => c.link === id));
-const tableCard = ({ name, about, columns, alone }) => `<div class="card" ${alone ? "data-alone" : ""}>
-  <h3>\`${name}\`</h3><small>${about}</small>
-  <table><tbody>${columns.map((c) => `<tr id="${name}.${c.name}" ${c.link || isLinked(`${name}.${c.name}`) ? "data-linked" : ""}>
-    <th scope="row">\`${c.name}\`${c.key ? ' <span role="img" aria-label="key">🔑</span>' : ""}<small>${c.type}${c.empty ? ", can be empty" : ""}</small></th>
-    <td>${c.use}${c.link ? `<small>Links to \`${c.link}\`</small>` : ""}</td></tr>`).join("")}</tbody></table>
-  ${alone ? `<p class="alone">${alone}</p>` : ""}
-</div>`;
-const asCode = (rows) => rows.map(([name, text]) => [`\`${name}\``, text]);
-
 document.getElementById("page").innerHTML = code(`
   <h1>${intro.title}</h1>
   <p class="lede">${intro.lede}</p>
@@ -275,42 +209,8 @@ document.getElementById("page").innerHTML = code(`
   <div class="names">${table(tools.rows, tools.head)}</div>
   <p class="note">${tools.note}</p>
 
-  <h2>The data</h2>
-  <p class="note">${data.intro}</p>
-  <div class="schema">
-    <svg aria-hidden="true"></svg>
-    <div>${tableCard(data.tables[0])}</div>
-    <div>${data.tables.slice(1).map(tableCard).join("")}</div>
-  </div>
-  <p class="note">🔑 identifies each row. The green line joins linked columns, and its fork is the “many” end. Columns always have a value unless marked “can be empty”.</p>
-
-  <h2>The files</h2>
-  <div class="paths">${table(asCode(files))}</div>
   <p class="note">See <a href="architecture.html">how Monad works</a> for the rest of the app.</p>
 `);
-
-// Lines run through the gap between tables or, when they're stacked, down the left margin.
-function drawLinks() {
-  const schema = document.querySelector(".schema");
-  const origin = schema.getBoundingClientRect();
-  const box = (id) => {
-    const row = document.getElementById(id);
-    const card = row.closest(".card").getBoundingClientRect();
-    const { top, height } = row.getBoundingClientRect();
-    return { left: card.left - origin.left, right: card.right - origin.left, y: top + height / 2 - origin.top };
-  };
-  const links = data.tables.flatMap((t) => t.columns.filter((c) => c.link).map((c) => [`${t.name}.${c.name}`, c.link]));
-  schema.querySelector("svg").innerHTML = links.map(([from, to], i) => {
-    const many = box(from);
-    const one = box(to);
-    const beside = one.right < many.left;
-    const start = beside ? one.right : one.left;
-    const lane = beside ? (one.right + many.left) / 2 + i * 6 : many.left - 16 + i * 5;
-    const fork = many.left - 8;
-    return `<path d="M${start} ${one.y}H${lane}V${many.y}H${many.left}M${fork} ${many.y}l8 -6M${fork} ${many.y}l8 6"/><circle cx="${start}" cy="${one.y}" r="4"/>`;
-  }).join("");
-}
-new ResizeObserver(drawLinks).observe(document.querySelector(".schema"));
 
 // The same drawing as src/components/mo.tsx.
 const mo = (mood) => `<svg class="mo" viewBox="0 0 64 64"><path d="M32 16V8" stroke="#3d8b4f" stroke-width="3" /><path fill="#3d8b4f" d="M32 9C24 10 19 7 18 1c8-1 13 2 14 8Zm0 0c0-5 4-8 11-7 0 5-4 8-11 7Z" />
@@ -336,7 +236,7 @@ function draw() {
       ${plants ? '<span class="plant">🌷</span>' : ""}${sprouts ? "<span>🌱</span>" : ""}${mo(mood)}
     </div>
     ${["Today", "Later", "Done"].map((name) => `<div class="section" ${name === section ? "data-here" : ""}><b>${name}</b>${name === section ? row : ""}</div>`).join("")}
-    <div class="push" ${reminded ? "data-sent" : ""}><small>8pm reminder</small>${reminded ? "🔔 <strong>Still due</strong><br>Water the plants" : "Not included"}</div>`;
+    <div class="push" ${reminded ? "data-sent" : ""}><small>8pm reminder</small>${reminded ? "🔔 <strong>1 due</strong><br>Water the plants" : "Not included"}</div>`;
   document.getElementById("why").textContent = reason(state);
   document.getElementById("hint").textContent = sunShown ? "" : `The app hides ☀️ here because the todo is ${todo.done ? "done" : "already due"}.`;
   document.querySelectorAll(".controls [data-due]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.due) === todo.due));

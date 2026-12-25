@@ -1,29 +1,29 @@
-import { desc, inArray, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { journal } from "@/db/schema";
 import { allAreas } from "@/lib/areas";
+import { isWritten, merge } from "@/lib/changes";
 
 const day = z.iso.date();
-/** `was` is what the page thinks is saved, so one left open elsewhere can't write over newer words. */
-export const writing = z.object({ day, text: z.string().max(100_000), was: z.array(z.string()) });
+/** `was` is what the words were before this change, so it can be made to newer ones too. */
+export const writing = z.object({ day, text: z.string().max(1_000_000), was: z.string() });
 export const rating = z.object({ day, area: z.enum(allAreas), score: z.int().min(1).max(5).nullable() });
 export const ticking = z.object({ day, area: z.enum(allAreas), item: z.string().trim().min(1).max(60), on: z.boolean() });
 
 /** Every day with something in it, newest first. */
 export async function listEntries() {
   const rows = await db.select().from(journal).orderBy(desc(journal.day));
-  return rows.filter(({ text, ratings, extra }) => text || Object.keys(ratings).length || Object.values(extra).some((list) => list?.length));
+  return rows.filter(isWritten);
 }
 
-/** Returns false, without saving, if the text was changed somewhere else. */
+/** Keeps words from another device too. See merge(). */
 export async function write({ day, text, was }: z.infer<typeof writing>) {
-  const saved = await db
-    .insert(journal)
-    .values({ day, text })
-    .onConflictDoUpdate({ target: journal.day, set: { text }, setWhere: inArray(journal.text, [...was, text]) })
-    .returning({ day: journal.day });
-  return saved.length > 0;
+  await db.transaction(async (tx) => {
+    await tx.insert(journal).values({ day }).onConflictDoNothing();
+    const [now] = await tx.select({ text: journal.text }).from(journal).where(eq(journal.day, day)).for("update"); // One at a time.
+    await tx.update(journal).set({ text: merge(now.text, was, text) }).where(eq(journal.day, day));
+  });
 }
 
 /** Sets one rating, or clears it with null. */

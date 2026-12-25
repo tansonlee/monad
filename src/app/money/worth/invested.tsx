@@ -30,12 +30,13 @@ export function Invested({ months, items, contributions, today }: Props) {
       about: `${wholeDollars(amount)} invested${month === thisMonth ? " so far" : ""}${upper ? `, ${wholeDollars(upper)} in your 401k` : ""}`,
     };
   });
+  const lastYear = bars.slice(0, 12);
   return (
     <section>
       <h2>
         Invested each month
         <span>
-          {wholeDollars(bars.reduce((sum, { amount }) => sum + amount, 0))} in {bars.length} months
+          {wholeDollars(lastYear.reduce((sum, { amount }) => sum + amount, 0))} in the last {lastYear.length} months
         </span>
       </h2>
       {bars.some(({ upper }) => upper) && (

@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useEffectEvent } from "react";
-import { sendDrafts } from "@/app/journal/draft";
 import { today } from "@/lib/dates";
 import { sections } from "@/lib/sections";
-import { catchUp, useStore } from "./store";
+import { catchUp, sync, useStore } from "./store";
 
 export function Nav({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -16,9 +15,7 @@ export function Nav({ children }: { children: ReactNode }) {
   const at = sections.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
 
   const update = useEffectEvent(() => {
-    if (!signedIn) return;
-    void catchUp(at?.part);
-    void sendDrafts();
+    if (signedIn) void catchUp(at?.part);
   });
   useEffect(() => update(), [pathname]);
 
@@ -28,7 +25,7 @@ export function Nav({ children }: { children: ReactNode }) {
 
   // Coming back to the app, or online, picks up a new day and changes made elsewhere.
   useEffect(() => {
-    const onVisible = () => document.visibilityState === "visible" && update();
+    const onVisible = () => (document.visibilityState === "visible" ? update() : void sync()); // Leaving sends what you just typed.
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", update);
     void navigator.storage?.persist?.(); // Asks the device not to clear the copy when it's low on space.

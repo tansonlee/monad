@@ -58,13 +58,12 @@ const columns = [
   ["Who calls", {
     you: { icon: "📱", name: "You", sub: "Browser or iPhone", what: "Monad in a browser, or on your iPhone’s Home Screen. It shows your data and sends your changes to the server.", lock: "You sign in with Google. Only your account is allowed, and each sign-in lasts 90 days." },
     agents: { icon: "🤖", name: "AI agents", sub: "Such as Claude", what: "Assistants like Claude, working with the same todos as you.", lock: "They need a secret key." },
-    timer: { icon: "⏰", name: "Evening timers", sub: "Vercel schedule", what: "Scheduled jobs on Vercel. They call Monad every evening, Toronto time: at 8pm for todos and 9pm for money.", lock: "They need their own secret key." },
+    timer: { icon: "⏰", name: "Evening timer", sub: "Vercel schedule", what: "A scheduled job on Vercel. It calls Monad every evening at 8pm, Toronto time.", lock: "It needs its own secret key." },
   }],
   ["Monad server", {
     pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Sends each page, then your data, and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
     tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
-    reminders: { icon: "🌙", name: "Reminders", sub: "/api/reminders", what: "Looks for unfinished todos that are due or overdue. If there are any, it sends a notification to your devices.", lock: "It refuses any request without the timers’ key." },
-    sync: { icon: "🌰", name: "Money sync", sub: "/api/money-sync", what: "Brings in the latest balances and transactions from your banks. If any need sorting, it sends one notification.", lock: "It refuses any request without the timers’ key. Opening Money runs the same update, once you’re signed in." },
+    evening: { icon: "🌙", name: "Evening round", sub: "/api/reminders", what: "Brings in the latest from your banks, then looks for todos that are due and transactions to sort. If there are any, it sends one notification to your devices.", lock: "It refuses any request without the timer’s key. Opening Money also updates the banks, once you’re signed in." },
   }],
   ["What it uses", {
     google: { icon: "🔑", name: "Google", sub: "Sign-in", what: "Confirms who you are when you sign in.", lock: "Monad never sees your password." },
@@ -89,9 +88,9 @@ const flows = {
     ["you", "Your device hears that it’s saved, and stops keeping it."],
   ] },
   journal: { name: "Writing in the journal", steps: [
-    ["you", "You write. A moment after you stop, your words are sent."],
+    ["you", "You write. A moment after you pause, your words are sent."],
     ["pages", "The server checks that you’re signed in."],
-    ["database", "They’re saved, unless that day was changed somewhere else since you opened it."],
+    ["database", "They’re saved. If you also wrote about that day somewhere else, both are kept."],
     ["you", "You see “Saved”. If the connection dropped, your words stay on your device and it keeps trying."],
   ] },
   signin: { name: "Signing in", steps: [
@@ -115,17 +114,11 @@ const flows = {
   ] },
   evening: { name: "The 8pm reminder", steps: [
     ["timer", "At 8pm in Toronto, or a few minutes after, the timer calls Monad with its key."],
-    ["reminders", "The server checks the key and the time."],
-    ["database", "The server looks for unfinished todos that are due or overdue. If there are none, it stops here."],
-    ["push", "The server sends one notification, listing those todos, to each saved device."],
-    ["you", "The notification appears, even if Monad is closed. Tapping it opens Todos."],
-  ] },
-  money: { name: "The 9pm money update", steps: [
-    ["timer", "At 9pm in Toronto, or a few minutes after, the timer calls Monad with its key."],
-    ["sync", "The server checks the key and unlocks its saved bank connections."],
+    ["evening", "The server checks the key and unlocks its saved bank connections."],
     ["plaid", "Plaid sends the latest balances, and any transactions that are new or changed."],
-    ["database", "They’re saved. What you sorted or renamed is never touched."],
-    ["push", "If anything needs sorting, one notification says how many. Otherwise it stops here."],
+    ["database", "They’re saved. What you sorted or renamed is never touched. Then the server looks for todos that are due and transactions to sort. If there are none, it stops here."],
+    ["push", "The server sends one notification, such as “2 due, 5 to sort”, to each saved device."],
+    ["you", "It appears, even if Monad is closed. Tapping it opens Todos, or Sort if only money is waiting."],
   ] },
 };
 

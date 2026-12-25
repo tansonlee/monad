@@ -76,11 +76,11 @@ export const transactions = pgTable("transactions", {
   paysBack: text("pays_back").references((): AnyPgColumn => transactions.id, { onDelete: "set null" }), // The purchase.
 });
 
-/** "Always do this": every transaction with this name gets this category, nickname or both. */
+/** "Always do this": every transaction with this name gets this category. */
 export const rules = pgTable("rules", {
   name: text().primaryKey(), // Simplified by ruleName() in lib/sorting.ts.
   category: text(),
-  nickname: text(),
+  nickname: text(), // Unused since December 2026. Drop it once nothing live reads it.
 });
 
 /** What went into a 401k from your pay. Kept out of transactions, because it never reaches your bank. */

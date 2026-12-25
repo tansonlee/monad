@@ -2,7 +2,7 @@
 
 import { itemsOf, useStore } from "@/components/store";
 import { homeTimeZone, today as findToday } from "@/lib/dates";
-import { yearTo } from "@/lib/items";
+import { allMonths } from "@/lib/items";
 import { netWorthParts } from "@/lib/worth";
 import { Banks } from "../banks";
 import { dollars, wholeDollars } from "../dollars";
@@ -19,9 +19,9 @@ export function Worth() {
   const items = itemsOf(money);
   const accounts = banks.flatMap((bank) => bank.accounts.map((account) => ({ ...account, bank: bank.name })));
   const today = findToday(homeTimeZone);
-  const months = yearTo(today.slice(0, 7), items);
+  const months = allMonths(items, today.slice(0, 7));
   const investments = items
-    .filter((item) => item.move === "invested" && item.countsOn >= months[0].month)
+    .filter((item) => item.move === "invested")
     .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
 
   return (

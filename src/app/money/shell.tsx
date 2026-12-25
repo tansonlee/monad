@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Scene } from "@/components/scene";
 import styles from "./money.module.css";
+import { openSort, Sheet } from "./sheet";
 
 const tabs = {
   "/money": "Spending",
@@ -16,9 +19,9 @@ export function Shell({ at, waiting = 0, children }: Props) {
     <div className={styles.page}>
       <Scene title="Money">
         {waiting > 0 && (
-          <Link href="/money/sort" className={styles.sort} aria-label={`Sort ${waiting} transactions`}>
+          <button className={styles.sort} aria-haspopup="dialog" onClick={openSort}>
             <span aria-hidden>{"🌰".repeat(Math.min(waiting, 5))}</span> Sort <b>{waiting}</b>
-          </Link>
+          </button>
         )}
       </Scene>
       <div className={styles.tabs}>
@@ -29,6 +32,9 @@ export function Shell({ at, waiting = 0, children }: Props) {
         ))}
       </div>
       {children}
+      <Suspense>
+        <Sheet />
+      </Suspense>
     </div>
   );
 }

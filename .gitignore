@@ -11,3 +11,6 @@ npm-debug.log*
 *.pem
 .vercel
 .neon
+
+# Notes for the owner only
+/docs/reviews/

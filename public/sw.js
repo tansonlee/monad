@@ -1,5 +1,6 @@
 // Runs in the background, to open the app without a connection and to show notifications.
 
+// Every page. One that isn't here won't open offline.
 const pages = ["/", "/money", "/money/worth", "/money/sort", "/journal"];
 const dev = self.location.search === "?dev"; // While developing, files change without changing name.
 

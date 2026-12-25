@@ -1,55 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { change, itemsOf, useStore } from "@/components/store";
-import { friendlyDate } from "@/lib/dates";
-import { findPurchases, type Item } from "@/lib/items";
+import { friendlyDate, shiftDay } from "@/lib/dates";
+import type { Item } from "@/lib/items";
 import type { Contribution } from "@/lib/money";
-import { allCategories, categories } from "@/lib/sorting";
-import type { NewChange } from "@/lib/sync";
+import { categories, isSpending } from "@/lib/sorting";
 import { dollars } from "./dollars";
 import styles from "./money.module.css";
-
-export function Details({ item, today }: { item: Item; today: string }) {
-  return (
-    <>
-      <span>
-        {item.name}
-        <small>
-          {friendlyDate(item.date, today)} · {item.account}
-          {item.pending && " · Pending"}
-          {" · "}
-          {item.category ? `${categories[item.category]} ${item.category}` : "Not sorted"}
-          {item.state === "guess" && "?"}
-          {item.paysBack && `, paying back ${item.paysBack}`}
-        </small>
-      </span>
-      <span className={item.amount > 0 ? styles.in : undefined}>
-        {item.amount > 0 && "+"}
-        {dollars(item.amount)}
-      </span>
-    </>
-  );
-}
+import { openItem } from "./sheet";
 
 /** A transaction in a list. Tap it to change what it was. */
 export function ItemRow({ item, today }: { item: Item; today: string }) {
-  const [open, setOpen] = useState(false);
+  const isNew = item.first && item.state === "sure" && isSpending(item.category) && item.date >= shiftDay(today, -14);
   return (
     <li className={styles.item}>
-      <button className={styles.line} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Details item={item} today={today} />
+      <button className={styles.line} aria-haspopup="dialog" onClick={() => openItem(item.id)}>
+        <span>
+          {item.name}
+          <small>
+            {friendlyDate(item.date, today)} · {item.account}
+            {item.pending && " · Pending"}
+            {" · "}
+            {item.category ? `${categories[item.category]} ${item.category}` : "Not sorted"}
+            {item.state === "guess" && "?"}
+            {item.paysBack && `, paying back ${item.paysBack}`}
+            {isNew && " · New place"}
+          </small>
+        </span>
+        <span className={item.amount > 0 ? styles.in : undefined}>
+          {item.amount > 0 && "+"}
+          {dollars(item.amount)}
+        </span>
       </button>
-      {open && (
-        <Editor
-          item={item}
-          today={today}
-          onSave={(made) => {
-            change(made);
-            setOpen(false);
-          }}
-        />
-      )}
     </li>
   );
 }
@@ -113,123 +95,6 @@ export function Picked({ title, items, today, children }: PickedProps) {
       <h2 ref={reveal}>{title}</h2>
       {children}
       <ItemList items={items} today={today} />
-    </div>
-  );
-}
-
-type EditorProps = {
-  item: Item;
-  today: string;
-  onSave: (made: NewChange, label: string, madeRule: boolean) => void;
-};
-
-/** Says what a transaction was: a category or, for money in, the purchase it pays back. */
-export function Editor({ item, today, onSave }: EditorProps) {
-  const [always, setAlways] = useState(false);
-  return (
-    <div className={styles.editor}>
-      <Rename item={item} />
-      <dl className={styles.facts}>
-        {item.description && (
-          <div>
-            <dt>On your statement</dt>
-            <dd>{item.description}</dd>
-          </div>
-        )}
-        {item.kind && (
-          <div>
-            <dt>Plaid says</dt>
-            <dd>{item.kind}</dd>
-          </div>
-        )}
-      </dl>
-      {item.amount > 0 && (
-        <Purchases
-          item={item}
-          today={today}
-          onPick={(purchase) => onSave({ type: "payBack", id: item.id, purchaseId: purchase.id }, `pays back ${purchase.name}`, false)}
-        />
-      )}
-      <div className={styles.chips} role="group" aria-label="Category">
-        {allCategories
-          .filter((category) => category !== "Income" || item.amount > 0)
-          .map((category) => (
-            <button
-              key={category}
-              aria-pressed={item.category === category}
-              data-last={item.lastPick === category || undefined}
-              onClick={() => onSave({ type: "sort", id: item.id, category, always }, category, always)}
-            >
-              <span aria-hidden>{categories[category]}</span>
-              {category}
-            </button>
-          ))}
-      </div>
-      <label>
-        <input type="checkbox" checked={always} onChange={(event) => setAlways(event.target.checked)} />
-        Always do this for “{groupOf(item)}”
-      </label>
-      {item.state === "yours" && (
-        <button className={styles.reset} onClick={() => onSave({ type: "reset", id: item.id, alsoRule: item.rule }, "reset", false)}>
-          {item.rule ? `Stop always using ${item.category}` : "Undo my choice"}
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** What everything from the same place is called, even if this one has its own name. */
-const groupOf = (item: Item) => (item.renamedAll ? item.name : item.bankName);
-
-function Rename({ item }: { item: Item }) {
-  const [open, setOpen] = useState(false);
-  if (!open) {
-    return (
-      <button className={styles.reset} onClick={() => setOpen(true)}>
-        Rename
-      </button>
-    );
-  }
-  return (
-    <form
-      className={styles.rename}
-      action={(form) => {
-        change({ type: "rename", id: item.id, to: String(form.get("name")).trim(), always: form.has("always") });
-        setOpen(false);
-      }}
-    >
-      <input name="name" aria-label="Name" defaultValue={item.name} placeholder={item.bankName} maxLength={100} autoFocus />
-      <button>Save</button>
-      <label>
-        <input type="checkbox" name="always" defaultChecked={item.renamedAll} />
-        Rename everything from “{groupOf(item)}”
-      </label>
-    </form>
-  );
-}
-
-type PurchasesProps = { item: Item; today: string; onPick: (purchase: Item) => void };
-
-function Purchases({ item, today, onPick }: PurchasesProps) {
-  const [search, setSearch] = useState("");
-  const { money } = useStore().data;
-  const found = money && findPurchases(itemsOf(money), item, search);
-
-  return (
-    <div>
-      <label>
-        Paying you back for something?
-        <input type="search" value={search} placeholder="Name, price or date" onChange={(event) => setSearch(event.target.value)} />
-      </label>
-      <div className={styles.purchases}>
-        {found?.map((purchase) => (
-          <button key={purchase.id} className={styles.line} onClick={() => onPick(purchase)}>
-            <Details item={purchase} today={today} />
-          </button>
-        ))}
-        {found?.length === 0 && <p className={styles.quiet}>No purchases found from 90 days before to a week after.</p>}
-      </div>
-      <p className={styles.quiet}>Or something else:</p>
     </div>
   );
 }

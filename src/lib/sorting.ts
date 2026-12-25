@@ -13,8 +13,8 @@ export const categories = {
   Fun: "🎟️",
   Toys: "🧸",
   Other: "📦",
-  Income: "💵",
   Moved: "↔️",
+  Income: "💵",
 };
 
 export type Category = keyof typeof categories;
@@ -29,22 +29,23 @@ type Raw = {
   date: string;
   amount: number;
   name: string;
-  category: string | null;
+  plaidCategory: string | null;
   confidence: string | null;
   choice: string | null;
   paysBack: string | null;
 };
 
 /**
- * - `yours`: you picked it, or made a rule.
+ * - `yours`: you picked it, or it follows what you said about the place.
  * - `sure`: matched, or Plaid is confident.
  * - `guess`: counts, but is worth a look.
- * - `unsorted`: doesn't count until you say what it was.
+ * - `unsorted`: only counts if you paid someone, until you say what it was.
  */
 type State = "yours" | "sure" | "guess" | "unsorted";
 /** For Moved: money that really left (or came back to) the accounts Monad follows. Card payments and matches don't. */
 type Move = "invested" | "elsewhere" | null;
-type Sorted = { category: Category | null; state: State; countsOn: string; move: Move };
+/** `toPerson`: what you paid someone, or were paid back for that. */
+type Sorted = { category: Category | null; state: State; countsOn: string; move: Move; toPerson: boolean };
 
 /** Drops reference numbers, so "Zelle payment to Sam 12345678" always reads the same. */
 export const cleanName = (name: string) => name.replace(/\s+(?=\S{5,}(?:\s|$))\S*\d\S*/g, "").trim() || name;
@@ -52,8 +53,8 @@ export const ruleName = (name: string) => cleanName(name).toLowerCase();
 
 // Plaid calls these restaurants.
 const isDelivery = (item: Raw) => /^(uber eats|doordash|skip ?the ?dishes|fantuan|grubhub|seamless)/i.test(item.name);
-const isPerson = (item: Raw) => /\b(zelle|venmo)\b/i.test(item.name);
-const isTransfer = (item: Raw) => /^(TRANSFER|LOAN_PAYMENTS)_/.test(item.category ?? "");
+export const isPerson = (item: { name: string }) => /\b(zelle|venmo)\b/i.test(item.name);
+const isTransfer = (item: Raw) => /^(TRANSFER|LOAN_PAYMENTS)_/.test(item.plaidCategory ?? "");
 /** Plaid's category in words, such as "Vending machines", without the broad group it starts with. */
 export const kindOf = (category: string) => {
   const kind = category.replace(
@@ -63,7 +64,7 @@ export const kindOf = (category: string) => {
   return kind[0] + kind.slice(1).toLowerCase().replaceAll("_", " ");
 };
 
-const isInvesting = (item: Raw) => /^TRANSFER_(IN|OUT)_INVESTMENT/.test(item.category ?? "");
+const isInvesting = (item: Raw) => /^TRANSFER_(IN|OUT)_INVESTMENT/.test(item.plaidCategory ?? "");
 const isCard = (item: Raw) => item.accountType === "credit";
 
 // Plaid's categories, by how they start. The first match wins.
@@ -107,19 +108,20 @@ function findMoves(items: Raw[]) {
   );
   const days = (a: Raw, b: Raw) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) / 86_400_000;
   // Investment accounts have no transactions to match. Card payments go first, so nothing else takes their match.
-  const isPayment = (item: Raw) => Number(item.category?.startsWith("LOAN_PAYMENTS"));
+  const isPayment = (item: Raw) => Number(item.plaidCategory?.startsWith("LOAN_PAYMENTS"));
   for (const out of items.filter((item) => !isInvesting(item)).sort((a, b) => isPayment(b) - isPayment(a))) {
     if (out.amount >= 0 || !isTransfer(out) || isPerson(out) || isCard(out)) continue; // Money out on a card is a purchase.
     const [match] = (arrivals.get(Math.round(-out.amount * 100)) ?? [])
       .filter((into) => into.accountId !== out.accountId && !moves.has(into.id) && days(out, into) <= 5)
-      .sort((a, b) => days(out, a) - days(out, b));
+      // Money arrives after it leaves, so an earlier arrival is more likely last week's. Cards can date one early, though.
+      .sort((a, b) => Number(a.date < out.date) - Number(b.date < out.date) || days(out, a) - days(out, b));
     if (match) moves.add(out.id).add(match.id);
   }
   return moves;
 }
 
 function automatic(item: Raw): Pick<Sorted, "category" | "state"> {
-  const plaid = item.category ?? "";
+  const plaid = item.plaidCategory ?? "";
   const confident = item.confidence === "HIGH" || item.confidence === "VERY_HIGH";
   const unsorted = { category: null, state: "unsorted" } as const;
 
@@ -141,7 +143,7 @@ function automatic(item: Raw): Pick<Sorted, "category" | "state"> {
 }
 
 /** Works out what every transaction is. Your choices win, then matches, then your rules, then the automatic answer. */
-export function sortAll<T extends Raw>(items: T[], rules: Map<string, Category>): (T & Sorted & { rule: boolean })[] {
+export function sortAll<T extends Raw>(items: T[], rules: Map<string, Category>): (T & Sorted)[] {
   const moves = findMoves(items);
   const byId = new Map(
     items.map((item) => {
@@ -157,7 +159,7 @@ export function sortAll<T extends Raw>(items: T[], rules: Map<string, Category>)
           : isInvesting(item)
             ? "invested"
             : "elsewhere";
-      return [item.id, { ...item, ...sorted, move, countsOn: item.date, rule: !item.choice && Boolean(rule) }];
+      return [item.id, { ...item, ...sorted, move, countsOn: item.date, toPerson: isPerson(item) && item.amount < 0 }];
     }),
   );
   const cents = (amount: number) => Math.round(amount * 100);
@@ -169,9 +171,9 @@ export function sortAll<T extends Raw>(items: T[], rules: Map<string, Category>)
       Object.assign(purchase, { category: "Moved", state: "sure" });
     }
     // A payback takes its purchase's category and date, so it lowers the right month.
-    const { category, move, date } = purchase;
+    const { category, move, date, toPerson } = purchase;
     for (const item of paybacks) {
-      Object.assign(item, { category, move, state: category ? "yours" : "unsorted", countsOn: date, rule: false });
+      Object.assign(item, { category, move, state: category ? "yours" : "unsorted", countsOn: date, toPerson });
     }
   }
   return [...byId.values()];

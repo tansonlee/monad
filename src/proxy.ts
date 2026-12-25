@@ -10,5 +10,5 @@ export async function proxy(request: NextRequest) {
 // Everything is private except these. The first group matches whole paths, the second prefixes.
 export const config = {
   matcher:
-    "/((?!(?:login|api/mcp|api/reminders|api/money-sync|sw\\.js|manifest\\.webmanifest|icon\\.svg|apple-icon\\.png|icon-192\\.png|icon-512\\.png|launch-(?:light|dark)\\.png)$|(?:api/auth|_next/static)/).*)",
+    "/((?!(?:login|api/mcp|api/reminders|sw\\.js|manifest\\.webmanifest|icon\\.svg|apple-icon\\.png|icon-192\\.png|icon-512\\.png|launch-(?:light|dark)\\.png)$|(?:api/auth|_next/static)/).*)",
 };

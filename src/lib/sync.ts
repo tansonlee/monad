@@ -4,7 +4,7 @@ import * as money from "@/lib/money";
 import { realBanks } from "@/lib/plaid";
 import * as todos from "@/lib/todos";
 import * as transactions from "@/lib/transactions";
-import { type Part, parts } from "./changes";
+import { asAnswer, type Part, parts } from "./changes";
 
 const number = z.int32().positive();
 const { id } = transactions;
@@ -18,10 +18,13 @@ const newChange = z.discriminatedUnion("type", [
   z.object({ type: z.literal("removeSubtask"), id: number }),
   journal.rating.extend({ type: z.literal("rate") }),
   journal.ticking.extend({ type: z.literal("tick") }),
-  z.object({ type: z.literal("sort"), id, category: transactions.category, always: z.boolean() }),
+  journal.writing.extend({ type: z.literal("write") }),
+  transactions.answered.extend({ type: z.literal("answer") }),
   z.object({ type: z.literal("payBack"), id, purchaseId: id }),
+  z.object({ type: z.literal("rename"), id, to: z.string().trim().max(100) }),
+  // From before "answer". They can go once every device has opened a version with it.
+  z.object({ type: z.literal("sort"), id, category: transactions.category, always: z.boolean() }),
   z.object({ type: z.literal("reset"), id, alsoRule: z.boolean() }),
-  z.object({ type: z.literal("rename"), id, to: z.string().trim().max(100), always: z.boolean() }),
   z.object({ type: z.literal("accept"), ids: z.array(id) }),
 ]);
 export type NewChange = z.infer<typeof newChange>;
@@ -50,17 +53,20 @@ export async function save(sent: unknown): Promise<unknown> {
       return journal.rate(it);
     case "tick":
       return journal.tick(it);
-    case "sort":
-      return transactions.sortItem(it.id, it.category, it.always);
+    case "write":
+      return journal.write(it);
+    case "answer":
+      return transactions.saveAnswer(it);
     case "payBack":
       return transactions.payBack(it.id, it.purchaseId);
-    case "reset":
-      return transactions.resetItem(it.id, it.alsoRule);
     case "rename":
-      return transactions.renameItem(it.id, it.to, it.always);
+      return transactions.renameItem(it.id, it.to);
+    case "sort":
+    case "reset":
     case "accept":
-      return transactions.acceptGuesses(it.ids);
+      return transactions.saveAnswer(asAnswer(it, await transactions.listRows()));
   }
+  it satisfies never; // A new kind of change needs a case above.
 }
 
 async function loadMoney() {
