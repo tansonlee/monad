@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { Bank } from "@/lib/money";
 import { finishLink, startLink, sync } from "./actions";
 import styles from "./money.module.css";
@@ -29,10 +29,38 @@ function loadPlaid() {
   });
 }
 
+/** Updates the banks when you open Money, at most once an hour. */
+function useCatchUp(banks: Bank[], update: () => void) {
+  const checked = useRef(false);
+  useEffect(() => {
+    if (checked.current) return;
+    checked.current = true;
+    const stale = banks.some(
+      ({ connection }) =>
+        connection?.ready && Date.now() - (connection.syncedAt?.getTime() ?? 0) > hour,
+    );
+    if (stale) void Promise.resolve().then(update);
+  }, [banks, update]);
+}
+
+/** Catches up quietly, for pages that don't list the banks. */
+export function CatchUp({ banks }: { banks: Bank[] }) {
+  const [busy, start] = useTransition();
+  useCatchUp(banks, () =>
+    start(async () => {
+      try {
+        await sync();
+      } catch (error) {
+        unstable_rethrow(error); // Lets the redirect to /login through.
+      }
+    }),
+  );
+  return <span role="status">{busy && "Updating…"}</span>;
+}
+
 export function Banks({ banks, real }: { banks: Bank[]; real: boolean }) {
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
-  const checked = useRef(false);
 
   async function run(label: string, work: () => Promise<string | undefined | void>) {
     setBusy(label);
@@ -47,16 +75,7 @@ export function Banks({ banks, real }: { banks: Bank[]; real: boolean }) {
     }
   }
 
-  // Catch up when you open Money, at most once an hour.
-  useEffect(() => {
-    if (checked.current) return;
-    checked.current = true;
-    const stale = banks.some(
-      ({ connection }) =>
-        connection?.ready && Date.now() - (connection.syncedAt?.getTime() ?? 0) > hour,
-    );
-    if (stale) void Promise.resolve().then(() => run("Updating…", sync));
-  }, [banks]);
+  useCatchUp(banks, () => run("Updating…", sync));
 
   const open = (bank: Bank) => {
     const warning = `This uses 1 of your 10 real Plaid connections, for good. Connect ${bank.name}?`;

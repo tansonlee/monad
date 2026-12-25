@@ -119,6 +119,13 @@ export function Contributions({ items, today }: { items: Contribution[]; today: 
   );
 }
 
+/** A heading that comes into view, with room for what's under it. */
+export const Revealed = ({ now, children }: { now: boolean; children: React.ReactNode }) => (
+  <h2 className={styles.revealed} ref={now ? reveal : undefined}>
+    {children}
+  </h2>
+);
+
 type PickedProps = { title: string; items: Item[]; today: string; children?: React.ReactNode };
 
 /** What you tapped in a chart, listed under it. Give it a key, so each one comes into view. */

@@ -44,7 +44,7 @@ export function Bars({ label, bars, thisMonth, selected, onPick }: Props) {
               </button>
             ) : (
               <Link
-                href={`/money/spending?month=${month}`}
+                href={`/money?month=${month}`}
                 scroll={false}
                 aria-current={current}
                 aria-label={text}

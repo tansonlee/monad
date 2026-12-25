@@ -96,10 +96,10 @@ const attempts = [
 ];
 
 const parts = [
+  ["Spending", "A bar for each month’s spending. Tap one to see a diagram of its money in and out. Tap anything in the diagram to filter the list at the bottom to it, and again to clear that. “All of 2026” shows the whole year the same way. Your transactions are at the bottom."],
+  ["Transactions, in Spending", "The last 7 days, newest first. Searching or picking a category looks at any time, unless you pick a month or year. Search by name, statement text, account, category, price or date, such as “coffee oct”, “6.26” or “10/21”. Tap one to see how it reads on your statement, rename it, or change what it was. Renaming can cover everything from the same place, and never changes how things are sorted."],
   ["Worth", "What you’re worth now, split into Cash, Invested, Retirement and Owed. Tap one to see its accounts. A line of your net worth appears after two days of balances. Bars show what you put into investments in each of the last 12 months: from your bank, and into your 401k from your pay. Tap a bar to list what made it up. Banks are folded away at the bottom."],
-  ["Spending", "A bar for each month’s spending. Tap one to see a diagram of its money in and out. Tap anything in the diagram to list its transactions right there. “All of 2026” shows the whole year the same way."],
-  ["Sort", "A quick todo list. Tap a category and the next one opens. Tick a guess if it’s right. Everything you sort adds a coin to the jar."],
-  ["🔍", "Every transaction. Search by name, statement text, account, category, price or date, such as “coffee oct”, “6.26” or “10/21”. Tap one to see how it reads on your statement, rename it, or change what it was. Renaming can cover everything from the same place, and never changes how things are sorted. The largest come first, whether money came in or went out, and you can switch to newest first."],
+  ["Sort", "A button at the top of Spending, with how many are waiting. It’s hidden when there are none. It opens a quick todo list: tap a category and the next one opens. Tick a guess if it’s right. Everything you sort adds a coin to the jar."],
 ];
 
 // The first match wins. Copies sortAll() and automatic() in lib/sorting.ts.
@@ -118,7 +118,7 @@ const behaviours = [
     "Quick bites is delivery apps, fast food, coffee, bakeries, desserts and snack machines. Eating out is restaurants and bars. Home is furniture, home improvement, pharmacies and big stores like Costco. Toys is electronics and video games. Haircuts are in Subscriptions.",
     "Moved means ignore: it’s left out of spending and income.",
     "Spending is every category except Income and Moved. Card purchases count when you buy, so paying the card doesn’t count again.",
-    "Rent barely changes, so it’s shown beside each month’s total, not in it or in the bars.",
+    "Rent barely changes, so it’s left out of each month’s total and the bars. You’ll see it in the diagram.",
     "Money in under a spending category, such as a refund, lowers that category.",
     "Anything not sorted is left out of the totals, and Spending says how many there are.",
   ]],
@@ -139,9 +139,9 @@ const behaviours = [
     "It uses the same switch as the todo reminder, at the bottom of Sort and Todos, on each device.",
   ]],
   ["What Sort includes", [
-    "Transactions since November 2026. You can still change older ones with 🔍.",
+    "Transactions since November 2026. You can still change older ones by searching in Spending.",
     "A dashed category is what you picked last time for the same name.",
-    "Pending ones wait until they clear, because they can still change. You can change one sooner in Spending or with 🔍, and your choice carries over when Plaid links the cleared charge to it.",
+    "Pending ones wait until they clear, because they can still change. You can change one sooner in Spending, and your choice carries over when Plaid links the cleared charge to it.",
   ]],
   ["Which banks can be connected", [
     "Only Chase, Robinhood, American Express, Fidelity and Venmo, once each.",

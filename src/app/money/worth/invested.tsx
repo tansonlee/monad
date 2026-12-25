@@ -3,10 +3,10 @@
 import { useState } from "react";
 import type { Contribution } from "@/lib/money";
 import type { Item } from "@/lib/transactions";
-import { Bars, nameOf } from "./bars";
-import { wholeDollars } from "./dollars";
-import { Contributions, Picked } from "./item";
-import styles from "./money.module.css";
+import { Bars, nameOf } from "../bars";
+import { wholeDollars } from "../dollars";
+import { Contributions, Picked } from "../item";
+import styles from "../money.module.css";
 
 type Props = {
   months: { month: string; invested: number }[];
