@@ -1,0 +1,224 @@
+.map {
+  display: block;
+  width: calc(100% + 1rem);
+  margin: 0.5rem -0.5rem 0;
+}
+
+.map path {
+  fill: color-mix(in srgb, var(--fg) 13%, var(--bg));
+  stroke: var(--bg);
+}
+
+.map [data-look] {
+  cursor: pointer;
+}
+
+.map [data-look="been"] {
+  fill: var(--accent);
+}
+
+.map [data-look="planned"] {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--bg));
+}
+
+.map [data-look="picked"] {
+  fill: var(--soil);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+}
+
+.count b {
+  font-size: 1.25rem;
+}
+
+.count a {
+  padding: 0.75rem 0;
+  text-decoration: none;
+}
+
+.bag {
+  font-size: 1.75rem;
+}
+
+/* Crosses the sky once, when you add a trip. */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky i {
+  position: absolute;
+  top: 40%;
+  left: -3rem;
+  font-size: 1.75rem;
+  font-style: normal;
+  animation: fly 3.5s ease-in-out;
+}
+
+@keyframes fly {
+  30% {
+    transform: translateY(-1.5rem) rotate(12deg);
+  }
+  60% {
+    transform: translateY(0.5rem) rotate(-8deg);
+  }
+  to {
+    left: 105%;
+    transform: translateY(-2rem);
+  }
+}
+
+h2.year {
+  border-bottom: 2px solid var(--soil);
+  color: var(--fg);
+}
+
+.year span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.trip {
+  text-decoration: none;
+}
+
+.trip > :first-child {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.trip > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* What it went on: the darker, the more. */
+.split {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  margin: 1rem 0 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.split i {
+  flex-basis: 0;
+  background: var(--accent);
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+}
+
+button.main {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title h2 {
+  color: var(--fg);
+  font-size: 1.375rem;
+  outline: none;
+}
+
+.title button,
+button.remove {
+  border: 0;
+}
+
+.title button {
+  margin-right: -0.75rem;
+}
+
+.form label,
+.form legend {
+  display: block;
+  margin-top: 0.75rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.form label input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  color: var(--fg);
+}
+
+.form fieldset {
+  min-width: 0;
+  margin-top: 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.chips button {
+  border-radius: 2rem;
+  color: var(--fg);
+}
+
+.chips [aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  color: var(--accent);
+}
+
+.when {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.when > * {
+  flex: 1;
+  min-width: 0;
+}
+
+button.remove {
+  width: 100%;
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+/* Keeps its height, so the search box doesn't move as you type. */
+.found {
+  height: 24rem;
+  max-height: 50dvh;
+  overflow: hidden auto;
+}

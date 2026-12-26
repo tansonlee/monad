@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { accounts, connections, rules, transactions } from "@/db/schema";
+import { accounts, connections, rules, transactions, trips } from "@/db/schema";
 import { canBePaidBack, remember, toItems } from "@/lib/items";
 import { sourceOf } from "@/lib/money";
 import { allCategories, type Category, ruleName } from "@/lib/sorting";
@@ -9,9 +9,9 @@ import { allCategories, type Category, ruleName } from "@/lib/sorting";
 export const id = z.string().min(1);
 export const category = z.enum(allCategories as [Category, ...Category[]]);
 
-/** Every transaction, newest first, and what you said about each place. toItems() works out what each one was. */
+/** Every transaction, newest first, what you said about each place, and your trips. toItems() works out what each one was. */
 export async function listRows() {
-  const [rows, allRules] = await Promise.all([
+  const [rows, allRules, allTrips] = await Promise.all([
     db
       .select({
         id: transactions.id,
@@ -30,16 +30,19 @@ export async function listRows() {
         choice: transactions.choice,
         paysBack: transactions.paysBack,
         nickname: transactions.nickname,
+        tripId: transactions.tripId,
       })
       .from(transactions)
       .innerJoin(accounts, eq(transactions.accountId, accounts.id))
       .innerJoin(connections, eq(accounts.connectionId, connections.id))
       .orderBy(desc(transactions.date), asc(transactions.id)),
     db.select({ name: rules.name, category: rules.category }).from(rules),
+    db.select().from(trips).orderBy(desc(trips.start), asc(trips.id)),
   ]);
   return {
     rows: rows.map(({ institutionId, subtype, ...row }) => ({ ...row, account: sourceOf(institutionId, subtype) })),
     rules: allRules,
+    trips: allTrips,
   };
 }
 

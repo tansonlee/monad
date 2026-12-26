@@ -84,6 +84,36 @@ test("what you picked survives a purchase clearing and the bank changing its min
   assert.deepEqual(app.month(data, "2026-12").spending, [{ category: "Fun", spent: 36 }]);
 });
 
+test("a trip costs everything you added to it, less paybacks, and your months stay the same", async () => {
+  await hear(
+    { id: "flight", date: "2026-08-01", amount: -400.1, category: "TRAVEL_FLIGHTS" },
+    { id: "dinner", date: "2026-12-03", amount: -90.3, account: "card", category: "FOOD_AND_DRINK_RESTAURANT", pending: true },
+    { id: "friend", date: "2026-12-20", amount: 45.15, name: "Zelle from Sam", category: into },
+    { id: "groceries", date: "2026-12-04", amount: -30, category: "FOOD_AND_DRINK_GROCERIES" },
+  );
+  const id = 1_000_000_001;
+  await app.send(
+    { type: "saveTrip", trip: { id, name: "Lisbon", countries: ["PT"], start: "2026-12-02", end: "2026-12-06" } },
+    { type: "setTrip", id: "flight", tripId: id },
+    { type: "setTrip", id: "dinner", tripId: id },
+  );
+  bank.news.push({
+    added: [{ id: "cleared", replaces: "dinner", date: "2026-12-03", amount: -90.3, account: "card", category: "FOOD_AND_DRINK_RESTAURANT" }],
+    removed: ["dinner"],
+  });
+  await app.updateBanks();
+  const { data } = await app.send({ type: "payBack", id: "friend", purchaseId: "cleared" });
+  assert.deepEqual(app.trip(data, id), { cost: 445.25, ids: ["cleared", "flight", "friend"] });
+  assert.deepEqual([app.month(data, "2026-08").spent, app.month(data, "2026-12").spent], [400.1, 75.15]);
+
+  // Deleted on the laptop, before the phone sends one more for it.
+  await app.send({ type: "removeTrip", id });
+  const late = await app.send({ type: "setTrip", id: "groceries", tripId: id });
+  assert.equal(late.failed, false);
+  assert.equal(app.transactions(late.data).length, 4);
+  assert.equal(app.month(late.data, "2026-12").spent, 75.15);
+});
+
 test("an answer covers a place from now on, and never changes what’s already sorted", async () => {
   const gym = (id: string, date: string, more = {}) => ({ id, date, amount: -30, name: `Climb Club ${id}`, ...more });
   await hear(gym("11112222", "2026-10-01"), gym("22223333", "2026-11-01"));

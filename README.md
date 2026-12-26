@@ -14,6 +14,7 @@ Open these in a browser:
 - `docs/todos.html`: how Todos works
 - `docs/money.html`: how Money works
 - `docs/journal.html`: how the Journal works
+- `docs/trips.html`: how Trips works
 - `docs/offline.html`: how it works without a connection
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.

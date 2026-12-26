@@ -10,11 +10,11 @@ const two = (number: string | number) => String(number).padStart(2, "0");
 const monthOf = (word: string) => months.findIndex((month) => word === month || word === month.slice(0, 3)) + 1;
 
 const textOf = (item: Item) =>
-  [item.name, item.bankName, item.description, item.account, item.accountName, item.category ?? "not sorted", item.kind].join("\n").toLowerCase();
+  [item.name, item.bankName, item.description, item.account, item.accountName, item.trip?.name, item.category ?? "not sorted", item.kind].join("\n").toLowerCase();
 const wholeWord = (item: Item, word: string) => textOf(item).split(/[^\w.-]+/).includes(word);
 
 /**
- * Finds transactions by name, statement text, account, category, price or date. Every word has to match, in any order:
+ * Finds transactions by name, statement text, account, trip, category, price or date. Every word has to match, in any order:
  * "coffee oct", "amex 6.26", "oct 21", "10/21/2026".
  */
 export function searcher(search: string): Match {

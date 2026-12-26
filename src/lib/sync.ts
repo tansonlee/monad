@@ -4,6 +4,7 @@ import * as money from "@/lib/money";
 import { realBanks } from "@/lib/plaid";
 import * as todos from "@/lib/todos";
 import * as transactions from "@/lib/transactions";
+import * as trips from "@/lib/trips";
 import { asAnswer, type Part, parts } from "./changes";
 
 const number = z.int32().positive();
@@ -22,6 +23,9 @@ const newChange = z.discriminatedUnion("type", [
   transactions.answered.extend({ type: z.literal("answer") }),
   z.object({ type: z.literal("payBack"), id, purchaseId: id }),
   z.object({ type: z.literal("rename"), id, to: z.string().trim().max(100) }),
+  z.object({ type: z.literal("saveTrip"), trip: trips.trip }),
+  z.object({ type: z.literal("removeTrip"), id: number }),
+  trips.packing.extend({ type: z.literal("setTrip") }),
   // From before "answer". They can go once every device has opened a version with it.
   z.object({ type: z.literal("sort"), id, category: transactions.category, always: z.boolean() }),
   z.object({ type: z.literal("reset"), id, alsoRule: z.boolean() }),
@@ -61,6 +65,12 @@ export async function save(sent: unknown): Promise<unknown> {
       return transactions.payBack(it.id, it.purchaseId);
     case "rename":
       return transactions.renameItem(it.id, it.to);
+    case "saveTrip":
+      return trips.saveTrip(it.trip);
+    case "removeTrip":
+      return trips.removeTrip(it.id);
+    case "setTrip":
+      return trips.setTrip(it);
     case "sort":
     case "reset":
     case "accept":
@@ -70,13 +80,13 @@ export async function save(sent: unknown): Promise<unknown> {
 }
 
 async function loadMoney() {
-  const [{ rows, rules }, banks, days, contributions] = await Promise.all([
+  const [stored, banks, days, contributions] = await Promise.all([
     transactions.listRows(),
     money.listBanks(),
     money.netWorthByDay(),
     money.listContributions(),
   ]);
-  return { rows, rules, banks, days, contributions, real: realBanks };
+  return { ...stored, banks, days, contributions, real: realBanks };
 }
 
 /** The latest of each part. */

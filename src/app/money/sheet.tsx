@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { change, itemsOf, useStore } from "@/components/store";
 import { friendlyDate, homeTimeZone, today as findToday } from "@/lib/dates";
 import { answer, findPurchases, type Item, isWaiting, questions, shareOf, undo } from "@/lib/items";
-import type { Money } from "@/lib/changes";
+import type { Money, Trip } from "@/lib/changes";
+import { flag } from "@/lib/countries";
 import { allCategories, categories, type Category } from "@/lib/sorting";
 import type { NewChange } from "@/lib/sync";
 import { dollars } from "./dollars";
@@ -14,15 +15,16 @@ import styles from "./money.module.css";
 // What's open is in the address, so the back button closes it.
 const open = (href: string) => window.history.pushState({ sheet: true }, "", href);
 export const openSort = () => open(`/money/sort${window.location.search}`);
-export function openItem(id: string) {
+/** Opens something over the page you're on, such as one transaction. */
+export function openOver(what: "item" | "edit" | "add", id: string) {
   const { pathname, search } = window.location;
-  open(`${pathname}?${new URLSearchParams([...new URLSearchParams(search), ["item", id]])}`);
+  open(`${pathname}?${new URLSearchParams([...new URLSearchParams(search), [what, id]])}`);
 }
-function close() {
+export function close() {
   if (window.history.state?.sheet) return window.history.back();
   // It was opened from outside, such as a notification.
   const params = new URLSearchParams(window.location.search);
-  params.delete("item");
+  for (const what of ["item", "edit", "add"]) params.delete(what);
   window.history.replaceState(null, "", `${window.location.pathname.replace(/\/sort$/, "")}${params.size ? `?${params}` : ""}`);
 }
 
@@ -91,7 +93,6 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
   const [sorted, setSorted] = useState(0);
   const [view, setView] = useState<"purchases" | "search" | "categories">();
   const justAnswered = useRef(false);
-  const dialog = useDialog();
   // What you did before opening it is no longer news.
   useEffect(() => setLast(undefined), [setLast]);
 
@@ -149,14 +150,7 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className={styles.sheet}
-      data-sorting={sorting || undefined}
-      aria-labelledby="sheet-title"
-      onClose={close}
-      onClick={(event) => event.target === event.currentTarget && close()}
-    >
+    <Dialog sorting={sorting}>
       <div className={styles.top}>
         {sorting && (
           <span role="img" aria-label={`${sorted} sorted, ${waiting.length} to go`}>
@@ -195,6 +189,7 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
         {!sorting && !item.pending && !item.person && <p>A new category covers this one and new visits.</p>}
         {item.pending && <p>Still pending. You can change it once it clears.</p>}
         {!sorting && !item.pending && <Rename item={item} onSave={finish} />}
+        {!sorting && !item.paysBack && <PickTrip item={item} trips={money.trips ?? []} />}
         {!item.pending && shown === "categories" && item.amount > 0 && (
           <button onClick={() => setView("purchases")}>Someone paying you back?</button>
         )}
@@ -244,11 +239,27 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
           )}
         </div>
       )}
-    </dialog>
+    </Dialog>
   );
 }
 
 const focus = (title: HTMLElement | null) => title?.focus({ preventScroll: true });
+
+/** Comes up over the page. Needs a title with the id "sheet-title". */
+export function Dialog({ sorting, children }: { sorting?: boolean; children: React.ReactNode }) {
+  return (
+    <dialog
+      ref={useDialog()}
+      className={styles.sheet}
+      data-sorting={sorting || undefined}
+      aria-labelledby="sheet-title"
+      onClose={close}
+      onClick={(event) => event.target === event.currentTarget && close()}
+    >
+      {children}
+    </dialog>
+  );
+}
 
 /** Opens it, keeps it above the keyboard, and gives the focus back afterwards. */
 function useDialog() {
@@ -318,6 +329,30 @@ function Purchases({ item, items, today, searching, onPick, children }: Purchase
       {found.length === 0 && <p className={styles.quiet}>No purchases found from 90 days before to a week after.</p>}
       <div className={styles.others}>{children}</div>
     </>
+  );
+}
+
+/** The trip it was for, with the nearest ones first. */
+function PickTrip({ item, trips }: { item: Item; trips: Trip[] }) {
+  if (!trips.length) return null;
+  const far = ({ start }: Trip) => Math.abs(Date.parse(start) - Date.parse(item.date));
+  return (
+    <label className={styles.trip}>
+      Trip
+      <select
+        value={item.trip?.id ?? ""}
+        onChange={(event) => change({ type: "setTrip", id: item.id, tripId: Number(event.target.value) || null })}
+      >
+        <option value="">None</option>
+        {trips
+          .toSorted((a, b) => far(a) - far(b))
+          .map(({ id, name, countries, start }) => (
+            <option key={id} value={id}>
+              {flag(countries[0])} {name}, {start.slice(0, 4)}
+            </option>
+          ))}
+      </select>
+    </label>
   );
 }
 

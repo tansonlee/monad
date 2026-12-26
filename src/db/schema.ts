@@ -58,6 +58,15 @@ export const accounts = pgTable("accounts", {
   balance: numeric({ precision: 14, scale: 2, mode: "number" }).notNull(), // Negative when you owe it.
 });
 
+/** Where you went. If you only remember the month or the year, it's saved as all of it. */
+export const trips = pgTable("trips", {
+  id: integer().primaryKey(), // Made on your device.
+  name: text().notNull(),
+  countries: text().array().notNull(), // Two-letter codes, such as "PT".
+  start: date().notNull(),
+  end: date().notNull(),
+});
+
 export const transactions = pgTable("transactions", {
   id: text().primaryKey(),
   accountId: text("account_id")
@@ -74,6 +83,7 @@ export const transactions = pgTable("transactions", {
   choice: text(), // The category you picked.
   nickname: text(), // What you renamed it to.
   paysBack: text("pays_back").references((): AnyPgColumn => transactions.id, { onDelete: "set null" }), // The purchase.
+  tripId: integer("trip_id").references(() => trips.id, { onDelete: "set null" }),
 });
 
 /** "Always do this": every transaction with this name gets this category. */

@@ -9,16 +9,19 @@ import type { listRows } from "@/lib/transactions";
 /** Sorting begins here, so it doesn't start with a backlog. */
 const sortFrom = "2026-11-01";
 
-type Stored = Awaited<ReturnType<typeof listRows>>;
+type Rows = Awaited<ReturnType<typeof listRows>>;
+type Stored = Pick<Rows, "rows" | "rules"> & Partial<Rows>; // A copy from before there were trips has none.
 export type Item = ReturnType<typeof toItems>[number];
 
 /** Every transaction, newest first, with what it was. */
-export function toItems({ rows, rules }: Stored) {
+export function toItems({ rows, rules, trips = [] }: Stored) {
   const sorted = sortAll(
     // A row's category is Plaid's. From here on, category is what it really was.
     rows.map(({ category: plaidCategory, ...row }) => ({ ...row, plaidCategory })),
     new Map(rules.flatMap(({ name, category }) => (category ? [[name, category as Category]] : []))),
   );
+  // A payback goes wherever its purchase went.
+  const tripIds = new Map(rows.map((row) => [row.id, row.tripId]));
   const names = new Map(rows.map((row) => [row.id, row.nickname ?? cleanName(row.name)]));
   // Both go oldest to newest. The newest pick stays, and so does the first visit.
   const lastPicks = new Map(rows.toReversed().flatMap((row) => (row.choice ? [[ruleName(row.name), row.choice as Category]] : [])));
@@ -45,6 +48,7 @@ export function toItems({ rows, rules }: Stored) {
     choice,
     lastPick: lastPicks.get(ruleName(name)),
     paysBack: paysBack && names.get(paysBack),
+    trip: trips.find((trip) => trip.id === tripIds.get(paysBack ?? id)),
   }));
 }
 
@@ -97,6 +101,11 @@ export function undo({ rows, rules }: Stored, id: string, { keep, rule }: Partia
   };
 }
 
+/** Adds up in whole cents, so it's exact. */
+const total = (some: Item[]) => some.reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100;
+/** What these cost, after refunds and paybacks. */
+export const costOf = (some: Item[]) => 0 - total(some);
+
 export type Month = ReturnType<typeof summarise>;
 
 /**
@@ -105,29 +114,26 @@ export type Month = ReturnType<typeof summarise>;
  */
 export function summarise(items: Item[], month: string) {
   const inMonth = items.filter(({ countsOn }) => countsOn.startsWith(month));
-  // Whole cents, so the totals are exact.
-  const total = (some: Item[]) => some.reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100;
-  const out = (some: Item[]) => 0 - total(some);
   const of = (category: Category) => inMonth.filter((item) => item.category === category);
   const unsorted = inMonth.filter((item) => item.state === "unsorted");
   const toPeople = unsorted.filter((item) => item.toPerson);
   const spending = allCategories
     .filter((category) => isSpending(category) && category !== "Rent")
-    .map((category) => ({ category, spent: out(of(category)) }))
+    .map((category) => ({ category, spent: costOf(of(category)) }))
     .filter((row) => row.spent !== 0)
     .sort((a, b) => b.spent - a.spent);
   return {
     month,
     spending,
-    spent: out([...inMonth.filter((item) => isSpending(item.category) && item.category !== "Rent"), ...toPeople]),
-    rent: out(of("Rent")),
+    spent: costOf([...inMonth.filter((item) => isSpending(item.category) && item.category !== "Rent"), ...toPeople]),
+    rent: costOf(of("Rent")),
     income: total(of("Income")),
-    invested: out(inMonth.filter((item) => item.move === "invested")),
-    elsewhere: out(inMonth.filter((item) => item.move === "elsewhere")),
+    invested: costOf(inMonth.filter((item) => item.move === "invested")),
+    elsewhere: costOf(inMonth.filter((item) => item.move === "elsewhere")),
     unsorted: unsorted.length,
-    toPeople: out(toPeople),
+    toPeople: costOf(toPeople),
     unsortedIn: total(unsorted.filter((item) => item.amount > 0)),
-    unsortedOut: out(unsorted.filter((item) => item.amount < 0)),
+    unsortedOut: costOf(unsorted.filter((item) => item.amount < 0)),
   };
 }
 

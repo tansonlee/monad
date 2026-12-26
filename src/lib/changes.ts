@@ -20,6 +20,9 @@ export const partOf: Record<NewChange["type"], Part> = {
   answer: "money",
   payBack: "money",
   rename: "money",
+  saveTrip: "money",
+  removeTrip: "money",
+  setTrip: "money",
   sort: "money",
   reset: "money",
   accept: "money",
@@ -34,6 +37,7 @@ export type Todo = NonNullable<Data["todos"]>[number];
 export type Entry = NonNullable<Data["journal"]>[number];
 export type Money = NonNullable<Data["money"]>;
 export type Bank = Money["banks"][number];
+export type Trip = Money["trips"][number];
 
 const random = (below: number) => Math.floor(Math.random() * below);
 /**
@@ -156,6 +160,17 @@ export function apply(data: Data, change: NewChange & { at: string }): Data {
       return inMoney(change.id, { choice: null, paysBack: change.purchaseId });
     case "rename":
       return inMoney(change.id, { nickname: change.to || null });
+    case "saveTrip": {
+      const others = money?.trips?.filter(({ id }) => id !== change.trip.id) ?? [];
+      return { ...data, money: money && { ...money, trips: [...others, change.trip].sort((a, b) => b.start.localeCompare(a.start) || a.id - b.id) } };
+    }
+    case "removeTrip": {
+      if (!money) return data;
+      const rows = money.rows.map((row) => (row.tripId === change.id ? { ...row, tripId: null } : row));
+      return { ...data, money: { ...money, rows, trips: money.trips.filter(({ id }) => id !== change.id) } };
+    }
+    case "setTrip":
+      return inMoney(change.id, { tripId: change.tripId });
     case "sort":
     case "reset":
     case "accept":

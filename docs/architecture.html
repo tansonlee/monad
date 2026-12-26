@@ -67,7 +67,7 @@ const columns = [
   }],
   ["What it uses", {
     google: { icon: "🔑", name: "Google", sub: "Sign-in", what: "Confirms who you are when you sign in.", lock: "Monad never sees your password." },
-    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, your journal, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
+    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, your journal, your trips, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
     push: { icon: "🔔", name: "Push service", sub: "Apple’s, on iPhone", what: "Delivers notifications to your devices, even when Monad is closed. On iPhone, this is Apple’s.", lock: "Messages are encrypted, so only your device can read them." },
     plaid: { icon: "🏦", name: "Plaid", sub: "Reads your banks", what: "The service that connects to your banks. Monad asks it for balances and transactions, and nothing else.", lock: "You sign in to your bank through Plaid, so Monad never sees your password. The keys Plaid gives Monad are encrypted before they’re saved." },
   }],
@@ -122,7 +122,7 @@ const flows = {
   ] },
 };
 
-const features = [["todos.html", "Todos"], ["money.html", "Money"], ["journal.html", "Journal"], ["offline.html", "Offline"]];
+const features = [["todos.html", "Todos"], ["money.html", "Money"], ["journal.html", "Journal"], ["trips.html", "Trips"], ["offline.html", "Offline"]];
 
 // ---------- Drawing ----------
 

@@ -6,7 +6,7 @@ import * as app from "./app.mjs";
 function screen(data: app.Data) {
   const todos = data.todos!.toSorted((a, b) => a.id - b.id);
   const spending = app.transactions(data).toSorted((a, b) => a.id.localeCompare(b.id));
-  return JSON.parse(JSON.stringify({ todos, journal: data.journal, spending, month: app.month(data, "2026-12") }));
+  return JSON.parse(JSON.stringify({ todos, journal: data.journal, trips: data.money!.trips, spending, month: app.month(data, "2026-12") }));
 }
 
 describe("every change looks the same before it’s sent, after, and if it’s sent twice", () => {
@@ -28,6 +28,7 @@ describe("every change looks the same before it’s sent, after, and if it’s s
   });
 
   const [id, step, day] = [1_000_000_001, 1_000_000_002, "2026-12-20"];
+  const trip = { id, name: "Lisbon", countries: ["PT"], start: "2026-12-05", end: "2026-12-12" };
   const changes: Parameters<typeof app.showNow>[1][] = [
     { type: "addTodo", id, title: "Water the plants", notes: "All of them", dueDate: day },
     { type: "addSubtask", id: step, todoId: id, title: "Fill the can" },
@@ -51,6 +52,12 @@ describe("every change looks the same before it’s sent, after, and if it’s s
     { type: "answer", row: { id: "gym", choice: null, paysBack: null }, rule: { name: "climb" } },
     { type: "rename", id: "shop", to: "Present" },
     { type: "payBack", id: "returned", purchaseId: "lent" },
+    { type: "saveTrip", trip },
+    { type: "saveTrip", trip: { ...trip, name: "Lisbon and Porto", countries: ["PT", "ES"] } },
+    { type: "setTrip", id: "lent", tripId: trip.id },
+    { type: "setTrip", id: "lent", tripId: null },
+    { type: "setTrip", id: "shop", tripId: trip.id },
+    { type: "removeTrip", id: trip.id },
     // From older versions of the app, which may still have some to send.
     { type: "sort", id: "gym", category: "Fun", always: true },
     { type: "reset", id: "gym", alsoRule: true },

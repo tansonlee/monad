@@ -615,6 +615,15 @@
   min-width: 0;
 }
 
+.trip {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.trip select {
+  width: 100%;
+}
+
 .page .question > button,
 .page .said button {
   padding: 0;

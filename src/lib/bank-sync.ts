@@ -207,7 +207,7 @@ async function saveBank(connection: Connection, found: Awaited<ReturnType<typeof
     // A pending transaction is replaced by a new one when it clears, so hand over what you picked.
     for (const { old, id } of replaced) {
       const [picked] = await tx
-        .select({ choice: transactions.choice, paysBack: transactions.paysBack, nickname: transactions.nickname })
+        .select({ choice: transactions.choice, paysBack: transactions.paysBack, nickname: transactions.nickname, tripId: transactions.tripId })
         .from(transactions)
         .where(eq(transactions.id, old));
       if (!picked) continue;

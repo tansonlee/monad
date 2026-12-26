@@ -1,20 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { flag } from "@/lib/countries";
 import { friendlyDate, shiftDay } from "@/lib/dates";
 import type { Item } from "@/lib/items";
 import type { Contribution } from "@/lib/money";
 import { categories, isSpending } from "@/lib/sorting";
 import { dollars } from "./dollars";
 import styles from "./money.module.css";
-import { openItem } from "./sheet";
+import { openOver } from "./sheet";
+
+type RowProps = {
+  item: Item;
+  today: string;
+  /** The trip whose page this is on, so it needn't say so. */
+  tripId?: number;
+  /** For ticking it, instead of opening it. */
+  tick?: { on: boolean; onChange: () => void };
+};
 
 /** A transaction in a list. Tap it to change what it was. */
-export function ItemRow({ item, today }: { item: Item; today: string }) {
+export function ItemRow({ item, today, tripId, tick }: RowProps) {
   const isNew = item.first && item.state === "sure" && isSpending(item.category) && item.date >= shiftDay(today, -14);
   return (
     <li className={styles.item}>
-      <button className={styles.line} aria-haspopup="dialog" onClick={() => openItem(item.id)}>
+      <button
+        className={styles.line}
+        {...(tick ? { "aria-pressed": tick.on, onClick: tick.onChange } : { "aria-haspopup": "dialog", onClick: () => openOver("item", item.id) })}
+      >
         <span aria-hidden>{item.category ? categories[item.category] : "🌰"}</span>
         <span>
           {item.name}
@@ -27,12 +40,14 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
             {friendlyDate(item.date, today)} · {item.account}
             {item.pending && " · Pending"}
             {item.paysBack && ` · Paying back ${item.paysBack}`}
+            {item.trip && item.trip.id !== tripId && ` · ${flag(item.trip.countries[0])} ${item.trip.name}`}
             {isNew && " · New place"}
           </small>
         </span>
         <span className={item.amount > 0 ? styles.in : undefined}>
           {item.amount > 0 && "+"}
           {dollars(item.amount)}
+          {tick && <span aria-hidden> {tick.on ? "✅" : "⬜"}</span>}
         </span>
       </button>
     </li>

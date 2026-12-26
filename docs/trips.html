@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Trips · Monad docs</title>
+<link rel="stylesheet" href="docs.css">
+<style>
+  /* Only what this page needs. Shared styles belong in docs.css. */
+  h1 { margin-top: 1rem; }
+  h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
+  .demo { max-width: 32rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
+  .demo label { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .demo span { flex: 1; }
+  .demo small { display: block; }
+  .demo output { display: block; margin-top: 1rem; font-size: 1.75rem; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; }
+  .cards p { color: var(--muted); font-size: 0.9375rem; }
+  details { border-bottom: 1px solid var(--border); }
+  summary { padding: 0.75rem 0; cursor: pointer; }
+  details ul { padding: 0 0 1rem 1.25rem; color: var(--muted); }
+  details li + li { margin-top: 0.375rem; }
+  .note { margin-top: 0.75rem; color: var(--muted); font-size: 0.9375rem; }
+</style>
+</head>
+<body>
+<a href="architecture.html">← How Monad works</a>
+<main id="page"><noscript>This page needs JavaScript.</noscript></main>
+
+<script>
+/* ---------- Content: edit this when the feature changes. ---------- */
+
+const intro = {
+  title: "Trips",
+  lede: "Where you’ve been in the world, when, and what each trip really cost.",
+};
+
+// Made up. The payback follows the dinner, so it isn't yours to tick.
+const purchases = [
+  { name: "✈️ Flights", about: "Travel, in February", cost: 438, month: "February", on: true },
+  { name: "🏨 Hotel", about: "Travel, in May", cost: 612, month: "May", on: true },
+  { name: "🍜 Dinner for two", about: "Eating out, in May. A friend paid back $48", cost: 96, back: 48, month: "May", on: true },
+  { name: "🔁 Music subscription", about: "Subscriptions, in May", cost: 11, month: "May", on: false },
+];
+
+const actions = [
+  ["Add a trip", "Give it a name, one or more countries, and when it was. For an old one, just the month or the year is enough."],
+  ["Look around", "Countries you’ve been to are filled in on the map. Tap one to see only its trips."],
+  ["Add what you bought", "Open the trip, tap Add purchases, and search everything you’ve bought. Or open any transaction in Money and pick its trip."],
+  ["See what it cost", "The total, what it went on, and every purchase in it. The list shows what each trip and each year came to."],
+];
+
+const behaviours = [
+  ["What a trip costs", [
+    "Everything you added, less refunds you added and anything friends paid you back. A payback goes wherever its purchase goes.",
+    "Nothing is added by itself.",
+    "When you bought something doesn’t matter, so flights from months before count.",
+    "A purchase can only be in one trip. Adding it to another moves it there.",
+    "Your months don’t change. A hotel in a trip is still Travel, in the month you paid.",
+  ]],
+  ["The map", [
+    "Trips that haven’t started yet are paler, and don’t count as countries you’ve been to.",
+    "Countries too small to draw are a dot once you’ve added a trip there.",
+    "On a phone some countries are tiny, so the list is the easier way in.",
+    "The outlines are from <a href=\"https://www.naturalearthdata.com\">Natural Earth</a>, which is free for anyone to use.",
+  ]],
+  ["Changing your mind", [
+    "Deleting a trip asks twice. What you bought stays in Money.",
+    "Trips from before your bank history simply show no cost.",
+    "It all works offline. If you change one trip on two devices, the last to arrive wins.",
+    "Agents can’t see trips.",
+  ]],
+];
+
+/* ---------- Rendering: rarely needs to change. ---------- */
+
+document.getElementById("page").innerHTML = `
+  <h1>${intro.title}</h1>
+  <p class="lede">${intro.lede}</p>
+
+  <h2>Try adding up a trip</h2>
+  <form class="demo">
+    ${purchases.map(({ name, about, cost, on }, i) => `<label><input type="checkbox" value="${i}" ${on ? "checked" : ""}><span>${name}<small>${about}</small></span>$${cost}</label>`).join("")}
+    <output></output><small id="months"></small>
+  </form>
+
+  <h2>What you can do</h2>
+  <div class="cards">${actions.map(([name, text]) => `<div><h3>${name}</h3><p>${text}</p></div>`).join("")}</div>
+
+  <h2>What’s less obvious</h2>
+  ${behaviours.map(([name, points], i) => `<details ${i ? "" : "open"}><summary>${name}</summary><ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
+
+  <p class="note">See <a href="money.html">Money</a> for how purchases get their categories.</p>
+`;
+
+const usd = (amount) => `$${amount.toLocaleString("en-US")}`;
+const add = (some) => some.reduce((sum, { cost, back = 0 }) => sum + cost - back, 0);
+const form = document.querySelector("form");
+form.oninput = () => {
+  const ticked = [...form.querySelectorAll(":checked")].map(({ value }) => purchases[value]);
+  form.querySelector("output").textContent = `${usd(add(ticked))} trip`;
+  const months = Object.groupBy(purchases, ({ month }) => month);
+  document.getElementById("months").textContent = `Whatever you tick: ${Object.entries(months).map(([month, some]) => `${usd(add(some))} spent in ${month}`).join(", ")}.`;
+};
+form.oninput();
+</script>
+</body>
+</html>

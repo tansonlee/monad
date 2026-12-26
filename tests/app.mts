@@ -195,6 +195,11 @@ export const load = async () => (await send()).data;
 export const showNow = (data: Data, made: Made) => changes.apply(data, { at: new Date().toISOString(), ...made });
 
 export const transactions = ({ money }: Data) => items.toItems(money!);
+/** What a trip cost, and what it was spent on. */
+export function trip(data: Data, id: number) {
+  const some = transactions(data).filter((item) => item.trip?.id === id);
+  return { cost: items.costOf(some), ids: some.map((item) => item.id).sort() };
+}
 export const transaction = (data: Data, id: string) => transactions(data).find((item) => item.id === id)!;
 export const month = (data: Data, name: string) => items.summarise(transactions(data), name);
 /** What's waiting in Sort: one for each question. */
