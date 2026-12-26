@@ -65,7 +65,6 @@ function CheckIn({ day, ratings, extra, people }: CheckInProps) {
           );
         })}
       </div>
-      {!Object.values(ratings).some(Boolean) && <p className={styles.hint}>One tap is rough, two is okay, three is great.</p>}
       <div className={styles.ticks}>
         {ticks.map(([item, area]) => {
           const on = Boolean(extra[area]?.includes(item));

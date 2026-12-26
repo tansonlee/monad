@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { settings } from "@/db/schema";
@@ -19,7 +19,7 @@ type Reminder = { time: string; timeZone: string; sent?: string | null };
 
 const key = "reminder";
 export async function getReminder(): Promise<Reminder> {
-  const [row] = await db.select().from(settings).where(eq(settings.key, key));
+  const row = (await db.select().from(settings)).find((each) => each.key === key);
   return { time: "20:00", timeZone: homeTimeZone, ...(row?.value as Partial<Reminder>) };
 }
 

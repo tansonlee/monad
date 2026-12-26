@@ -138,11 +138,6 @@
   min-height: 1.25rem;
 }
 
-.hint {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .area {
   padding-bottom: 0.25rem;
   border-bottom: 1px solid var(--border);
