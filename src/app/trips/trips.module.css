@@ -134,25 +134,8 @@ button.main {
   font-weight: 600;
 }
 
-.title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.title h2 {
-  color: var(--fg);
-  font-size: 1.375rem;
-  outline: none;
-}
-
-.title button,
 button.remove {
   border: 0;
-}
-
-.title button {
-  margin-right: -0.75rem;
 }
 
 .form label,

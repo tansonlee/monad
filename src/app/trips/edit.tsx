@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { close, Dialog, Title } from "@/components/dialog";
 import { change } from "@/components/store";
 import { newId, type Trip } from "@/lib/changes";
 import { findCountries, flag, nameCountry } from "@/lib/countries";
@@ -7,20 +8,8 @@ import type { Item } from "@/lib/items";
 import { searcher } from "@/lib/search";
 import { ItemRow } from "../money/item";
 import money from "../money/money.module.css";
-import { close, Dialog } from "../money/sheet";
 import { allCountries } from "./map";
 import styles from "./trips.module.css";
-
-const Title = ({ children, done }: { children: string; done: string }) => (
-  <div className={styles.title}>
-    <h2 id="sheet-title" tabIndex={-1}>
-      {children}
-    </h2>
-    <button type="button" onClick={close}>
-      {done}
-    </button>
-  </div>
-);
 
 const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i).toLocaleDateString("en", { month: "long" }));
 
@@ -173,7 +162,7 @@ export function AddPurchases({ trip, items }: { trip: Trip; items: Item[] }) {
   const found = search.trim() ? items.filter((item) => !item.paysBack).filter(searcher(search)) : [];
   return (
     <Dialog>
-      <Title done="Done">Add purchases</Title>
+      <Title>Add purchases</Title>
       <input
         ref={box}
         type="search"

@@ -3,7 +3,8 @@
 import { change, useStore } from "@/components/store";
 import type { Entry } from "@/lib/changes";
 import { nameDay } from "@/lib/dates";
-import { allAreas, type Area, nameScore, nextScore, plantScore, ticks } from "@/lib/areas";
+import { allAreas, nameScore, nextScore, plantScore, ticks } from "@/lib/areas";
+import { Guests } from "./guests";
 import styles from "./journal.module.css";
 
 type Props = { day: string; today: string; entry?: Entry; people: string[] };
@@ -41,23 +42,8 @@ function Writing({ day, text }: { day: string; text: string }) {
 
 type CheckInProps = { day: string; ratings: Entry["ratings"]; extra: Entry["extra"]; people: string[] };
 
-/** A garden bed with a plant for each area, then things to tick and the people you saw. */
+/** A garden bed with a plant for each area, then things to tick and who you saw. */
 function CheckIn({ day, ratings, extra, people }: CheckInProps) {
-  function toggle(area: Area, items: string[], on: boolean) {
-    for (const item of items) change({ type: "tick", day, area, item, on });
-  }
-
-  function addPeople(form: HTMLFormElement, known: string[]) {
-    const names = form.who.value.split(",").map((name: string) => name.trim()).filter(Boolean);
-    form.reset();
-    // "sam" is the Sam you already have.
-    if (names.length) toggle("People", names.map((name: string) => known.find((each) => each.toLowerCase() === name.toLowerCase()) ?? name), true);
-  }
-
-  const seen = extra.People ?? [];
-  const known = [...new Set([...people, ...seen])];
-  const items = [...ticks, ...known.map((name) => [name, "People"] as const)];
-
   return (
     <section>
       <div className={styles.bed}>
@@ -81,30 +67,16 @@ function CheckIn({ day, ratings, extra, people }: CheckInProps) {
       </div>
       {!Object.values(ratings).some(Boolean) && <p className={styles.hint}>One tap is rough, two is okay, three is great.</p>}
       <div className={styles.ticks}>
-        {items.map(([item, area]) => {
+        {ticks.map(([item, area]) => {
           const on = Boolean(extra[area]?.includes(item));
           return (
-            <button key={`${area} ${item}`} aria-pressed={on} onClick={() => toggle(area, [item], !on)}>
+            <button key={item} aria-pressed={on} onClick={() => change({ type: "tick", day, area, item, on: !on })}>
               {item}
             </button>
           );
         })}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            addPeople(event.currentTarget, known);
-          }}
-        >
-          <input
-            name="who"
-            aria-label="Someone you saw"
-            placeholder="+ Who you saw"
-            autoComplete="off"
-            enterKeyHint="done"
-            onBlur={(event) => addPeople(event.currentTarget.form!, known)}
-          />
-        </form>
       </div>
+      <Guests day={day} here={extra.People ?? []} people={people} />
     </section>
   );
 }

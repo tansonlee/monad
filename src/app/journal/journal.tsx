@@ -19,8 +19,7 @@ export function Journal() {
   const today = dayOf(hoursAgo(4));
   const day = /^\d{4}-\d\d-\d\d$/.test(asked) && Date.parse(asked) && asked < today ? asked : today;
   const others = entries.filter((entry) => entry.day !== day);
-  // The people you see most, to tap instead of typing.
-  const people = tally(entries.slice(0, 60).flatMap((entry) => entry.extra.People ?? [])).slice(0, 6).map(([name]) => name);
+  const people = tally(entries.flatMap((entry) => entry.extra.People ?? [])).map(([name]) => name);
   return (
     <div className={styles.page}>
       <Week day={day} today={today} written={entries.map((entry) => entry.day)} />

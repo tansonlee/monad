@@ -44,7 +44,7 @@ const steps = (flower) => [["", "&nbsp;", 0], ["🥀", "Rough", 1], ["🌿", "Ok
 const actions = [
   ["Plant", "Tap each area: once for rough, twice for okay, three times for great. The better it is, the taller it grows. A fourth tap clears it."],
   ["Tick", "Tap what you did: slept well, gym, read, LeetCode, learned something."],
-  ["Say who you saw", "Type a name, or several with commas. The people you see most are there to tap next time."],
+  ["Say who came by", "Tap “Who came by?”, then who you saw. Type to find someone else, or to add someone new. Tap them at the top to send them home."],
   ["Write", "What you did that day, and what you’re thinking. It saves by itself."],
   ["Look back", "Tap a day at the top, or anything under Past entries. You can still change it."],
 ];
@@ -53,6 +53,13 @@ const behaviours = [
   ["The week at the top", [
     "One spot for each of the last seven days. Something grows on the ones where you wrote, rated or ticked anything.",
     "Mo is happy once you’ve done today.",
+  ]],
+  ["Who came by", [
+    "Every day starts with nobody. The ten people you’ve seen on the most days are suggested, most often first.",
+    "Someone new is only added when you tap Add or press return. Closing the panel with a name half typed saves nothing.",
+    "Return picks someone you know if the start of their name matches. To add an Al when you know an Alex, tap Add.",
+    "Each person’s Mo gets its colour from their name, so it’s the same every day and on every device. Two people can share one.",
+    "Take someone off every day they’re on, and they’re forgotten.",
   ]],
   ["When a day ends", [
     "At 4am where you are, so writing after midnight still counts as the night before.",

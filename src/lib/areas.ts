@@ -1,6 +1,6 @@
 /**
  * Parts of life to rate, and the flower each grows into. Add them freely. Days are saved under the name, so if you rename
- * or remove one, its older ratings stop showing. People also has its own box in the journal.
+ * or remove one, its older ratings stop showing. People is also who came by, in the journal.
  */
 const areas = { Body: "🌻", Mind: "🌷", Work: "🌹", People: "🌺", Growth: "🌸" };
 export type Area = keyof typeof areas;

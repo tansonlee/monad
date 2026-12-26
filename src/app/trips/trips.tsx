@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { openOver } from "@/components/dialog";
 import { Go } from "@/components/go";
 import { Scene } from "@/components/scene";
 import { itemsOf, useStore } from "@/components/store";
@@ -13,7 +14,7 @@ import { categories } from "@/lib/sorting";
 import { dollars, wholeDollars } from "../money/dollars";
 import { ItemRow } from "../money/item";
 import money from "../money/money.module.css";
-import { openOver, Sheet } from "../money/sheet";
+import { Sheet } from "../money/sheet";
 import { AddPurchases, EditTrip } from "./edit";
 import { WorldMap } from "./map";
 import styles from "./trips.module.css";

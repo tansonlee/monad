@@ -517,51 +517,6 @@
   font-weight: 500;
 }
 
-/* Sort, or one transaction. It comes up from the bottom, near your thumb. */
-.sheet {
-  position: fixed;
-  inset: auto 0 var(--keyboard, 0);
-  width: min(100%, 27rem);
-  max-width: none;
-  max-height: calc(94dvh - var(--keyboard, 0px));
-  margin: 0 auto;
-  padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  border: 0;
-  border-radius: 1.25rem 1.25rem 0 0;
-  background: var(--card);
-  color: var(--fg);
-  animation: rise 0.25s;
-}
-
-.sheet[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* The same height for every question, so the categories never move. */
-.sheet[data-sorting] {
-  height: calc(35rem + env(safe-area-inset-bottom));
-}
-
-.sheet > * {
-  flex: none;
-}
-
-.sheet::backdrop {
-  background: #0006;
-}
-
-@media (min-width: 641px) {
-  .sheet {
-    inset: 0;
-    margin: auto;
-    border-radius: 1.25rem;
-  }
-}
-
 .top {
   display: flex;
   align-items: center;
@@ -581,7 +536,7 @@
   margin-right: -0.75rem;
 }
 
-.sheet > .question {
+.page .question {
   flex: 1 0 auto;
   padding-bottom: 0.5rem;
   color: var(--muted);
@@ -727,13 +682,6 @@
 
 .toast:is(:hover, :focus-within) {
   animation-play-state: paused;
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(1.5rem);
-    opacity: 0;
-  }
 }
 
 @keyframes toast {

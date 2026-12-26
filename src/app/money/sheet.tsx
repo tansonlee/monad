@@ -2,6 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { close, Dialog, focus, open } from "@/components/dialog";
 import { change, itemsOf, useStore } from "@/components/store";
 import { friendlyDate, homeTimeZone, today as findToday } from "@/lib/dates";
 import { answer, findPurchases, type Item, isWaiting, questions, shareOf, undo } from "@/lib/items";
@@ -12,21 +13,7 @@ import type { NewChange } from "@/lib/sync";
 import { dollars } from "./dollars";
 import styles from "./money.module.css";
 
-// What's open is in the address, so the back button closes it.
-const open = (href: string) => window.history.pushState({ sheet: true }, "", href);
 export const openSort = () => open(`/money/sort${window.location.search}`);
-/** Opens something over the page you're on, such as one transaction. */
-export function openOver(what: "item" | "edit" | "add", id: string) {
-  const { pathname, search } = window.location;
-  open(`${pathname}?${new URLSearchParams([...new URLSearchParams(search), [what, id]])}`);
-}
-export function close() {
-  if (window.history.state?.sheet) return window.history.back();
-  // It was opened from outside, such as a notification.
-  const params = new URLSearchParams(window.location.search);
-  for (const what of ["item", "edit", "add"]) params.delete(what);
-  window.history.replaceState(null, "", `${window.location.pathname.replace(/\/sort$/, "")}${params.size ? `?${params}` : ""}`);
-}
 
 /** Something you did, and how to take it back. `only` is the same answer without remembering it. */
 type Done = { id: string; text: string; back: NewChange; only?: { made: NewChange; back: NewChange } };
@@ -244,45 +231,6 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
       )}
     </Dialog>
   );
-}
-
-const focus = (title: HTMLElement | null) => title?.focus({ preventScroll: true });
-
-/** Comes up over the page. Needs a title with the id "sheet-title". */
-export function Dialog({ sorting, children }: { sorting?: boolean; children: React.ReactNode }) {
-  return (
-    <dialog
-      ref={useDialog()}
-      className={styles.sheet}
-      data-sorting={sorting || undefined}
-      aria-labelledby="sheet-title"
-      onClose={close}
-      onClick={(event) => event.target === event.currentTarget && close()}
-    >
-      {children}
-    </dialog>
-  );
-}
-
-/** Opens it, keeps it above the keyboard, and gives the focus back afterwards. */
-function useDialog() {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    const opener = document.activeElement as HTMLElement | null;
-    dialog.showModal();
-    focus(dialog.querySelector("h2"));
-    const view = window.visualViewport!;
-    const fit = () => dialog.style.setProperty("--keyboard", `${Math.max(0, window.innerHeight - view.height - view.offsetTop)}px`);
-    view.addEventListener("resize", fit);
-    view.addEventListener("scroll", fit);
-    return () => {
-      view.removeEventListener("resize", fit);
-      view.removeEventListener("scroll", fit);
-      focus(opener?.isConnected && opener !== document.body ? opener : document.querySelector("main a[aria-current]"));
-    };
-  }, []);
-  return ref;
 }
 
 const share = [, "The same amount", "Half of", "A third of", "A quarter of"];

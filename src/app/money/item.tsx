@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { openOver } from "@/components/dialog";
 import { flag } from "@/lib/countries";
 import { friendlyDate, shiftDay } from "@/lib/dates";
 import type { Item } from "@/lib/items";
@@ -8,7 +9,6 @@ import type { Contribution } from "@/lib/money";
 import { categories, isSpending } from "@/lib/sorting";
 import { dollars } from "./dollars";
 import styles from "./money.module.css";
-import { openOver } from "./sheet";
 
 type RowProps = {
   item: Item;
