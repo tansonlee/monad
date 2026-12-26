@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { Reminders } from "@/components/reminders";
 import { SignOut } from "@/components/sign-out";
@@ -33,7 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Nav>
           <footer id="settings" popover="auto">
-            <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
+            <Suspense>
+              <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
+            </Suspense>
             <SignOut />
           </footer>
         </Nav>

@@ -123,3 +123,9 @@ export const journal = pgTable("journal", {
   ratings: jsonb().$type<Partial<Record<string, number>>>().notNull().default({}),
   extra: jsonb().$type<Partial<Record<string, string[]>>>().notNull().default({}), // Lists by area, such as {"People": ["Sam"]}.
 });
+
+/** Choices about the app itself, by name, so a new one doesn't need a migration. */
+export const settings = pgTable("settings", {
+  key: text().primaryKey(),
+  value: jsonb().$type<Record<string, unknown>>().notNull(),
+});

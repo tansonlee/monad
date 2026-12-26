@@ -3,7 +3,7 @@ import type { load, NewChange } from "@/lib/sync";
 
 // Shared with the browser, so there's no database here.
 
-export const parts = ["todos", "journal", "money"] as const;
+export const parts = ["todos", "journal", "money", "settings"] as const;
 export type Part = (typeof parts)[number];
 
 /** The part each change belongs to, so it comes back up to date afterwards. */
@@ -23,6 +23,7 @@ export const partOf: Record<NewChange["type"], Part> = {
   saveTrip: "money",
   removeTrip: "money",
   setTrip: "money",
+  remind: "settings",
   sort: "money",
   reset: "money",
   accept: "money",
@@ -82,7 +83,7 @@ export function asAnswer(change: Older, data: Parameters<typeof toItems>[0]): Ex
 
 /** What the data looks like after a change. Matches save() in lib/sync.ts, which does it for real. */
 export function apply(data: Data, change: NewChange & { at: string }): Data {
-  const { todos, journal, money } = data;
+  const { todos, journal, money, settings } = data;
   const inTodos = (update: (list: Todo[]) => Todo[]): Data => ({ ...data, todos: todos && update(todos) });
   const inDay = (day: string, update: (entry: Entry) => Entry): Data => {
     if (!journal) return data;
@@ -143,6 +144,10 @@ export function apply(data: Data, change: NewChange & { at: string }): Data {
       });
     case "write":
       return inDay(change.day, (entry) => ({ ...entry, text: merge(entry.text, change.was, change.text) }));
+    case "remind": {
+      const { timeZone, time = settings?.reminder.time } = change;
+      return { ...data, settings: settings && time ? { ...settings, reminder: { time, timeZone } } : settings };
+    }
     case "answer": {
       if (!money) return data;
       const { row: one, keep = [], rule } = change;

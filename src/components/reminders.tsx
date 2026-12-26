@@ -1,8 +1,14 @@
 "use client";
 
-import { unstable_rethrow } from "next/navigation";
-import { useEffect, useState } from "react";
+import { unstable_rethrow, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { clockIn, nameTime } from "@/lib/dates";
+import { Dialog, openOver, Title } from "./dialog";
 import { removeDevice, saveDevice, turnOnReminders } from "./reminder-actions";
+import styles from "./reminders.module.css";
+import { change, useStore } from "./store";
+import { TimeSky } from "./time-sky";
 
 type State = "loading" | "unsupported" | "off" | "on" | "blocked" | "failed";
 
@@ -19,9 +25,17 @@ export async function forgetDevice() {
   await removeDevice(subscription.endpoint);
 }
 
-/** Turns push notifications on or off for this device: todos that are due, and money to sort. */
+const problems: Partial<Record<State, string>> = {
+  unsupported: "Add Monad to your Home Screen to get reminders.",
+  blocked: "Reminders are blocked. Allow notifications in your device’s settings.",
+  failed: "Couldn’t set up reminders. Try again in a moment.",
+};
+
+/** One line in the settings. It opens a panel to turn reminders on for this device, and pick when they come. */
 export function Reminders({ publicKey }: { publicKey?: string }) {
   const [state, setState] = useState<State>("loading");
+  const [isBusy, setIsBusy] = useState(false);
+  const isOpen = useSearchParams().has("remind");
 
   useEffect(() => {
     async function check(): Promise<State> {
@@ -29,11 +43,21 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
       const worker = await navigator.serviceWorker.ready;
       const subscription = await worker.pushManager.getSubscription();
       if (!subscription) return "off";
-      await saveDevice(toSaved(subscription)); // In case the server lost track of it.
+      await saveDevice(toSaved(subscription)).catch(() => {}); // In case the server lost track of it. Offline, it can wait.
       return "on";
     }
     check().then(setState, () => setState("failed"));
   }, []);
+
+  // It follows you when you travel. Said once for each place, so two devices far apart don't argue.
+  const reminder = useStore().data.settings?.reminder;
+  const told = useRef<string>(undefined);
+  useEffect(() => {
+    const { timeZone } = clockIn();
+    if (state !== "on" || !reminder || told.current === timeZone) return;
+    told.current = timeZone;
+    if (reminder.timeZone !== timeZone) change({ type: "remind", timeZone });
+  }, [state, reminder]);
 
   async function turnOn() {
     const { pushManager } = await navigator.serviceWorker.ready;
@@ -47,25 +71,49 @@ export function Reminders({ publicKey }: { publicKey?: string }) {
   }
 
   async function toggle() {
-    setState("loading");
+    setIsBusy(true);
     try {
       await (state === "on" ? forgetDevice() : turnOn());
       setState(state === "on" ? "off" : "on");
     } catch (error) {
       unstable_rethrow(error); // Lets the redirect to /login through.
       setState(Notification.permission === "denied" ? "blocked" : "failed");
+    } finally {
+      setIsBusy(false);
     }
   }
 
-  if (!publicKey || state === "loading") return null;
+  if (!publicKey || state === "loading" || !reminder) return null;
+  const isOn = state === "on";
   return (
-    <span>
-      {state === "unsupported" && "Add Monad to your Home Screen to get reminders."}
-      {state === "blocked" && "Reminders are blocked. Allow notifications in your device’s settings."}
-      {state === "failed" && "Couldn’t set up reminders. "}
-      {(state === "off" || state === "on" || state === "failed") && (
-        <button onClick={toggle}>{state === "on" ? "Turn off reminders" : "Turn on reminders"}</button>
-      )}
-    </span>
+    <>
+      <button className={styles.line} aria-haspopup="dialog" onClick={() => openOver("remind", "1")}>
+        Reminders <small>{isOn ? nameTime(reminder.time) : "Off"}</small>
+      </button>
+      {/* In the body, because a menu hides whatever is inside it when it closes. */}
+      {isOpen &&
+        createPortal(
+          <Dialog>
+            <Title>Reminders</Title>
+            <TimeSky
+              time={reminder.time}
+              isOff={!isOn}
+              note={isBusy ? "One moment…" : isOn ? undefined : (problems[state] ?? "Off on this device.")}
+              onPick={(time) => change({ type: "remind", time, timeZone: clockIn().timeZone })}
+            >
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Reminders on this device"
+                className={styles.switch}
+                checked={isOn !== isBusy}
+                disabled={isBusy || state === "unsupported"}
+                onChange={toggle}
+              />
+            </TimeSky>
+          </Dialog>,
+          document.body,
+        )}
+    </>
   );
 }

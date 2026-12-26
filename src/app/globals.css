@@ -83,23 +83,18 @@ nav a[aria-current] {
   font-weight: 600;
 }
 
-/* Settings: at the bottom of the sidebar, or on a phone, a menu that opens from the sun. */
+/* Settings: a menu that opens from the sun or moon. */
 footer {
+  inset: 5rem 1rem auto auto;
+  max-width: 16rem;
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 0.5rem 2rem #0003;
+  font-size: 1rem;
   color: var(--muted);
-  font-size: 0.875rem;
-}
-
-@media (min-width: 641px) {
-  footer {
-    display: block;
-    z-index: 2;
-    inset: auto auto 1rem 0;
-    width: 12rem;
-    margin: 0;
-    padding: 0 1.5rem;
-    border: 0;
-    background: none;
-  }
 }
 
 /* Phone: the sidebar becomes a tab bar. Only the page above it scrolls, so nothing can show through or below the bar. */
@@ -156,15 +151,7 @@ footer {
   }
 
   footer {
-    inset: calc(4rem + env(safe-area-inset-top)) 1rem auto auto;
-    max-width: 16rem;
-    margin: 0;
-    padding: 0.5rem 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--card);
-    box-shadow: 0 0.5rem 2rem #0003;
-    font-size: 1rem;
+    top: calc(4rem + env(safe-area-inset-top));
   }
 }
 
@@ -207,6 +194,7 @@ footer button {
   padding: 0.625rem 0;
   border: 0;
   text-align: left;
+  white-space: nowrap;
 }
 
 :focus-visible {

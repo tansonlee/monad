@@ -72,7 +72,7 @@
 
 const intro = {
   title: "Todos",
-  lede: "One list for everything you need to do. The app shows what matters today, grows something for each thing you finish, and reminds you at 8pm if something is still due.",
+  lede: "One list for everything you need to do. The app shows what matters today, grows something for each thing you finish, and reminds you once a day, at the time you pick, if something is due.",
 };
 
 // Days from today. `text` is what the app shows on the todo.
@@ -102,7 +102,7 @@ function outcome({ days, done }) {
 function reason({ days, done }) {
   if (done) return "It’s finished, so it moves to Done and there’s nothing to remind you about.";
   if (days === 0) return "It’s due today, so it’s in Today and in the reminder.";
-  if (days < 0) return "It’s overdue, so it stays in Today and in the reminder every evening until you finish it or move the date.";
+  if (days < 0) return "It’s overdue, so it stays in Today and in the reminder every day until you finish it or move the date.";
   if (days > 0) return "It waits in Later, and moves to Today by itself on its due date.";
   return "With no due date, it waits in Later. Tap ☀️ to make it due today.";
 }
@@ -138,18 +138,21 @@ const behaviours = [
   ]],
   ["What counts as “today”", [
     "On the page, it’s the date on your device.",
-    "For reminders, it’s always the date in Toronto. When you travel, the two can differ.",
+    "For the reminder, it’s the date where you last opened Monad on a device with reminders on.",
   ]],
   ["Coming back to the app", [
     "Returning to the app or tab, or getting back online, fetches the latest todos and the current date. That’s how changes from agents or your other devices appear.",
     "A page left open and in view doesn’t update by itself. Saving any change also refreshes it.",
   ]],
-  ["The 8pm reminder", [
+  ["The daily reminder", [
+    "It’s at 8:00 PM until you change it. Tap the sun or moon at the top of the page, then “Reminders”, and drag the sun, or the moon, to any half hour from 5 AM to 11 PM. Letting go saves it, for all your devices.",
+    "It arrives within about 15 minutes after that time. A time that has already passed starts tomorrow.",
+    "It follows you: open Monad somewhere new, on a device with reminders on, and it moves to the time there.",
     "One notification says how many todos are due and how many transactions need sorting, such as “2 due, 5 to sort”, and lists the todos. If there’s nothing of either, nothing is sent.",
-    "It covers every open todo that’s due that day or overdue. Overdue ones come back every evening.",
-    "You turn it on for each device, at the bottom of the sidebar, or by tapping the sun or moon on a phone. A test notification checks that it works.",
+    "It covers every open todo that’s due that day or overdue. Overdue ones come back every day.",
+    "You turn it on for each device with the switch in “Reminders”, behind the sun or moon at the top of the page. A test notification checks that it works.",
     "On iPhone, it only works from the app on your Home Screen.",
-    "A device that’s offline can still get it until midnight, Toronto time. Tapping it opens Todos, or Sort if only money is waiting. It also puts the number due on the app’s icon.",
+    "A device that’s offline can still get it until midnight. Tapping it opens Todos, or Sort if only money is waiting. It also puts the number due on the app’s icon.",
     "Signing out turns it off on that device.",
   ]],
 ];
@@ -236,7 +239,7 @@ function draw() {
       ${plants ? '<span class="plant">🌷</span>' : ""}${sprouts ? "<span>🌱</span>" : ""}${mo(mood)}
     </div>
     ${["Today", "Later", "Done"].map((name) => `<div class="section" ${name === section ? "data-here" : ""}><b>${name}</b>${name === section ? row : ""}</div>`).join("")}
-    <div class="push" ${reminded ? "data-sent" : ""}><small>8pm reminder</small>${reminded ? "🔔 <strong>1 due</strong><br>Water the plants" : "Not included"}</div>`;
+    <div class="push" ${reminded ? "data-sent" : ""}><small>Reminder</small>${reminded ? "🔔 <strong>1 due</strong><br>Water the plants" : "Not included"}</div>`;
   document.getElementById("why").textContent = reason(state);
   document.getElementById("hint").textContent = sunShown ? "" : `The app hides ☀️ here because the todo is ${todo.done ? "done" : "already due"}.`;
   document.querySelectorAll(".controls [data-due]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.due) === todo.due));

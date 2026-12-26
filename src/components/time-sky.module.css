@@ -1,0 +1,142 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top strong {
+  font-size: 2.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  transition: opacity 0.3s;
+}
+
+.top[data-off] strong {
+  opacity: 0.35;
+}
+
+.sky {
+  position: relative;
+  isolation: isolate;
+  height: 11rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  cursor: grab;
+  touch-action: none; /* So dragging moves the sun, not the page. */
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sky[inert] {
+  filter: grayscale(0.7);
+  opacity: 0.45;
+}
+
+.sky:active {
+  cursor: grabbing;
+}
+
+.sky:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.orb {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 2rem 0.5rem #ffd16699;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+/* The sun becomes the moon. */
+[data-night] .orb {
+  background: #e8e6d5;
+  box-shadow:
+    inset -0.5rem -0.25rem 0 #cfccb8,
+    0 0 1.5rem 0.125rem #e8e6d555;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 22%, #cdd6f0 1px, transparent 1.5px),
+    radial-gradient(circle at 27% 45%, #cdd6f0 1px, transparent 1.5px),
+    radial-gradient(circle at 41% 14%, #cdd6f0 1.25px, transparent 1.75px),
+    radial-gradient(circle at 58% 36%, #cdd6f0 1px, transparent 1.5px),
+    radial-gradient(circle at 71% 12%, #cdd6f0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 20%, #cdd6f0 1.25px, transparent 1.75px);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+[data-night] .stars {
+  opacity: 1;
+}
+
+.sky > svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 4rem;
+  fill: #c3e3ae;
+  transition: fill 0.5s;
+}
+
+.sky > svg path + path {
+  fill: #97cb82;
+  transition: fill 0.5s;
+}
+
+.sky[data-night] > svg {
+  fill: #24412f;
+}
+
+.sky[data-night] > svg path + path {
+  fill: #35583a;
+}
+
+.mo {
+  position: absolute;
+  inset: auto 0 0.625rem;
+  display: flex;
+  justify-content: center;
+}
+
+.sky input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hours {
+  position: relative;
+  height: 1.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.note {
+  min-height: 2.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}

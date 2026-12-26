@@ -58,16 +58,16 @@ const columns = [
   ["Who calls", {
     you: { icon: "📱", name: "You", sub: "Browser or iPhone", what: "Monad in a browser, or on your iPhone’s Home Screen. It shows your data and sends your changes to the server.", lock: "You sign in with Google. Only your account is allowed, and each sign-in lasts 90 days." },
     agents: { icon: "🤖", name: "AI agents", sub: "Such as Claude", what: "Assistants like Claude, working with the same todos as you.", lock: "They need a secret key." },
-    timer: { icon: "⏰", name: "Evening timer", sub: "Vercel schedule", what: "A scheduled job on Vercel. It calls Monad every evening at 8pm, Toronto time.", lock: "It needs its own secret key." },
+    timer: { icon: "⏰", name: "Timer", sub: "Vercel schedule", what: "A scheduled job on Vercel. It calls Monad every half hour, to see whether it’s time for your reminder.", lock: "It needs its own secret key." },
   }],
   ["Monad server", {
     pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Sends each page, then your data, and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
     tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
-    evening: { icon: "🌙", name: "Evening round", sub: "/api/reminders", what: "Brings in the latest from your banks, then looks for todos that are due and transactions to sort. If there are any, it sends one notification to your devices.", lock: "It refuses any request without the timer’s key. Opening Money also updates the banks, once you’re signed in." },
+    evening: { icon: "🔔", name: "Daily round", sub: "/api/reminders", what: "Once a day, at the time you picked, it brings in the latest from your banks, then looks for todos that are due and transactions to sort. If there are any, it sends one notification to your devices.", lock: "It refuses any request without the timer’s key. Opening Money also updates the banks, once you’re signed in." },
   }],
   ["What it uses", {
     google: { icon: "🔑", name: "Google", sub: "Sign-in", what: "Confirms who you are when you sign in.", lock: "Monad never sees your password." },
-    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, your journal, your trips, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
+    database: { icon: "🗄️", name: "Database", sub: "Postgres on Neon", what: "Stores your todos, your accounts and transactions, your journal, your trips, when to remind you, and the devices that get reminders. The sign-in itself isn’t stored here; it lives in an encrypted cookie on your device.", lock: "Your devices and agents never connect to it directly. Only the server does." },
     push: { icon: "🔔", name: "Push service", sub: "Apple’s, on iPhone", what: "Delivers notifications to your devices, even when Monad is closed. On iPhone, this is Apple’s.", lock: "Messages are encrypted, so only your device can read them." },
     plaid: { icon: "🏦", name: "Plaid", sub: "Reads your banks", what: "The service that connects to your banks. Monad asks it for balances and transactions, and nothing else.", lock: "You sign in to your bank through Plaid, so Monad never sees your password. The keys Plaid gives Monad are encrypted before they’re saved." },
   }],
@@ -106,15 +106,15 @@ const flows = {
     ["agents", "The agent hears back that it worked. You see the todo next time you open Monad."],
   ] },
   subscribe: { name: "Turning reminders on", steps: [
-    ["you", "You tap the reminder button in the sidebar, or behind the sun or moon on a phone, and allow notifications."],
+    ["you", "You open Reminders, behind the sun or moon at the top of the page, turn on the switch and allow notifications."],
     ["push", "It gives your device its own address for receiving notifications."],
     ["pages", "Your device sends that address to the server, which checks that you’re signed in."],
     ["database", "The address is saved, one for each device."],
     ["push", "The server sends a first notification, so you know it works."],
   ] },
-  evening: { name: "The 8pm reminder", steps: [
-    ["timer", "At 8pm in Toronto, or a few minutes after, the timer calls Monad with its key."],
-    ["evening", "The server checks the key and unlocks its saved bank connections."],
+  evening: { name: "The daily reminder", steps: [
+    ["timer", "Every half hour, or a few minutes after, the timer calls Monad with its key."],
+    ["evening", "The server checks the key, and stops here unless it’s the time you picked. Then it unlocks its saved bank connections."],
     ["plaid", "Plaid sends the latest balances, and any transactions that are new or changed."],
     ["database", "They’re saved. What you sorted or renamed is never touched. Then the server looks for todos that are due and transactions to sort. If there are none, it stops here."],
     ["push", "The server sends one notification, such as “2 due, 5 to sort”, to each saved device."],

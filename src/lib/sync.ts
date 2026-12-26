@@ -2,6 +2,7 @@ import { z } from "zod";
 import * as journal from "@/lib/journal";
 import * as money from "@/lib/money";
 import { realBanks } from "@/lib/plaid";
+import * as reminders from "@/lib/reminders";
 import * as todos from "@/lib/todos";
 import * as transactions from "@/lib/transactions";
 import * as trips from "@/lib/trips";
@@ -26,6 +27,7 @@ const newChange = z.discriminatedUnion("type", [
   z.object({ type: z.literal("saveTrip"), trip: trips.trip }),
   z.object({ type: z.literal("removeTrip"), id: number }),
   trips.packing.extend({ type: z.literal("setTrip") }),
+  reminders.reminding.extend({ type: z.literal("remind") }),
   // From before "answer". They can go once every device has opened a version with it.
   z.object({ type: z.literal("sort"), id, category: transactions.category, always: z.boolean() }),
   z.object({ type: z.literal("reset"), id, alsoRule: z.boolean() }),
@@ -71,6 +73,8 @@ export async function save(sent: unknown): Promise<unknown> {
       return trips.removeTrip(it.id);
     case "setTrip":
       return trips.setTrip(it);
+    case "remind":
+      return reminders.setReminder(it);
     case "sort":
     case "reset":
     case "accept":
@@ -89,12 +93,18 @@ async function loadMoney() {
   return { ...stored, banks, days, contributions, real: realBanks };
 }
 
+async function loadSettings() {
+  const { time, timeZone } = await reminders.getReminder();
+  return { reminder: { time, timeZone } };
+}
+
 /** The latest of each part. */
 export async function load(wanted: Part[]) {
-  const [todoList, entries, all] = await Promise.all([
+  const [todoList, entries, all, settings] = await Promise.all([
     wanted.includes("todos") ? todos.listTodos() : undefined,
     wanted.includes("journal") ? journal.listEntries() : undefined,
     wanted.includes("money") ? loadMoney() : undefined,
+    wanted.includes("settings") ? loadSettings() : undefined,
   ]);
-  return { todos: todoList, journal: entries, money: all };
+  return { todos: todoList, journal: entries, money: all, settings };
 }

@@ -6,7 +6,7 @@ import styles from "./dialog.module.css";
 // What's open is in the address, so the back button closes it.
 export const open = (href: string) => window.history.pushState({ sheet: true }, "", href);
 /** Opens something over the page you're on, such as one transaction. */
-export function openOver(what: "item" | "edit" | "add" | "guests", id: string) {
+export function openOver(what: "item" | "edit" | "add" | "guests" | "remind", id: string) {
   const { pathname, search } = window.location;
   open(`${pathname}?${new URLSearchParams([...new URLSearchParams(search), [what, id]])}`);
 }
@@ -14,7 +14,7 @@ export function close() {
   if (window.history.state?.sheet) return window.history.back();
   // It was opened from outside, such as a notification.
   const params = new URLSearchParams(window.location.search);
-  for (const what of ["item", "edit", "add", "guests"]) params.delete(what);
+  for (const what of ["item", "edit", "add", "guests", "remind"]) params.delete(what);
   window.history.replaceState(null, "", `${window.location.pathname.replace(/\/sort$/, "")}${params.size ? `?${params}` : ""}`);
 }
 

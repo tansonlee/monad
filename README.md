@@ -53,7 +53,7 @@ Money reads your banks through [Plaid](https://dashboard.plaid.com). It uses Pla
 
 A Plaid Trial allows 10 real connections ever, and removing one doesn't free it. Never delete a real bank's row from `connections`. Fake and real banks can't share a database, so clear the fake ones before switching.
 
-Balances and transactions update every evening (see Reminders), and when you open Money, at most once an hour.
+Balances and transactions update every day (see Reminders), and when you open Money, at most once an hour.
 
 ## MCP
 
@@ -67,8 +67,8 @@ To add a feature's tools, copy `src/app/api/mcp/todos.ts` and register it in `ro
 
 ## Reminders
 
-At 8pm Toronto time, Vercel calls `/api/reminders` (see `vercel.json`). It updates the banks, then sends one push notification if any todo is due or anything needs sorting. To change the time zone, edit both `vercel.json` and `src/lib/dates.ts`.
+Every half hour, Vercel calls `/api/reminders` (see `vercel.json`). Once a day, at the time picked in the app, it updates the banks, then sends one push notification if any todo is due or anything needs sorting. Checking more often would use up more of Neon's free hours.
 
-Turn reminders on for each device: at the bottom of the sidebar, or on a phone, by tapping the sun or moon. The number on the app's icon needs this too. On iPhone, that only works in the app added to the Home Screen.
+Turn reminders on for each device in Reminders, behind the sun or moon at the top of the page. The number on the app's icon needs this too. On iPhone, that only works in the app added to the Home Screen.
 
 Signing out turns them off on that device. If you lose a device, change `BETTER_AUTH_SECRET` in Vercel and redeploy to sign it out, then empty the `push_subscriptions` table. Its offline copy stays on it, so erase the device too.

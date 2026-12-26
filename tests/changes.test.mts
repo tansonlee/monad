@@ -6,7 +6,7 @@ import * as app from "./app.mjs";
 function screen(data: app.Data) {
   const todos = data.todos!.toSorted((a, b) => a.id - b.id);
   const spending = app.transactions(data).toSorted((a, b) => a.id.localeCompare(b.id));
-  return JSON.parse(JSON.stringify({ todos, journal: data.journal, trips: data.money!.trips, spending, month: app.month(data, "2026-12") }));
+  return JSON.parse(JSON.stringify({ todos, journal: data.journal, trips: data.money!.trips, settings: data.settings, spending, month: app.month(data, "2026-12") }));
 }
 
 describe("every change looks the same before it’s sent, after, and if it’s sent twice", () => {
@@ -58,6 +58,8 @@ describe("every change looks the same before it’s sent, after, and if it’s s
     { type: "setTrip", id: "lent", tripId: null },
     { type: "setTrip", id: "shop", tripId: trip.id },
     { type: "removeTrip", id: trip.id },
+    { type: "remind", time: "07:30", timeZone: "Asia/Tokyo" },
+    { type: "remind", timeZone: "Europe/Lisbon" },
     // From older versions of the app, which may still have some to send.
     { type: "sort", id: "gym", category: "Fun", always: true },
     { type: "reset", id: "gym", alsoRule: true },
@@ -126,7 +128,7 @@ describe("todos and the journal", () => {
     assert.deepEqual([ratings, extra], [{ Body: 5 }, { People: ["Sam"] }]);
   });
 
-  test("the evening reminder covers what’s due by today in Toronto", async () => {
+  test("the reminder comes once a day at 8pm in Toronto, and covers what’s due by then", async () => {
     await app.send(
       { type: "addTodo", id: 1, title: "Overdue", dueDate: "2026-12-19" },
       { type: "addTodo", id: 2, title: "Today", dueDate: "2026-12-21" },
@@ -137,8 +139,26 @@ describe("todos and the journal", () => {
     );
     app.setClock("2026-12-22T01:30:00Z"); // 8:30pm in Toronto, but already tomorrow for the server.
     assert.equal(await app.remind(), 2);
-    app.setClock("2026-12-22T05:10:00Z"); // Just after midnight, which is too late.
+    assert.equal(await app.remind(), 0, "It came twice");
+    app.setClock("2026-12-22T05:10:00Z"); // Just after midnight, which is too early for the next.
     assert.equal(await app.remind(), 0);
+  });
+
+  test("the reminder comes when you ask, where you are", async () => {
+    await app.send({ type: "addTodo", id: 1, title: "Water the plants", dueDate: "2026-12-20" });
+    const remindAt = (utc: string) => (app.setClock(utc), app.remind());
+    app.setClock("2026-12-21T17:00:00Z"); // Noon in Toronto.
+    await app.send({ type: "remind", time: "09:00", timeZone: "America/Toronto" });
+    assert.equal(await app.remind(), 0, "9am has passed, so it starts tomorrow");
+    assert.equal(await remindAt("2026-12-22T13:59:00Z"), 0);
+    assert.equal(await remindAt("2026-12-22T14:05:00Z"), 1);
+
+    await app.send({ type: "remind", time: "18:30", timeZone: "America/Toronto" }); // Later the same day.
+    assert.equal(await remindAt("2026-12-22T23:35:00Z"), 1);
+
+    await app.send({ type: "remind", timeZone: "Asia/Tokyo" }); // You land.
+    assert.equal(await remindAt("2026-12-23T09:00:00Z"), 0); // 6pm there.
+    assert.equal(await remindAt("2026-12-23T09:30:00Z"), 1);
   });
 
   test("agents work on the same todos, and hear when something’s wrong", async () => {

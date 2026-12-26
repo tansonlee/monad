@@ -185,7 +185,7 @@ const post = (path: string, body: unknown) =>
 /** What a signed-in device does: sends its changes, and gets back everything there is. */
 export async function send(...made: Made[]) {
   const sent = made.map((change) => ({ at: new Date().toISOString(), ...change }));
-  const response = await sync.POST(post("/sync", { changes: sent, parts: ["todos", "journal", "money"] }));
+  const response = await sync.POST(post("/sync", { changes: sent, parts: ["todos", "journal", "money", "settings"] }));
   const { failed, data } = (await response.json()) as { failed: boolean; data: Required<Data> };
   return { failed, data };
 }
@@ -219,7 +219,7 @@ export function invested(data: Data, name: string) {
 export const netWorth = ({ money }: Data) =>
   worth.netWorthParts(money!.banks.flatMap((bank) => bank.accounts)).flatMap(([, some]) => some).reduce((sum, { balance }) => sum + balance, 0);
 
-/** Runs the evening reminder, and returns how many todos it's about. */
+/** Checks whether it's time for the reminder, and returns how many todos it's about. */
 export async function remind() {
   const response = await reminders.GET(new Request(site, { headers: { Authorization: `Bearer ${settings.CRON_SECRET}` } }));
   return ((await response.json()) as { due?: number }).due ?? 0;
