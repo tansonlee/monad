@@ -46,7 +46,7 @@ const purchases = [
 const actions = [
   ["Add a trip", "Give it a name, one or more countries, and when it was. For an old one, just the month or the year is enough."],
   ["Look around", "Countries you’ve been to are filled in on the map. Tap one to see only its trips."],
-  ["Add what you bought", "Open the trip, tap Add purchases, and search everything you’ve bought. Or open any transaction in Money and pick its trip."],
+  ["Add what you bought", "Open the trip, tap Add purchases, and search everything you’ve bought. Or open a Travel transaction in Money and pick its trip."],
   ["See what it cost", "The total, what it went on, and every purchase in it. The list shows what each trip and each year came to."],
 ];
 
@@ -54,6 +54,7 @@ const behaviours = [
   ["What a trip costs", [
     "Everything you added, less refunds you added and anything friends paid you back. A payback goes wherever its purchase goes.",
     "Nothing is added by itself.",
+    "In Money, only Travel transactions ask for a trip, along with any that are already in one. Add the rest, such as dinners, from the trip.",
     "When you bought something doesn’t matter, so flights from months before count.",
     "A purchase can only be in one trip. Adding it to another moves it there.",
     "Your months don’t change. A hotel in a trip is still Travel, in the month you paid.",

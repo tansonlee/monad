@@ -97,6 +97,7 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
   useEffect(() => setLast(undefined), [setLast]);
 
   const sorting = !chosen;
+  const trips = money.trips ?? [];
   const item =
     chosen ?? waiting.find(({ id }) => id === first) ?? waiting.find(({ id }) => !skipped.includes(id)) ?? waiting[0];
   const today = findToday(homeTimeZone);
@@ -114,13 +115,14 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
     setFirst(id);
     setView(undefined);
   }
-  function finish(done: Done, made: NewChange) {
+  function finish(done: Done, made: NewChange, stay = false) {
     // The next question lands under your thumb, so a double tap mustn't answer it too.
     if (justAnswered.current) return;
     justAnswered.current = true;
     setTimeout(() => (justAnswered.current = false), 400);
     change(made);
     setLast(done);
+    if (stay) return;
     if (!sorting || waiting.length === 1) return close();
     setSorted(sorted + 1);
     next();
@@ -135,6 +137,7 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
         only: made.rule && { made: only, back: undo(money, item.id, only) },
       },
       made,
+      !sorting && category === "Travel" && item.category !== "Travel" && trips.length > 0, // So you can pick the trip.
     );
   }
   function pay(purchase: Item) {
@@ -189,7 +192,7 @@ function Panel({ money, items, item: chosen, waiting, said, onUndo, setLast }: P
         {!sorting && !item.pending && !item.person && <p>A new category covers this one and new visits.</p>}
         {item.pending && <p>Still pending. You can change it once it clears.</p>}
         {!sorting && !item.pending && <Rename item={item} onSave={finish} />}
-        {!sorting && !item.paysBack && <PickTrip item={item} trips={money.trips ?? []} />}
+        {!sorting && !item.paysBack && (item.category === "Travel" || item.trip) && <PickTrip item={item} trips={trips} />}
         {!item.pending && shown === "categories" && item.amount > 0 && (
           <button onClick={() => setView("purchases")}>Someone paying you back?</button>
         )}
