@@ -61,7 +61,7 @@ const columns = [
     timer: { icon: "⏰", name: "Timer", sub: "Vercel schedule", what: "A scheduled job on Vercel. It calls Monad every half hour, to see whether it’s time for your reminder.", lock: "It needs its own secret key." },
   }],
   ["Monad server", {
-    pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Sends each page, then your data, and saves your changes. The server is a Next.js app running on Vercel.", lock: "It checks that you’re signed in before it loads or saves your data." },
+    pages: { icon: "📄", name: "Pages", sub: "Load and save", what: "Sends each page, then your data, and saves your changes. The server is a Next.js app running on Vercel, which also counts which pages you open, but never what you search for.", lock: "It checks that you’re signed in before it loads or saves your data." },
     tools: { icon: "🧰", name: "Agent tools", sub: "/api/mcp", what: "The actions agents can take, such as adding or finishing a todo. They use MCP, a standard way to give agents tools.", lock: "It refuses any request without the agents’ key." },
     evening: { icon: "🔔", name: "Daily round", sub: "/api/reminders", what: "Once a day, at the time you picked, it brings in the latest from your banks, then looks for todos that are due and transactions to sort. If there are any, it sends one notification to your devices.", lock: "It refuses any request without the timer’s key. Opening Money also updates the banks, once you’re signed in." },
   }],
