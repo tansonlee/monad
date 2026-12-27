@@ -61,6 +61,11 @@ export function turnOff() {
   tell();
 }
 
+export function lockNow() {
+  open = false;
+  tell();
+}
+
 /** Any of Monad's passkeys will do, because one made on another of your devices may have replaced this one's. */
 export async function unlock() {
   await navigator.credentials.get({ publicKey: { challenge: random(), userVerification: "required" } });

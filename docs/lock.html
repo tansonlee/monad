@@ -36,13 +36,14 @@ const minutes = 5; // Away for this long, and it locks.
 
 const actions = [
   ["Turn it on", "Open the settings, behind the sun or moon, and tap Lock. It’s only for that device, so your phone can lock while your laptop doesn’t."],
+  ["Lock it yourself", "Once it’s on, Lock now appears in the settings too. Handy before you pass your phone to someone."],
   ["Unlock", "Mo is asleep. Tap the button, and your device checks it’s you. If it can’t see your face, it can ask for your passcode."],
   ["Get in without it", "If unlocking fails, you can sign in with Google again. That turns the lock off, so turn it back on afterwards."],
 ];
 
 const behaviours = [
   ["When it locks", [
-    "Whenever Monad is closed or reloaded, and after 5 minutes away.",
+    "Whenever Monad is closed or reloaded, after 5 minutes away, and when you tap Lock now.",
     "Away means Monad isn’t on the screen. Leaving it open in front of you never locks it.",
     "Anything half typed in a box is cleared when it locks. Journal writing is kept, and so are changes still waiting to be sent.",
     "Changes still waiting may not be sent until you unlock.",

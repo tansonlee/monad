@@ -251,6 +251,9 @@ test("a locked phone shows nothing until it knows it’s you, even offline, and 
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("switch", { name: "Lock with" }).click();
   await page.getByRole("switch", { name: "Lock with", checked: true }).waitFor();
+  await page.getByRole("button", { name: "Lock now" }).click();
+  assert.ok(await isLocked());
+  await unlock.click();
   await leave(4);
   await todo.waitFor();
   await leave(6);

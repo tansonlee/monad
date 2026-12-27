@@ -3,7 +3,7 @@
 import { unstable_rethrow, usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { signIn } from "@/app/login/actions";
-import { canLock, finishSignIn, startSignIn, turnOff, turnOn, unlock, useIsLocked, useIsOn, watch } from "./lock";
+import { canLock, finishSignIn, lockNow, startSignIn, turnOff, turnOn, unlock, useIsLocked, useIsOn, watch } from "./lock";
 import styles from "./reminders.module.css";
 import { Scene } from "./scene";
 
@@ -51,7 +51,7 @@ function LockScreen() {
   );
 }
 
-/** One line in the settings, for this device only. */
+/** Its lines in the settings, for this device only. */
 export function LockSetting() {
   const isOn = useIsOn();
   const [key, setKey] = useState<string>();
@@ -71,8 +71,11 @@ export function LockSetting() {
 
   if (!key && !isOn) return null;
   return (
-    <button className={styles.line} role="switch" aria-checked={isOn} onClick={toggle}>
-      Lock with {key ?? "a passkey"} <small>{isOn ? "On" : "Off"}</small>
-    </button>
+    <>
+      <button className={styles.line} role="switch" aria-checked={isOn} onClick={toggle}>
+        Lock with {key ?? "a passkey"} <small>{isOn ? "On" : "Off"}</small>
+      </button>
+      {isOn && <button onClick={lockNow}>Lock now</button>}
+    </>
   );
 }
