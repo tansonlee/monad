@@ -466,19 +466,20 @@
   }
 }
 
-/* Phone: Spending drops the amounts, because the month below says it. */
 @media (max-width: 640px) {
   .tabs {
     gap: 1rem;
     font-size: 0.9375rem;
   }
 
-  .bars:not([data-amounts]) small {
-    display: none;
+  .bars small {
+    color: var(--muted);
+    font-size: 0.625rem;
   }
 
-  .bars small {
-    font-size: 0.625rem;
+  .bars [aria-current] small {
+    color: var(--fg);
+    font-weight: 700;
   }
 }
 

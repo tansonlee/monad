@@ -49,7 +49,7 @@ export function Bars({ label, bars, thisMonth, selected, linkTo, onPick }: Props
   const slide = (by: number) => strip.current!.scrollBy({ left: (by * strip.current!.clientWidth) / 2 });
 
   return (
-    <div className={styles.bars} data-amounts={Boolean(onPick) || undefined}>
+    <div className={styles.bars}>
       {bars.length > wide && (
         <>
           <button aria-label="Earlier months" disabled={back + wide >= bars.length} onClick={() => slide(-1)}>
