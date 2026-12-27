@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { Nav } from "@/components/nav";
 import { Reminders } from "@/components/reminders";
 import { SignOut } from "@/components/sign-out";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Nav>
         <main>{children}</main>
         <div className="edge" />
+        <Analytics />
       </body>
     </html>
   );
