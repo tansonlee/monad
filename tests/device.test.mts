@@ -43,9 +43,9 @@ async function openPhone() {
   await page.waitForLoadState("networkidle");
   return { phone, page };
 }
-const signIn = (phone: BrowserContext) =>
+const signIn = (phone: BrowserContext, cookies = cookie) =>
   phone.addCookies(
-    cookie.split("; ").map((each) => {
+    cookies.split("; ").map((each) => {
       const at = each.indexOf("=");
       return { name: each.slice(0, at), value: each.slice(at + 1), url: app.site };
     }),
@@ -214,6 +214,71 @@ test("every year of spending stays within reach, and opening one puts the larges
   await page.getByRole("link", { name: `All of ${year + 2}` }).click();
   await page.getByRole("link", { name: String(year), exact: true }).click();
   await until(async () => (await order()) === "Old Lamp,Old Tea");
+  await phone.close();
+});
+
+test("a locked phone shows nothing until it knows it’s you, even offline, and only a new sign-in gets round it", async () => {
+  await app.send({ type: "addTodo", id: 1_000_000_001, title: "Private todo" });
+  const { phone, page } = await openPhone();
+  const passkeys = await phone.newCDPSession(page);
+  await passkeys.send("WebAuthn.enable");
+  const { authenticatorId } = await passkeys.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true },
+  });
+  await page.reload(); // It looks for one when it opens.
+  const itsMe = (isUserVerified: boolean) => passkeys.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified });
+  const todo = page.getByText("Private todo");
+  const unlock = page.getByRole("button", { name: "unlock" });
+  const google = page.getByRole("button", { name: "Google" });
+  const isLocked = async () => {
+    await unlock.waitFor();
+    await page.waitForLoadState("networkidle");
+    return !(await page.content()).includes("Private todo");
+  };
+  /** Leaves the app, and comes back after some minutes. */
+  const leave = async (minutes: number) => {
+    const look = (state: string) =>
+      page.evaluate((state) => {
+        Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, state);
+    await look("hidden");
+    await page.clock.setSystemTime(Date.now() + minutes * 60_000);
+    await look("visible");
+    await page.clock.setSystemTime(Date.now());
+  };
+
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("switch", { name: "Lock with" }).click();
+  await page.getByRole("switch", { name: "Lock with", checked: true }).waitFor();
+  await leave(4);
+  await todo.waitFor();
+  await leave(6);
+  assert.ok(await isLocked());
+
+  await stopServer();
+  await page.reload();
+  assert.ok(await isLocked());
+  await itsMe(false);
+  await unlock.click();
+  await google.waitFor();
+  assert.ok(await isLocked());
+  await itsMe(true);
+  await unlock.click();
+  await todo.waitFor();
+  await startServer();
+
+  await page.reload();
+  await itsMe(false);
+  await unlock.click();
+  await phone.route("https://accounts.google.com/**", (route) => route.fulfill({ body: "Google" }));
+  await google.click();
+  await page.waitForURL("https://accounts.google.com/**");
+  await page.goto(app.site);
+  assert.ok(await isLocked(), "Going back without signing in leaves it locked");
+  await signIn(phone, await app.signIn());
+  await page.goto(app.site);
+  await todo.waitFor();
   await phone.close();
 });
 

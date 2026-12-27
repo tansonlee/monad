@@ -16,6 +16,7 @@ Open these in a browser:
 - `docs/journal.html`: how the Journal works
 - `docs/trips.html`: how Trips works
 - `docs/offline.html`: how it works without a connection
+- `docs/lock.html`: how Face ID or Touch ID locks it
 
 Each finished feature gets its own page. `CLAUDE.md` has the rules for keeping them current.
 

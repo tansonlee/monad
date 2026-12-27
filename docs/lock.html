@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Lock · Monad docs</title>
+<link rel="stylesheet" href="docs.css">
+<style>
+  h1 { margin-top: 1rem; }
+  h1 + .lede { max-width: 40rem; margin-top: 0.5rem; }
+  .demo { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; }
+  .demo { max-width: 32rem; justify-items: start; }
+  .demo output { font-size: 1.25rem; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; }
+  .cards p, details ul, .note { color: var(--muted); font-size: 0.9375rem; }
+  .note { margin-top: 0.75rem; }
+  details { border-bottom: 1px solid var(--border); }
+  summary { padding: 0.75rem 0; cursor: pointer; }
+  details ul { padding: 0 0 1rem 1.25rem; }
+  details li + li { margin-top: 0.375rem; }
+</style>
+</head>
+<body>
+<a href="architecture.html">← How Monad works</a>
+<main id="page"><noscript>This page needs JavaScript.</noscript></main>
+
+<script>
+/* ---------- Content: edit this when the feature changes. ---------- */
+
+const intro = {
+  title: "Lock",
+  lede: "Hides Monad until your device knows it’s you, with Face ID on an iPhone or Touch ID on a Mac.",
+};
+
+const minutes = 5; // Away for this long, and it locks.
+
+const actions = [
+  ["Turn it on", "Open the settings, behind the sun or moon, and tap Lock. It’s only for that device, so your phone can lock while your laptop doesn’t."],
+  ["Unlock", "Mo is asleep. Tap the button, and your device checks it’s you. If it can’t see your face, it can ask for your passcode."],
+  ["Get in without it", "If unlocking fails, you can sign in with Google again. That turns the lock off, so turn it back on afterwards."],
+];
+
+const behaviours = [
+  ["When it locks", [
+    "Whenever Monad is closed or reloaded, and after 5 minutes away.",
+    "Away means Monad isn’t on the screen. Leaving it open in front of you never locks it.",
+    "Anything half typed in a box is cleared when it locks. Journal writing is kept, and so are changes still waiting to be sent.",
+    "Changes still waiting may not be sent until you unlock.",
+  ]],
+  ["What it protects", [
+    "It’s for someone holding your unlocked phone. While it’s locked, none of your data is on the page.",
+    "It’s a screen, not encryption. Someone able to dig through the browser’s storage could still read the copy kept there.",
+    "Google may remember you on the device, and then signing in again takes only a tap. Someone who knows that could get past the lock.",
+    "Reminders still show on your phone’s own lock screen, and the number stays on the icon.",
+  ]],
+  ["How it knows it’s you", [
+    "Turning it on makes a passkey, which your device only uses after checking your face, fingerprint or passcode. Monad never sees those.",
+    "It works without a connection, because your device does the checking.",
+    "The passkey doesn’t sign you in. That’s still Google’s job.",
+    "Signing out turns the lock off.",
+  ]],
+];
+
+/* ---------- Rendering: rarely needs to change. ---------- */
+
+document.getElementById("page").innerHTML = `
+  <h1>${intro.title}</h1>
+  <p class="lede">${intro.lede}</p>
+
+  <h2>Try being away</h2>
+  <div class="demo">
+    <label>Minutes away <input type="range" min="0" max="10" value="3"></label>
+    <output></output>
+  </div>
+
+  <h2>What you can do</h2>
+  <div class="cards">${actions.map(([name, text]) => `<div><h3>${name}</h3><p>${text}</p></div>`).join("")}</div>
+
+  <h2>What’s less obvious</h2>
+  ${behaviours.map(([name, points], i) => `<details ${i ? "" : "open"}><summary>${name}</summary><ul>${points.map((p) => `<li>${p}</li>`).join("")}</ul></details>`).join("")}
+
+  <p class="note">See <a href="offline.html">Offline</a> for what’s kept on your device.</p>
+`;
+
+const range = document.querySelector("input");
+range.oninput = () => {
+  const away = Number(range.value);
+  document.querySelector("output").textContent = `${away} min: ${away < minutes ? "👁️ Mo is still awake" : "😴 Mo is asleep, so it’s locked"}`;
+};
+range.oninput();
+</script>
+</body>
+</html>

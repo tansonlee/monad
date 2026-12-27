@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { Lock, LockSetting } from "@/components/lock-screen";
 import { Nav } from "@/components/nav";
 import { Reminders } from "@/components/reminders";
 import { SignOut } from "@/components/sign-out";
@@ -33,15 +34,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" style={isStaging ? ({ "--mo": "#b59be6" } as React.CSSProperties) : undefined}>
       <body>
-        <Nav>
-          <footer id="settings" popover="auto">
-            <Suspense>
-              <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
-            </Suspense>
-            <SignOut />
-          </footer>
-        </Nav>
-        <main>{children}</main>
+        <Lock>
+          <Nav>
+            <footer id="settings" popover="auto">
+              <Suspense>
+                <Reminders publicKey={process.env.VAPID_PUBLIC_KEY} />
+              </Suspense>
+              <LockSetting />
+              <SignOut />
+            </footer>
+          </Nav>
+          <main>{children}</main>
+        </Lock>
         <div className="edge" />
       </body>
     </html>
