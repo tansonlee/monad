@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { appName } from "@/lib/staging";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Monad",
-    short_name: "Monad",
+    name: appName,
+    short_name: appName,
     start_url: "/",
     display: "standalone",
     background_color: "#0f1b33",

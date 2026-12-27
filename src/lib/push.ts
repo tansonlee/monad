@@ -34,7 +34,7 @@ export async function notify(device: Subscription, { ttl, ...message }: Message)
       TTL: ttl,
       timeout: 10_000,
       vapidDetails: {
-        subject: "https://monadtanson.vercel.app",
+        subject: "https://monad-prod.vercel.app",
         publicKey: process.env.VAPID_PUBLIC_KEY!,
         privateKey: process.env.VAPID_PRIVATE_KEY!,
       },

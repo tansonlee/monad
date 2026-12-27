@@ -14,7 +14,7 @@ One personal app for one person: todos, money and a journal. Used on a laptop an
 ## Working with the owner
 
 - For a new feature, ask about the product decisions that matter before designing it.
-- Let them try it locally first. Commit and push only when they say so.
+- Let them try it locally first, or on their phone by pushing to `staging` (see `README.md`). Commit and push, to either branch, only when they say so.
 - Give setup instructions as plain, numbered steps.
 
 ## Documentation is part of the work
@@ -62,7 +62,7 @@ A change isn't finished until the docs match it. Update them in the same commit.
 
 ## Database
 
-- There's one set of real data. The app uses it both live and on localhost, because `.env.local` points at Neon's `production` branch.
+- There's one set of real data. The live app, staging and localhost all use it: `.env.local` points at Neon's `production` branch.
 - Never test on it. `npm test` makes its own empty database in memory. To try things by hand, use the `dev` branch: load `.env.test.local` after `.env.local`. Read real data only when needed, and never change it yourself unless the owner asks.
 - Schema changes reach the live app at once, before its code does. So only add things, and remove old ones after the new code is live.
 - After editing the schema:

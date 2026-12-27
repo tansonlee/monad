@@ -31,6 +31,16 @@ After changing `src/db/schema.ts`:
 2. `npm run db:migrate:test` applies it to `dev`, for trying it out.
 3. `npm run db:migrate` applies it to the real data.
 
+## Staging
+
+Push to the `staging` branch to try something on your phone before it goes live. It has its own address and Home Screen app, called Staging, with a purple Mo. It uses the real data, like localhost, so what you change there is changed for real.
+
+1. `git push origin HEAD:staging` puts what you have on staging. Add `--force` if it held something you dropped.
+2. Try it on your phone.
+3. `git push origin main` makes it live.
+
+Its settings are in Vercel, under Preview for the `staging` branch. Vercel doesn't run timers there, so reminders only come from the live app. Leave them off in Staging, or each one comes twice.
+
 ## Sign-in
 
 Google only, and only for `ALLOWED_EMAIL`. Sessions live in an encrypted cookie for 90 days.
@@ -38,7 +48,7 @@ Google only, and only for `ALLOWED_EMAIL`. Sessions live in an encrypted cookie 
 1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of type "Web application". If the app's publishing status is "Testing", add your email as a test user.
 2. Add these authorized redirect URIs:
    - `http://localhost:3000/api/auth/callback/google`
-   - `https://<your-production-domain>/api/auth/callback/google`
+   - `https://<your-production-domain>/api/auth/callback/google`, and the same for staging
 3. Set the variables in `.env.example`: in `.env.local` for dev, and in Vercel for production. Use a different `BETTER_AUTH_SECRET` for each.
 
 Changing `BETTER_AUTH_SECRET` signs out every device.

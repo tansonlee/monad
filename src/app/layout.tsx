@@ -3,14 +3,15 @@ import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { Reminders } from "@/components/reminders";
 import { SignOut } from "@/components/sign-out";
+import { appName, isStaging } from "@/lib/staging";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Monad",
+  title: appName,
   description: "One app for everything",
   appleWebApp: {
     capable: true,
-    title: "Monad",
+    title: appName,
     // Shown while the app opens. An iPhone only uses one made for its exact screen: this is 402 × 874, as on iPhone 18 Pro.
     startupImage: ["light", "dark"].map((mode) => ({
       url: `/launch-${mode}.png`,
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" style={isStaging ? ({ "--mo": "#b59be6" } as React.CSSProperties) : undefined}>
       <body>
         <Nav>
           <footer id="settings" popover="auto">
