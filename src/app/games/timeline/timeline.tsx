@@ -5,7 +5,7 @@ import { Arcade, Confetti } from "../arcade";
 import { dealFor, dealPractice, type Event, inOrder, lives, nameYear, toPlace } from "../events";
 import { feel } from "../feel";
 import styles from "../games.module.css";
-import { getSaved, save, streakOf, useSaved } from "../saved";
+import { getSaved, save, useSaved } from "../saved";
 import { Ages } from "./ages";
 
 /** `lives` and `total` are from the deals before this one. */
@@ -29,7 +29,6 @@ export function Timeline() {
   const flawless = right === toPlace;
   const inARow = placed.length - 1 - placed.lastIndexOf(false);
   const total = (run?.total ?? 0) + right;
-  const streak = streakOf(saved.timeline, today);
   const known = inOrder(hand.slice(0, placed.length + 1));
   const card = over ? undefined : hand[placed.length + 1];
   const last = placed.length > 0 ? hand[placed.length] : undefined;
@@ -84,7 +83,7 @@ export function Timeline() {
           ))}
         </span>
       }
-      stats={run ? `${total} placed · 🏆 ${saved.bestTimeline}` : streak > 1 ? `Today · ${streak} days in a row` : "Today’s six"}
+      stats={run ? `${total} placed · 🏆 ${saved.bestTimeline}` : "Today’s six"}
       say={
         <div key={`${seed} ${placed.length}`} data-mood={placed.length === 0 ? undefined : (over ? left > 0 : placed.at(-1)) ? "good" : "bad"}>
           <h2>{title}</h2>

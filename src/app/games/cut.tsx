@@ -5,7 +5,7 @@ import { Arcade, Confetti, CountUp } from "./arcade";
 import { feel } from "./feel";
 import styles from "./games.module.css";
 import { Paper, paperFor, Scenery } from "./paper";
-import { getSaved, save, streakOf, useSaved } from "./saved";
+import { getSaved, save, useSaved } from "./saved";
 import { Mat, Scales } from "./scales";
 import { distance, endOf, facing, type Line, lineFacing, lineThrough, type Point, scoreOf, shapeFor, split } from "./shapes";
 
@@ -45,7 +45,6 @@ export function Cut() {
   const playing = isFresh && !weighing.settled;
   const share = aim && split(shape, aim).share;
   const canCut = share !== undefined && share > 0 && share < 100;
-  const streak = streakOf(saved.cut, today);
 
   function react(made: number) {
     if (made >= 95) feel("great");
@@ -109,7 +108,7 @@ export function Cut() {
       backdrop={<Scenery />}
       onPointerDown={playing ? skip : undefined}
       mode={run ? `✂️ ${run.round + (passed && !playing ? 1 : 0)} balanced` : "Today’s cut"}
-      stats={run ? `🏆 Best ${playing ? weighing.best : saved.bestCut}` : streak > 0 && `🔥 ${streak} ${streak === 1 ? "day" : "days"}`}
+      stats={run ? `🏆 Best ${playing ? weighing.best : saved.bestCut}` : undefined}
       say={say}
       action={
         playing ? (
