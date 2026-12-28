@@ -1,0 +1,548 @@
+/* Its own little bakery: always daytime, and nothing here follows the rest of the app. */
+:global(main):has(.arcade) {
+  --stripe: #ff8fb0;
+  --check: #ffb3c84d;
+  --cocoa: #54282b;
+  --dim: #8a4f52;
+  position: relative;
+  isolation: isolate;
+  padding: var(--top) 0 0;
+  /* A gingham tablecloth. */
+  background:
+    linear-gradient(90deg, var(--check) 50%, #0000 50%) 50% 0 / 3rem 3rem,
+    linear-gradient(var(--check) 50%, #0000 50%) 50% 0 / 3rem 3rem,
+    #fff6ec;
+  color: var(--cocoa);
+  color-scheme: light;
+}
+
+:global(main):has([data-game="Timeline"]) {
+  --stripe: #6cc7c4;
+  --check: #8fdcd64d;
+}
+
+:global(body):has(.arcade) :global(.edge) {
+  background: #ff8fb0;
+}
+
+:global(body):has([data-game="Timeline"]) :global(.edge) {
+  background: #6cc7c4;
+}
+
+.arcade {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--top));
+  min-height: 27rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0 1rem 1rem;
+  overflow: clip; /* The sprinkles. */
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The shop's awning, from edge to edge. */
+.arcade::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(var(--top) + 4.25rem);
+  background:
+    radial-gradient(circle at 50% 0, var(--stripe) 0.97rem, #0000 1rem) calc(50% - 1rem) 100% / 4rem 1rem repeat-x,
+    radial-gradient(circle at 50% 0, #fff 0.97rem, #0000 1rem) calc(50% + 1rem) 100% / 4rem 1rem repeat-x,
+    linear-gradient(90deg, var(--stripe) 50%, #fff 50%) 50% 0 / 4rem calc(100% - 1rem) repeat-x;
+  filter: drop-shadow(0 0.2rem 0.2rem #54282b33);
+}
+
+.arcade button {
+  border: 0;
+}
+
+.arcade header {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tabs {
+  flex: 1;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: #fffdf9;
+  box-shadow: 0 0.15rem 0 #54282b26;
+}
+
+.tabs a {
+  flex: 1;
+  padding: 0.625rem;
+  border-radius: 2rem;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  background: var(--cocoa);
+  color: #fff;
+}
+
+.arcade .sound {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow: 0 0.15rem 0 #54282b26;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-top: 1.375rem;
+  padding: 0 0.25rem;
+  color: var(--dim);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lives {
+  display: flex;
+  gap: 0.25rem;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.lives i {
+  font-style: normal;
+  animation: pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.lives [data-lost] {
+  filter: grayscale(1);
+  opacity: 0.3;
+  animation: shake 0.5s;
+}
+
+.say {
+  display: grid;
+  place-items: center;
+  height: 5rem;
+  text-align: center;
+}
+
+.say > div {
+  animation: rise 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.say h2 {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.say p {
+  margin-top: 0.125rem;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.say strong {
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.say .late {
+  color: var(--cocoa);
+  font-weight: 700;
+  animation: rise 0.35s 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+.say [data-mood="good"] h2 {
+  color: #23845c;
+}
+
+.say [data-mood="bad"] {
+  animation: shake 0.45s;
+}
+
+.say [data-mood="bad"] h2 {
+  color: #cc2f55;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  container-type: size;
+}
+
+/* The one big button, always in the same place. */
+.action {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+}
+
+.arcade .go {
+  flex: 1;
+  height: 3.75rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(#e8487c, #d42f66);
+  box-shadow: 0 0.3rem 0 #9c1c48;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+
+.arcade .go:active {
+  transform: translateY(0.25rem);
+  box-shadow: 0 0.05rem 0 #9c1c48;
+  opacity: 1;
+}
+
+.arcade .go:disabled {
+  background: #f3dcd3;
+  box-shadow: 0 0.3rem 0 #e2c4b9;
+  color: #8a4f52;
+  cursor: default;
+}
+
+/* Arrives a moment late, so tapping twice can't skip how you did. */
+.soon {
+  animation: soon 0.3s 0.9s backwards;
+}
+
+.arcade .back {
+  height: 3.75rem;
+  padding: 0 1rem;
+  border-radius: 1.25rem;
+  background: #fffdf9;
+  box-shadow: 0 0.3rem 0 #e2c4b9;
+  color: var(--cocoa);
+  font-weight: 600;
+}
+
+/* One Cut */
+.table {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  margin: 0 auto;
+}
+
+/* A plate. */
+.board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffdfa 76%, #f1e2da 77%, #fff 79%, #fffaf6 91%, var(--stripe) 91.5% 94%, #fff 94.5%);
+  box-shadow:
+    0 0.4rem 0 #dcc3b8,
+    0 0.9rem 1.5rem #54282b33;
+  outline: 0;
+  overflow: visible;
+}
+
+.board:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--cocoa),
+    0 0.4rem 0 3px #dcc3b8;
+}
+
+.board:not([data-done]) {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.whole {
+  animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.aim line {
+  stroke: var(--cocoa);
+  stroke-width: 0.8;
+  stroke-dasharray: 2.4 1.4;
+}
+
+.aim circle {
+  fill: #e8487c;
+  stroke: #fff;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0.6px 0.8px #54282b88);
+  cursor: grab;
+}
+
+.half {
+  animation: apart 0.6s 0.25s cubic-bezier(0.3, 2, 0.5, 1) backwards;
+}
+
+.half text {
+  fill: var(--cocoa);
+  stroke: #fffaf2;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 5.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.guest {
+  animation: appear 0.3s 0.7s backwards;
+}
+
+.fair {
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-dasharray: 1.5 1.5;
+  animation: appear 0.3s 1s backwards;
+}
+
+/* Slices along the line once, then it's gone. */
+.knife {
+  opacity: 0;
+  animation: slice 0.4s ease-in-out;
+}
+
+.confetti {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  width: 0.35rem;
+  height: 1rem;
+  border-radius: 1rem;
+  opacity: 0;
+  animation: burst 1.3s cubic-bezier(0.1, 0.7, 0.4, 1);
+}
+
+/* Timeline */
+.events {
+  --row: clamp(2.25rem, (100cqh - var(--gap)) / var(--rows), 4rem);
+  --cream: radial-gradient(circle at 50% 0, #fffdf8 0.4rem, #0000 0.44rem) 0 0.2rem / 1.25rem 0.6rem repeat-x, linear-gradient(#fffdf8 0.25rem, #0000 0.25rem);
+  position: relative;
+  height: calc(var(--row) * var(--rows) + var(--gap));
+  touch-action: none;
+}
+
+.events > p {
+  padding-top: 1.5rem;
+  color: var(--dim);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.event {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row);
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* A layer of sponge, with cream dripping down from the one above. */
+.event > div {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr 1.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.375rem 0.75rem 0;
+  border-radius: 0.375rem;
+  background: var(--cream), oklch(0.86 0.085 calc(20 + var(--at) * 42));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.event b {
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.event i {
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+
+.event[data-result="right"] i {
+  color: #1d7a53;
+}
+
+/* Burnt. */
+.event[data-result="wrong"] > div {
+  background: var(--cream), #6d4238;
+  color: #fff3ea;
+}
+
+.event[data-result="missed"] {
+  opacity: 0.5;
+}
+
+.event[data-card] {
+  z-index: 1;
+  cursor: grab;
+}
+
+.event[data-card] > div {
+  padding-top: 0;
+  border: 3px solid #e8487c;
+  border-radius: 1rem;
+  background: #fffdf9;
+  box-shadow: 0 0.35rem 0.9rem #54282b40;
+  font-weight: 700;
+  animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.event[data-dragged] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.event[data-dragged] > div {
+  scale: 1.03;
+  rotate: -1deg;
+  box-shadow: 0 0.75rem 1.5rem #54282b66;
+}
+
+.plate {
+  position: absolute;
+  inset: 0 -0.5rem auto;
+  height: 0.625rem;
+  border-radius: 0.125rem 0.125rem 1rem 1rem;
+  background: linear-gradient(#fff 40%, var(--stripe) 40% 65%, #f3e4dc 65%);
+  box-shadow: 0 0.2rem 0.4rem #54282b33;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.berries {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--gap) - 1.375rem);
+  width: 100%;
+  font-size: 1.5rem;
+  letter-spacing: 0.75rem;
+  line-height: 1;
+  text-align: center;
+  text-indent: 0.75rem;
+  animation: drop 0.6s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-3rem);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-0.4rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.4rem);
+  }
+}
+
+@keyframes apart {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes soon {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes slice {
+  from {
+    opacity: 1;
+    transform: translateX(10px);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(110px);
+  }
+}
+
+@keyframes burst {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), calc(var(--y) + 6rem)) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .arcade {
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event,
+  .plate {
+    transition: none;
+  }
+}
