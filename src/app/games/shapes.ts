@@ -49,7 +49,7 @@ const pairs = (shape: Point[]) => shape.map((point, i) => [point, shape[(i + 1) 
 const areaOf = (shape: Point[]) => Math.abs(pairs(shape).reduce((sum, [[ax, ay], [bx, by]]) => sum + ax * by - bx * ay, 0)) / 2;
 
 /** Its centre of mass. */
-export function centreOf(shape: Point[]): Point {
+function centreOf(shape: Point[]): Point {
   let [x, y, total] = [0, 0, 0];
   for (const [[ax, ay], [bx, by]] of pairs(shape)) {
     const cross = ax * by - bx * ay;

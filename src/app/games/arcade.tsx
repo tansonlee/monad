@@ -13,15 +13,19 @@ type Props = {
   mode?: ReactNode;
   stats?: ReactNode;
   say?: ReactNode;
+  /** Behind everything, from edge to edge. */
+  backdrop?: ReactNode;
+  onPointerDown?: () => void;
   /** Under your thumb. */
   action?: ReactNode;
   children?: ReactNode;
 };
 
-export function Arcade({ at, mode, stats, say, action, children }: Props) {
+export function Arcade({ at, mode, stats, say, backdrop, onPointerDown, action, children }: Props) {
   const muted = useSaved()?.saved.muted;
   return (
-    <div className={styles.arcade} data-game={games[at]}>
+    <div className={styles.arcade} data-game={games[at]} onPointerDown={onPointerDown}>
+      {backdrop}
       <h1 className="hidden">{games[at]}</h1>
       <header>
         <div className={styles.tabs}>

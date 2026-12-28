@@ -4,48 +4,70 @@ import { type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from
 import { Arcade, Confetti, CountUp } from "./arcade";
 import { feel } from "./feel";
 import styles from "./games.module.css";
+import { Paper, paperFor, Scenery } from "./paper";
 import { getSaved, save, streakOf, useSaved } from "./saved";
-import { centreOf, distance, endOf, facing, fairLine, type Line, lineFacing, lineThrough, type Point, scoreOf, shapeFor, split } from "./shapes";
-import { Face, Knife, Treat, treatFor } from "./treats";
+import { Mat, Scales } from "./scales";
+import { distance, endOf, facing, type Line, lineFacing, lineThrough, type Point, scoreOf, shapeFor, split } from "./shapes";
 
 const verdicts: [least: number, words: string][] = [
-  [100, "Perfectly fair!"],
-  [98, "Not a crumb in it"],
-  [95, "Nobody will notice"],
-  [90, "Fair enough"],
-  [80, "Someone noticed"],
-  [60, "That’s not sharing"],
-  [0, "How rude"],
+  [100, "Perfect balance!"],
+  [98, "Barely a wobble"],
+  [95, "Light as a feather"],
+  [90, "Steady hand"],
+  [80, "A little tippy"],
+  [60, "Lopsided"],
+  [0, "Clonk"],
 ];
 
 /** What an endless run asks for. It gets harder until it's nearly perfect. */
 const targetFor = (round: number) => Math.min(97, 80 + round * 2);
 
 type Run = { id: number; round: number; line?: Line };
+/** The cut just made. `best` is from before it, so nothing gives the result away while it's being weighed. */
+type Weighing = { seed: string; began: number; best: number; settled: boolean };
 
 /** One shape a day, then endless ones: each has to beat a rising target. */
 export function Cut() {
   const found = useSaved();
   const [run, setRun] = useState<Run>();
   const [aim, setAim] = useState<Line>();
+  const [weighing, setWeighing] = useState<Weighing>();
   const { today = "", saved } = found ?? {};
   const seed = run ? `run ${run.id} ${run.round}` : `cut ${today}`;
   const shape = useMemo(() => shapeFor(seed), [seed]);
-  if (!saved) return <Arcade at="/games" />;
+  if (!saved) return <Arcade at="/games" backdrop={<Scenery />} />;
 
   const done = run ? run.line : saved.cut[today];
   const score = done && scoreOf(split(shape, done).share);
   const target = run && targetFor(run.round);
   const passed = score !== undefined && (target === undefined || score >= target);
+  const isFresh = weighing?.seed === seed;
+  const playing = isFresh && !weighing.settled;
   const share = aim && split(shape, aim).share;
   const canCut = share !== undefined && share > 0 && share < 100;
   const streak = streakOf(saved.cut, today);
 
+  function react(made: number) {
+    if (made >= 95) feel("great");
+    else if (made < (target ?? 80)) feel("bad");
+    else feel("good", run?.round);
+  }
+  function settle() {
+    if (!playing || score === undefined) return;
+    setWeighing({ ...weighing, settled: true });
+    react(score);
+  }
+  /** Not straight away, so tapping Cut twice can't miss it all. */
+  function skip() {
+    if (weighing && performance.now() - weighing.began > 450) settle();
+  }
   function cut() {
     if (!aim || !canCut || done) return;
     const made = scoreOf(share);
-    feel("slice");
-    setTimeout(() => (made >= 95 ? feel("great") : made < (target ?? 80) ? feel("bad") : feel("good", run?.round)), 450);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setWeighing({ seed, began: performance.now(), best: getSaved().bestCut, settled: still });
+    if (still) react(made);
+    else feel("snip");
     if (!run) save({ cut: { ...getSaved().cut, [today]: aim } });
     else {
       setRun({ ...run, line: aim });
@@ -59,35 +81,45 @@ export function Cut() {
   }
 
   const say =
-    score !== undefined ? (
+    playing ? (
+      <div key="weighing">
+        <h2>Weighing…</h2>
+      </div>
+    ) : score !== undefined ? (
       <div key={seed}>
         <strong>
-          <CountUp to={score} />
+          {isFresh ? <CountUp to={score} /> : score.toFixed(1)}
         </strong>
         <p className={styles.late}>
           {target === undefined || passed
             ? verdicts.find(([least]) => score >= least)![1]
-            : `Needed ${target}. You served ${run!.round}`}
+            : `Needed ${target}. You balanced ${run!.round}`}
         </p>
       </div>
     ) : (
       <div>
-        <h2>{target ? `Score ${target} or more` : `Share the ${treatFor(seed).name}`}</h2>
-        <p>{!aim ? "Swipe across to cut two equal halves" : canCut ? "Drag the line or its ends to fine-tune" : "That misses it"}</p>
+        <h2>{target ? `Score ${target} or more` : `Halve the ${paperFor(seed).name} paper`}</h2>
+        <p>{!aim ? "Swipe across it so both sides weigh the same" : canCut ? "Drag the line or its ends to fine-tune" : "That misses it"}</p>
       </div>
     );
 
   return (
     <Arcade
       at="/games"
-      mode={run ? `🧁 ${run.round + (passed ? 1 : 0)} served` : "Today’s cut"}
-      stats={run ? `🏆 Best ${saved.bestCut}` : streak > 0 && `🔥 ${streak} ${streak === 1 ? "day" : "days"}`}
+      backdrop={<Scenery />}
+      onPointerDown={playing ? skip : undefined}
+      mode={run ? `✂️ ${run.round + (passed && !playing ? 1 : 0)} balanced` : "Today’s cut"}
+      stats={run ? `🏆 Best ${playing ? weighing.best : saved.bestCut}` : streak > 0 && `🔥 ${streak} ${streak === 1 ? "day" : "days"}`}
       say={say}
       action={
-        done ? (
+        playing ? (
+          <button key="skip" className={`${styles.go} ${styles.skip}`} onClick={skip}>
+            Skip
+          </button>
+        ) : done ? (
           <>
             <button key="next" className={`${styles.go} ${styles.soon}`} onClick={next}>
-              {!run ? "Play endless" : passed ? "Next order" : "Try again"}
+              {!run ? "Play endless" : passed ? "Next sheet" : "Try again"}
             </button>
             {run && !passed && (
               <button className={styles.back} onClick={() => setRun(undefined)}>
@@ -103,8 +135,8 @@ export function Cut() {
       }
     >
       <div className={styles.table}>
-        {done ? <Halves key={seed} seed={seed} shape={shape} line={done} /> : <Board key={seed} seed={seed} shape={shape} aim={aim} setAim={setAim} onCut={cut} />}
-        {score !== undefined && score >= 95 && <Confetti key={`${seed} yay`} />}
+        {done ? <Scales key={seed} seed={seed} shape={shape} line={done} play={playing} onSettle={settle} /> : <Board key={seed} seed={seed} shape={shape} aim={aim} setAim={setAim} onCut={cut} />}
+        {isFresh && !playing && score !== undefined && score >= 95 && <Confetti key={`${seed} yay`} />}
       </div>
     </Arcade>
   );
@@ -185,8 +217,9 @@ function Board({ seed, shape, aim, setAim, onCut }: BoardProps) {
       onPointerCancel={drop}
       onKeyDown={press}
     >
+      <Mat />
       <g className={styles.whole}>
-        <Treat seed={seed} whole={path(shape)} piece={path(shape)} id="whole" />
+        <Paper seed={seed} whole={path(shape)} piece={path(shape)} id="whole" />
       </g>
       {aim && (
         <g className={styles.aim}>
@@ -197,42 +230,6 @@ function Board({ seed, shape, aim, setAim, onCut }: BoardProps) {
           })}
         </g>
       )}
-    </svg>
-  );
-}
-
-/** The two sides, pulled apart, with where half was and what everyone thinks of it. */
-function Halves({ seed, shape, line }: { seed: string; shape: Point[]; line: Line }) {
-  const { front, back, share } = split(shape, line);
-  const { angle } = facing(line);
-  const { x1, y1, x2, y2 } = ends(line);
-  const fair = scoreOf(share) >= 95;
-  const sides = [
-    { side: 1, piece: front, percent: share },
-    { side: -1, piece: back, percent: 100 - share },
-  ];
-  return (
-    <svg className={styles.board} data-done viewBox="-50 -50 100 100" role="img" aria-label={sides.map(({ percent }) => `${percent.toFixed(1)}%`).join(" and ")}>
-      {sides.map(({ side, piece, percent }) => {
-        if (!piece.length) return null;
-        const [x, y] = centreOf(piece);
-        const [dx, dy] = [Math.cos(angle) * 3 * side, Math.sin(angle) * 3 * side];
-        return (
-          <g key={side} className={styles.half} style={{ transform: `translate(${dx}px, ${dy}px)` }}>
-            <Treat seed={seed} whole={path(shape)} piece={path(piece)} id={`half${side}`} />
-            {percent > 50 && <line className={styles.fair} clipPath={`url(#half${side})`} {...ends(fairLine(shape, line))} />}
-            <g className={styles.guest} transform={`translate(${x} ${y - 3}) scale(${Math.min(1, Math.max(0.6, percent / 35))})`}>
-              <Face happy={fair || percent > 50} />
-              <text y={14}>{percent.toFixed(1)}%</text>
-            </g>
-          </g>
-        );
-      })}
-      <g transform={`translate(${x1} ${y1}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})`}>
-        <g className={styles.knife}>
-          <Knife />
-        </g>
-      </g>
     </svg>
   );
 }
