@@ -1,0 +1,199 @@
+/* The same tile in every game that has events. A slot is its place in the list, and the tile is what's in it. */
+.slot {
+  position: absolute;
+  inset: var(--from, 0) 0 auto;
+  height: var(--row);
+  padding: 0.21875rem 0;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+  animation: enter 0.3s calc(var(--n) * 40ms) ease-out backwards;
+}
+
+.slot > div {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0 0.875rem 0 0.75rem;
+  border-radius: 1.125rem;
+  outline: 0;
+  background: #fffdf5;
+  box-shadow: 0 0.2rem 0 #0000004d;
+  color: var(--cocoa);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.15;
+  transition: background 0.3s;
+}
+
+.icon {
+  width: 1.75rem;
+  font-size: 1.375rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.hint {
+  min-width: 0;
+  color: #a34f00;
+  animation: flip 0.25s ease-out;
+}
+
+.hint small {
+  display: block;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Something to hold. */
+.grip {
+  width: 1.125rem;
+  height: 0.75rem;
+  background: repeating-linear-gradient(currentColor 0 2px, #0000 2px 5px);
+  opacity: 0.35;
+}
+
+.year {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: flip 0.3s ease-out;
+}
+
+.year small {
+  min-width: 1rem;
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+.slot[data-result="right"] > div {
+  background: #dff8d9;
+  animation: cheer 0.35s ease-out;
+}
+
+.slot[data-result="right"] .year {
+  color: #1d7440;
+}
+
+.slot[data-result="wrong"] > div {
+  background: #ffe1da;
+  animation: shake 0.45s;
+}
+
+.slot:is([data-result="wrong"], [data-result="moved"]) .year,
+.slot[data-result="moved"] small {
+  color: #b8322f;
+}
+
+.slot[data-result="moved"] .year {
+  color: var(--cocoa);
+}
+
+.slot[data-result="missed"] > div {
+  background: #e9e2d6;
+}
+
+.slot[data-loose] {
+  cursor: grab;
+}
+
+/* The one in play. */
+.slot[data-card] {
+  z-index: 1;
+}
+
+.slot[data-card] > div {
+  box-shadow:
+    0 0 0 3px #ffb938,
+    0 0.5rem 1.25rem #0008;
+}
+
+.slot[data-held] {
+  z-index: 1;
+  cursor: grabbing;
+  transition: none;
+}
+
+.slot[data-held] > div {
+  scale: 1.03;
+  rotate: -1deg;
+}
+
+.slot[data-held]:not([data-card]) > div {
+  box-shadow: 0 0.75rem 1.5rem #0009;
+}
+
+.slot > div:focus-visible,
+:focus-visible > .slot[data-card] > div {
+  outline: 3px solid #ff9a2e;
+  outline-offset: 2px;
+}
+
+/* The smallest phones. */
+@container (max-height: 24rem) {
+  .slot {
+    padding: 0.0625rem 0;
+  }
+
+  .slot > div {
+    font-size: 0.8125rem;
+    line-height: 1.05;
+  }
+
+  .hint {
+    font-size: 0.75rem;
+  }
+
+  .hint small {
+    font-size: 0.625rem;
+  }
+
+  .year {
+    font-size: 0.9375rem;
+  }
+}
+
+@keyframes enter {
+  from {
+    translate: 0 0.75rem;
+    opacity: 0;
+  }
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(20rem) rotateX(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cheer {
+  45% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-0.4rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}

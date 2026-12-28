@@ -21,7 +21,7 @@ export const places: Scene[] = [
           <path d="M120 40Q180 8 240 30T360 18 420 26" stroke="#5df2b0" strokeWidth={12} opacity={0.45} />
           <path d="M150 54Q210 24 270 42T400 34" stroke="#a78bff" strokeWidth={8} opacity={0.45} />
         </g>
-        <path d="M0 100V94Q200 80 402 90V100Z" fill="#dcecf5" />
+        <path d="M-900 100V94H0Q200 80 402 90H1300V100Z" fill="#dcecf5" />
         <g fill="#0b2a35">{[pine(214, 90, 34), pine(236, 89, 24), pine(386, 91, 38)]}</g>
         <g fill="#2a1a16">
           <path d="M290 56q14-8 32-4l12-10 14 4 6 8-6 4-8-1-6 11-4 20h-4l-1-18h-22l-3 18h-4l-1-20q-8-4-5-12Z" />
@@ -40,7 +40,7 @@ export const places: Scene[] = [
         <path d="M170 92 226 46 262 74 318 12 402 88V92Z" fill="#5a5c8f" />
         <path d="M318 12 402 88H336Z" fill="#454672" />
         <path d="M318 12 296 36l9-2 6 8 8-8 9 9 7-6 8 1ZM226 46l-14 12 9-1 6 5 6-6 8 2Z" fill="#fff" />
-        <path d="M0 100V88H402V100Z" fill="#1f6f78" />
+        <path d="M-900 100V88H1300V100Z" fill="#1f6f78" />
         <path d="M250 93h54M320 96h46" stroke="#7fd0d0" strokeWidth={2} strokeLinecap="round" />
         <g fill="#17443f">{[pine(196, 90, 26), pine(212, 91, 34), pine(372, 91, 36), pine(390, 90, 26)]}</g>
       </>
@@ -57,8 +57,8 @@ export const places: Scene[] = [
             <path key={colour} d={`M${196 + i * 4} 92A${64 - i * 4} ${64 - i * 4} 0 0 1 ${324 - i * 4} 92`} stroke={colour} />
           ))}
         </g>
-        <path d="M250 34H402V94H262Q246 66 250 34Z" fill="#3f6b52" />
-        <path d="M262 36Q318 48 402 36V94H270Q258 66 262 36Z" fill="#eafaff" />
+        <path d="M250 34H1300V94H262Q246 66 250 34Z" fill="#3f6b52" />
+        <path d="M262 36Q318 48 402 36H1300V94H270Q258 66 262 36Z" fill="#eafaff" />
         <g className={styles.falls} stroke="#8fd3ea" strokeWidth={3} strokeLinecap="round" strokeDasharray="14 8">
           <path d="M276 42v50M292 45v47M308 46v46M324 46v46M340 45v47M356 44v48M372 42v50M388 41v51" />
         </g>
@@ -69,7 +69,7 @@ export const places: Scene[] = [
           <circle cx={360} cy={92} r={12} />
           <circle cx={388} cy={91} r={9} />
         </g>
-        <path d="M0 92H402V100H0Z" fill="#1c6d94" />
+        <path d="M-900 92H1300V100H-900Z" fill="#1c6d94" />
         <path d="M206 84h34l-6 10h-22ZM214 84v-7h16v7" fill="#fff" stroke="#d9503f" strokeWidth={2} />
       </>
     ),
@@ -91,7 +91,7 @@ export const places: Scene[] = [
           <path d="M210 53 200 34l4-2 11 17Z" />
           <path d="M202 34q-7-4-2-12 6 5 4 11Z" fill="#ffd76a" />
         </g>
-        <path d="M0 92H402V100H0Z" fill="#2b1d4a" />
+        <path d="M-900 92H1300V100H-900Z" fill="#2b1d4a" />
       </>
     ),
   },
@@ -110,8 +110,8 @@ export const places: Scene[] = [
           <path d="M262 46V20h76v26Z" fill="#241d3f" stroke="#ff7ac6" strokeWidth={3} />
           <path d="M271 28v10q8 0 8-5t-8-5M286 28v10M293 38V28l7 10V28M314 28h-7v10h7M307 33h5M321 38V28q8 0 8 3t-8 3l8 4" stroke="#7df3ff" strokeWidth={2.4} />
         </g>
-        <path d="M0 90H402V100H0Z" fill="#2a2436" />
-        <path d="M0 96H402" stroke="#ffd76a" strokeWidth={1.6} strokeDasharray="14 10" />
+        <path d="M-900 90H1300V100H-900Z" fill="#2a2436" />
+        <path d="M-900 96H1300" stroke="#ffd76a" strokeWidth={1.6} strokeDasharray="14 10" />
         <g className={styles.drive}>
           <path d="M176 92q-2-9 8-10l8-9h20l9 9q12 0 11 10Z" fill="#4bd0c0" />
           <path d="M188 81l6-6h7v6ZM204 75h7l6 6h-13Z" fill="#eafaff" />
@@ -134,7 +134,7 @@ export const places: Scene[] = [
         <path d="M300 47V32h36v15ZM296 32h44v-4h-44Z" fill="#fbeccb" />
         <path d="M313 47V37h10v10Z" fill="#7a3a22" />
         <path d="M308 92l4-45h12l4 45Z" fill="#dcbb88" />
-        <path d="M0 100V92Q200 84 402 92V100Z" fill="#9c4a2c" />
+        <path d="M-900 100V92H0Q200 84 402 92H1300V100Z" fill="#9c4a2c" />
         <path d="M222 92V50M222 74h-12V62M222 68h12V56" stroke="#2f7a55" strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx={222} cy={45} r={4} fill="#ff6f91" />
       </>
@@ -147,8 +147,8 @@ export const places: Scene[] = [
     art: (
       <>
         {stars}
-        <path d="M0 78H402V100H0Z" fill="#2f7fa8" />
-        <path d="M0 100V96Q220 78 402 86V100Z" fill="#f6dca6" />
+        <path d="M-900 78H1300V100H-900Z" fill="#2f7fa8" />
+        <path d="M-900 100V96H0Q220 78 402 86H1300V100Z" fill="#f6dca6" />
         <path d="M330 90V16h8v74M330 26l8 10-8 10 8 10-8 10 8 10M330 24h-10M330 50h-10" stroke="#d9503f" strokeWidth={2.5} fill="none" />
         <path d="M280 90h64v5h-64Z" fill="#5b5675" />
         <g className={styles.sway} stroke="#5b3324" strokeWidth={4} fill="none" strokeLinecap="round">

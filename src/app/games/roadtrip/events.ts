@@ -87,7 +87,7 @@ export const roadtripEvents = (
     [1970, "🧯", "Apollo 13 makes it home"],
     [1971, "🎢", "Walt Disney World opens"],
     [1972, "🕵️", "The Watergate break-in"],
-    [1973, "🛰️", "Skylab, the first US space station"],
+    [1973, "🛰️", "Skylab, the first US space station, launches"],
     [1974, "🚁", "Richard Nixon resigns"],
     [1975, "🦈", "Jaws hits cinemas"],
     [1976, "🗼", "Toronto’s CN Tower opens"],

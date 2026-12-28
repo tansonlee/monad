@@ -6,8 +6,6 @@
   --go: #ffce4f;
   --go-low: #ffab2e;
   --go-side: #a85f0c;
-  --off: #b2abdc;
-  --off-side: #918abf;
   position: relative;
   isolation: isolate;
   padding: var(--top) 0 0;
@@ -22,8 +20,7 @@
   --go: #ee6c4d;
   --go-low: #d9532f;
   --go-side: #a63c1f;
-  --off: #d5ecdc;
-  --off-side: #a9cfb6;
+  --off: #ffffff40;
   background: #8ed0d8;
   color: var(--cocoa);
 }
@@ -42,8 +39,6 @@
   --go: #ff6b5e;
   --go-low: #e8434f;
   --go-side: #a01f35;
-  --off: #ecc88a;
-  --off-side: #cfa65f;
   background: #061527; /* An Arctic night. */
 }
 
@@ -57,8 +52,7 @@
   --go: #ffb23e;
   --go-low: #ff932b;
   --go-side: #b3540b;
-  --off: #a5d3d3;
-  --off-side: #7bb3b6;
+  --off: #ffffff99;
   background: linear-gradient(#ffe9b8, #fff7dc 16rem);
   color: var(--cocoa);
 }
@@ -69,10 +63,6 @@
 
 .arcade[data-game="Ducks"] .go {
   color: #43200a;
-}
-
-.arcade[data-game="Ducks"] .go:disabled {
-  color: #1f5361;
 }
 
 .arcade {
@@ -135,13 +125,36 @@
   box-shadow: 0 0.15rem 0 #54282b26;
 }
 
+.score {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 1.875rem;
+  padding: 0 0.875rem;
+  border-radius: 1rem;
+  background: #ffffffa6;
+  transition: background 0.3s;
+}
+
+.score b {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  animation: tally 0.3s ease-out;
+}
+
+/* Better than your best. */
+.score[data-best] {
+  background: #ffd23e;
+  color: #4a2a00;
+}
+
 .stats {
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: 2.25rem;
   margin-top: 1.375rem;
-  padding: 0 0.25rem;
+  padding: 0 0 0 0.25rem;
   color: var(--dim);
   font-size: 0.875rem;
   font-weight: 700;
@@ -216,6 +229,32 @@
   color: #cc2f55;
 }
 
+.say [data-mood="great"] h2 {
+  font-size: 2.25rem;
+  animation: tada 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.say [data-mood="great"] :is(h2, strong) {
+  color: #1c6b49;
+}
+
+/* One Cut's score, once it has finished counting. */
+.say [data-mood]:has(strong) {
+  animation-delay: 0.9s;
+}
+
+.say [data-mood] strong {
+  animation: verdict 0.3s 0.85s ease-out backwards;
+}
+
+.say [data-mood="good"] strong {
+  color: #1c6b49;
+}
+
+.say [data-mood="bad"] strong {
+  color: #b3263f;
+}
+
 .stage {
   position: relative;
   flex: 1;
@@ -257,8 +296,11 @@
 
 .arcade .go:disabled {
   background: var(--off);
-  box-shadow: 0 0.3rem 0 var(--off-side);
-  color: var(--dim);
+  box-shadow: none;
+  transform: translateY(0.25rem);
+  color: var(--cocoa);
+  font-size: 1.0625rem;
+  font-weight: 700;
   cursor: default;
 }
 
@@ -269,22 +311,12 @@
 
 .arcade .skip {
   background: #fffaf0;
-  box-shadow: 0 0.3rem 0 var(--off-side);
+  box-shadow: 0 0.3rem 0 #00000026;
   color: var(--dim);
 }
 
 .arcade .skip:active {
-  box-shadow: 0 0.05rem 0 var(--off-side);
-}
-
-.arcade .back {
-  height: 3.75rem;
-  padding: 0 1rem;
-  border-radius: 1.25rem;
-  background: #fffdf9;
-  box-shadow: 0 0.3rem 0 var(--off-side);
-  color: var(--cocoa);
-  font-weight: 600;
+  box-shadow: 0 0.05rem 0 #00000026;
 }
 
 /* One Cut */
@@ -297,10 +329,10 @@
 
 .sunny {
   position: absolute;
-  top: calc(var(--top) + 9.5rem);
-  right: calc(50% - min(50%, 24rem) - 1rem);
-  width: 5.5rem;
-  height: 5.5rem;
+  top: calc(var(--top) + 11.75rem);
+  right: calc(50% - min(50%, 24rem) - 1.25rem);
+  width: 4.5rem;
+  height: 4.5rem;
   border-radius: 50%;
   background: #ffe08a;
   box-shadow: 0.1rem 0.3rem 0 #24474f33;
@@ -312,6 +344,12 @@
   left: calc(50% - min(50%, 24rem) + 0.25rem);
   width: 7rem;
   animation: drift 9s ease-in-out infinite alternate;
+}
+
+@media (max-height: 700px) {
+  .cloud {
+    display: none;
+  }
 }
 
 .hills {
@@ -327,19 +365,21 @@
   margin: 0 auto;
 }
 
+.pad {
+  margin: -3rem -1rem;
+  padding: 3rem 1rem;
+  touch-action: none;
+  cursor: crosshair;
+}
+
 .board,
 .weighing {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: 1.5rem;
   outline: 0;
   overflow: visible;
-}
-
-.board {
-  touch-action: none;
-  cursor: crosshair;
 }
 
 .board:focus-visible {
@@ -392,8 +432,8 @@
 
 .confetti {
   position: absolute;
-  z-index: 2;
-  top: 50%;
+  z-index: 4;
+  top: 12%;
   left: 50%;
   pointer-events: none;
 }
@@ -405,6 +445,17 @@
   border-radius: 1rem;
   opacity: 0;
   animation: burst 1.3s cubic-bezier(0.1, 0.7, 0.4, 1);
+}
+
+.confetti [data-shape="1"] {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.confetti [data-shape="2"] {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.125rem;
 }
 
 /* Timeline */
@@ -426,16 +477,20 @@
   color: #8df0b5;
 }
 
+:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="great"] h2 {
+  color: #ffd76a;
+}
+
+:is([data-game="Timeline"], [data-game="Road Trip"]) .score:not([data-best]) {
+  background: #ffffff26;
+}
+
 :is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="bad"] h2 {
   color: #ffa08f;
 }
 
 :is([data-game="Timeline"], [data-game="Road Trip"]) .go {
   color: #3a1d05;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .go:disabled {
-  color: #37306b;
 }
 
 [data-game="Road Trip"] :is(.stats, .say p) {
@@ -446,21 +501,12 @@
   color: #fff;
 }
 
-[data-game="Road Trip"] .go:disabled {
-  color: #6b4718;
-}
-
 .events {
   --row: clamp(2.25rem, (100cqh - var(--gap)) / var(--rows), 5rem);
   position: relative;
   height: calc(var(--row) * var(--rows) + var(--gap));
   outline: 0;
   touch-action: none;
-}
-
-.events:focus-visible [data-card] > div {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
 }
 
 .events > p {
@@ -517,20 +563,6 @@
   overflow: visible;
 }
 
-.age [data-place="left"] {
-  right: 105%;
-}
-
-.age [data-place="right"] {
-  right: -62%;
-}
-
-@media (max-width: 64rem) {
-  .age :is([data-place="left"], [data-place="right"]) {
-    display: none;
-  }
-}
-
 .age g {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -573,120 +605,19 @@
 }
 
 [data-launch] .rocket {
-  animation: launch 2.4s 0.5s cubic-bezier(0.6, 0, 0.9, 0.6) forwards;
+  visibility: hidden;
 }
 
-.event {
+.liftoff {
   position: absolute;
-  inset: 0 0 auto;
-  height: var(--row);
-  padding: 0.1875rem 0;
-  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
-}
-
-/* Dark glass, clearer on the right where the scenery is. */
-.event > div {
-  display: grid;
-  grid-template-columns: 3.75rem 1fr 1.25rem;
-  align-items: center;
-  gap: 0.75rem;
-  height: 100%;
-  padding: 0 0.75rem;
-  border-radius: 1rem;
-  background: linear-gradient(90deg, #150b1ce6 45%, #150b1c80);
-  box-shadow: inset 0 0 0 1px #ffffff26;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.15;
-  text-shadow: 0 1px 3px #000c;
-}
-
-.event b {
-  font-size: 1.0625rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.event b + * {
-  animation: flip 0.25s ease-out;
-}
-
-.event em {
-  color: #ffdf94;
-  font-style: normal;
-}
-
-.event[data-card] em {
-  color: #9a4a08;
-}
-
-.event i {
-  font-style: normal;
-  font-weight: 800;
-  text-align: center;
-}
-
-.event[data-result="right"] i {
-  color: #8df0b5;
-}
-
-.event[data-result="wrong"] > div {
-  background: linear-gradient(90deg, #7c1d26f2 45%, #7c1d2699);
-}
-
-.event[data-result="missed"] {
-  opacity: 0.65;
-}
-
-.event[data-card] {
-  z-index: 1;
-  cursor: grab;
-}
-
-.event[data-card] > div {
-  background: #fffdf9;
-  box-shadow:
-    0 0 0 3px #ffb938,
-    0 0.5rem 1.25rem #0008;
-  color: #2b1409;
-  font-weight: 700;
-  text-shadow: none;
-  animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-.event[data-dragged] {
-  cursor: grabbing;
-  transition: none;
-}
-
-.event[data-dragged] > div {
-  scale: 1.03;
-  rotate: -1deg;
-}
-
-/* The smallest phones. */
-@container (max-height: 24rem) {
-  .event {
-    padding: 0.0625rem 0;
-  }
-
-  .event > div {
-    font-size: 0.8125rem;
-    line-height: 1.1;
-  }
-
-  .event b {
-    font-size: 0.9375rem;
-  }
-}
-
-@keyframes flip {
-  from {
-    transform: perspective(20rem) rotateX(90deg);
-    opacity: 0;
-  }
+  z-index: 3;
+  right: 4.5rem;
+  bottom: -2.5rem;
+  height: 9rem;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+  animation: launch 1.5s 0.15s cubic-bezier(0.6, 0, 0.9, 0.6);
 }
 
 @keyframes flicker {
@@ -754,21 +685,46 @@
 }
 
 @keyframes launch {
+  from,
+  to {
+    visibility: visible;
+  }
   8%,
   16%,
   24% {
-    transform: translateX(-1px);
+    transform: translateX(-2px);
   }
   12%,
   20%,
   28% {
-    transform: translateX(1px);
+    transform: translateX(2px);
   }
   30% {
     transform: none;
   }
   to {
-    transform: translateY(-1400px);
+    transform: translateY(-110vh);
+  }
+}
+
+@keyframes tally {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes tada {
+  from {
+    transform: scale(0.4) rotate(-6deg);
+  }
+}
+
+@keyframes verdict {
+  from {
+    color: var(--cocoa);
+  }
+  50% {
+    transform: scale(1.12);
   }
 }
 
@@ -827,11 +783,5 @@
 @media (max-width: 640px) {
   .arcade {
     height: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .event {
-    transition: none;
   }
 }

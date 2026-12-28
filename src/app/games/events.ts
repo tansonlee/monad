@@ -9,7 +9,7 @@ export const timelineEvents = (
     [-490, "🛡️", "Battle of Marathon"],
     [-399, "🍷", "Socrates drinks the hemlock"],
     [-323, "🐎", "Alexander the Great dies"],
-    [-221, "🐉", "China’s first emperor takes the throne"],
+    [-221, "🐉", "China is united under its first emperor"],
     [-44, "🗡️", "Julius Caesar is assassinated"],
     [79, "🌋", "Vesuvius buries Pompeii"],
     [330, "🏛️", "Constantinople becomes Rome’s capital"],
@@ -21,7 +21,7 @@ export const timelineEvents = (
     [1206, "🏇", "Genghis Khan unites the Mongols"],
     [1215, "📜", "King John agrees to Magna Carta"],
     [1271, "🐫", "Marco Polo sets off for China"],
-    [1325, "🌵", "The Aztecs found Tenochtitlan"],
+    [1325, "🌵", "The Aztecs start building Tenochtitlan"],
     [1347, "🐀", "The Black Death reaches Europe"],
     [1431, "🔥", "Joan of Arc is burned at the stake"],
     [1436, "⛪", "Florence’s cathedral gets its dome"],
@@ -78,7 +78,7 @@ export const timelineEvents = (
     [1898, "🧪", "The Curies discover radium"],
     [1901, "🏆", "First Nobel Prizes"],
     [1903, "✈️", "The Wright brothers fly"],
-    [1905, "🧠", "Einstein’s special theory of relativity"],
+    [1905, "🧠", "Einstein publishes special relativity"],
     [1908, "🚗", "The Ford Model T goes on sale"],
     [1911, "🐧", "Amundsen reaches the South Pole"],
     [1912, "🧊", "The Titanic sinks"],
@@ -94,7 +94,7 @@ export const timelineEvents = (
     [1945, "🕊️", "The United Nations is founded"],
     [1947, "🪷", "India becomes independent"],
     [1949, "🇨🇳", "The People’s Republic of China is founded"],
-    [1953, "🏔️", "Everest is climbed"],
+    [1953, "🏔️", "Everest is first climbed"],
     [1955, "🏰", "Disneyland opens"],
     [1957, "🛰️", "Sputnik goes into orbit"],
     [1959, "👠", "Barbie goes on sale"],
@@ -128,27 +128,34 @@ export const timelineEvents = (
 ).map(([year, icon, name]): Event => ({ year, icon, name }));
 
 export const toPlace = 6;
-export const lives = 3;
-const days = 14;
 
-/** Deals two weeks of games without repeating an event, or putting two within three years of each other in one game. */
-function dealAll(events: Event[], seed: string) {
-  const random = randomFrom(seed);
-  for (;;) {
-    const hands: Event[][] = Array.from({ length: days }, () => []);
-    for (const event of shuffle(events, random)) {
-      hands.find((hand) => hand.length <= toPlace && hand.every(({ year }) => Math.abs(year - event.year) >= 3))?.push(event);
+/**
+ * A round's events. Each round covers a shorter stretch of history than the last: `stretches` says how many events long.
+ * No two are within three years of each other, and none come back for a few rounds.
+ */
+export function dealRound(events: Event[], seed: string, round: number, count: number, stretches: number[]) {
+  const all = inOrder(events);
+  const recent: Event[][] = [];
+  let stretch: Event[] = [];
+  for (let r = 0; r <= round; r++) {
+    const random = randomFrom(`${seed} ${r}`);
+    const fresh = all.filter(({ name }) => !recent.flat().some((event) => event.name === name));
+    const length = Math.min(fresh.length, stretches[Math.min(r, stretches.length - 1)]);
+    let hand: Event[] = [];
+    while (hand.length < count) {
+      const start = Math.floor(random() * (fresh.length - length + 1));
+      stretch = fresh.slice(start, start + length);
+      hand = [];
+      for (const event of shuffle(stretch, random)) {
+        if (hand.length < count && hand.every(({ year }) => Math.abs(year - event.year) >= 3)) hand.push(event);
+      }
     }
-    if (hands.every((hand) => hand.length > toPlace)) return hands;
+    recent.push(hand);
+    if (recent.length > 6 && r < round) recent.shift();
   }
+  const [from, to] = [Math.floor(stretch[0].year / 10) * 10, Math.ceil(stretch.at(-1)!.year / 10) * 10];
+  return { hand: recent.at(-1)!, stretch: `${nameYear(from)} – ${to > 2020 ? "today" : nameYear(to)}` };
 }
-
-/** The event you're given, then the six to place. */
-export function dealFor(events: Event[], day: string) {
-  const at = Date.parse(day) / 86_400_000;
-  return dealAll(events, `timeline ${Math.floor(at / days)}`)[at % days];
-}
-export const dealPractice = (events: Event[], seed: string) => dealAll(events, seed)[0];
 
 export const nameYear = (year: number) => (year < 0 ? `${-year} BC` : year < 1000 ? `AD ${year}` : String(year));
 export const inOrder = (some: Event[]) => some.toSorted((a, b) => a.year - b.year);

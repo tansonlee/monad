@@ -2,29 +2,27 @@
 
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Arcade, Confetti } from "../arcade";
-import { inOrder, lives, nameYear, toPlace } from "../events";
+import { inOrder, toPlace } from "../events";
 import { feel } from "../feel";
 import shared from "../games.module.css";
-import { hints } from "../hints";
-import { getSaved, save, useSaved } from "../saved";
-import { ducksFor, ducksPractice } from "./deal";
+import { ending, next, settle, take, useGames } from "../runs";
+import { Tile, Year } from "../tile";
+import tiles from "../tile.module.css";
+import { dealDucks, inARow } from "./deal";
 import styles from "./ducks.module.css";
 
-/** `lives` and `total` are from the rows before this one. */
-type Run = { id: number; round: number; lives: number; total: number; order?: string[] };
-
 const head = 40; // Room for the mother duck, above the first row.
+const bonus = 3;
 
-/** Six events a day to sort, checked all at once. Then endless rows: one that isn't perfect costs a slice of bread. */
+/** Six events to sort, checked all at once. A row that isn't perfect costs a life. */
 export function Ducks() {
-  const found = useSaved();
-  const [run, setRun] = useState<Run>();
-  const [sorted, setSorted] = useState<{ seed: string; names: string[] }>(); // How you have them so far.
+  const run = useGames()?.runs.ducks;
   const [step, setStep] = useState<number>(); // How many have been checked, while that's happening.
   const [open, setOpen] = useState<string>(); // The event whose hint is showing.
   const [held, setHeld] = useState<{ name: string; top: number }>();
   const drag = useRef<{ id: number; from: number; grip: number; name: string; moved: boolean }>(undefined);
   const timers = useRef<number[]>([]);
+  const began = useRef(0);
 
   function finish() {
     timers.current.forEach(clearTimeout);
@@ -33,59 +31,50 @@ export function Ducks() {
   }
   useEffect(() => finish, []); // Leaving the page skips to the result.
 
-  const { today, saved } = found ?? {};
-  const seed = run ? `${run.id} ${run.round}` : today;
-  const hand = useMemo(() => (!seed ? [] : run ? ducksPractice(seed) : ducksFor(seed)), [run, seed]);
-  if (!saved || !today || !seed) return <Arcade at="/games/ducks" />;
+  const [id, round] = [run?.id, run?.round ?? 0];
+  const deal = useMemo(() => (id === undefined ? undefined : dealDucks(String(id), round)), [id, round]);
+  if (!run || !deal) return <Arcade game="ducks" />;
 
-  const checked = run ? run.order : saved.ducks[today];
-  const moved = sorted?.seed === seed;
-  const order = checked ?? (moved ? sorted.names : hand.map(({ name }) => name));
+  const { hand, stretch } = deal;
+  const { order = hand.map(({ name }) => name), checked } = run.turn;
   const answer = inOrder(hand).map(({ name }) => name);
-  const marks = order.map((name, i) => name === answer[i]);
+  const marks = inARow(order, answer);
   const right = marks.filter(Boolean).length;
   const perfect = right === toPlace;
   const checking = step !== undefined;
   const over = checked && !checking;
-  const left = (run?.lives ?? lives) - (checked && !perfect ? 1 : 0);
-  const total = (run?.total ?? 0) + (over ? right : 0);
-  const best = saved.best.ducks ?? 0;
+  const now = over ? settle(run, perfect ? 0 : 1, right, perfect, bonus) : { ...run, wonLife: false };
   const shown = over ? answer : order; // Once checked, they swim to their right places.
 
-  function check() {
-    if (checked || !moved || !today) return;
+  function check(when: number) {
+    if (checked || !run?.turn.order) return;
     setOpen(undefined);
-    if (run) setRun({ ...run, order });
-    else save({ ducks: { ...getSaved().ducks, [today]: order } });
-    if (run) save({ best: { ...getSaved().best, ducks: Math.max(best, run.total + right) } });
+    take("ducks", { order, checked: true });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return feel(perfect ? "great" : "plop");
+    began.current = when;
     setStep(0);
     timers.current = marks.map((isRight, i) =>
       window.setTimeout(() => {
         setStep(i + 1);
         feel(isRight ? "quack" : "plop", marks.slice(0, i).filter(Boolean).length);
-      }, 350 + i * 450),
+      }, 350 + i * 420),
     );
     timers.current.push(
       window.setTimeout(() => {
         finish();
         if (perfect) feel("great");
-      }, 700 + toPlace * 450),
+      }, 850 + toPlace * 420),
     );
   }
-  function deal() {
-    setOpen(undefined);
-    setRun(
-      run && left > 0
-        ? { id: run.id, round: run.round + 1, lives: Math.min(lives, left + (perfect ? 1 : 0)), total, order: undefined }
-        : { id: Math.random(), round: 0, lives, total: 0 },
-    );
+  /** Not straight away, so tapping Check twice can't miss it all. */
+  function skip(when: number) {
+    if (when - began.current > 450) finish();
   }
 
   function put(name: string, slot: number) {
-    if (!seed || checked || slot === order.indexOf(name)) return;
+    if (checked || slot === order.indexOf(name)) return;
     feel("tick");
-    setSorted({ seed, names: order.filter((other) => other !== name).toSpliced(slot, 0, name) });
+    take("ducks", { order: order.filter((other) => other !== name).toSpliced(slot, 0, name) });
   }
   function flip(name: string) {
     feel("tick");
@@ -130,57 +119,44 @@ export function Ducks() {
   const [title, detail] = checking
     ? ["Quack, quack…", ""]
     : !over
-      ? ["Get your ducks in a row", "Drag to sort them, earliest at the top"]
-      : left === 0
-        ? [`${total} ${total === 1 ? "duck" : "ducks"} in place`, "You ran out of bread"]
+      ? round === 0
+        ? ["Get your ducks in a row", "Drag to sort them, earliest at the top"]
+        : [stretch, `Round ${round + 1}. Earliest at the top`]
+      : now.lives === 0
+        ? [`${now.score} ducks in a row`, ending(run, now.score, "You ran out of bread")]
         : perfect
-          ? ["All in a row!", run && left < lives ? "You won back a slice of bread" : "Every duck in the right place"]
-          : [`${right} of ${toPlace} in place`, "Here’s the right order"];
+          ? ["All in a row!", now.wonLife ? "You won back a slice of bread" : `Quacking good. +${bonus} bonus`]
+          : [`${right} of ${toPlace} in a row`, right === toPlace - 1 ? "So close! Just one out of place" : "Here’s the right order"];
   return (
     <Arcade
-      at="/games/ducks"
-      mode={
-        run ? (
-          <span className={shared.lives} role="img" aria-label={`${checking ? run.lives : left} of ${lives} lives left`}>
-            {Array.from({ length: lives }, (_, i) => {
-              const lost = i >= (checking ? run.lives : left);
-              return (
-                <i key={`${i} ${lost}`} data-lost={lost || undefined}>
-                  🍞
-                </i>
-              );
-            })}
-          </span>
-        ) : (
-          "Today’s six"
-        )
-      }
-      stats={run && `🐥 ${total} · 🏆 ${checking ? Math.min(best, run.total) : best}`}
+      game="ducks"
+      lives={now.lives}
+      score={now.score}
       say={
-        <div key={title} data-mood={!over ? undefined : left > 0 && right > 2 ? "good" : "bad"}>
+        <div key={title} data-mood={!over ? undefined : perfect ? "great" : now.lives > 0 && right > 3 ? "good" : "bad"}>
           <h2>{title}</h2>
           <p>{detail}</p>
         </div>
       }
       action={
         checking ? (
-          <button key="skip" className={`${shared.go} ${shared.skip}`} onClick={finish}>
+          <button key="skip" className={`${shared.go} ${shared.skip}`} onClick={(event) => skip(event.timeStamp)}>
             Skip
           </button>
         ) : over ? (
-          <>
-            <button key="deal" className={`${shared.go} ${shared.soon}`} onClick={deal}>
-              {!run ? "Play endless" : left > 0 ? "Keep going" : "Try again"}
-            </button>
-            {run && left === 0 && (
-              <button className={shared.back} onClick={() => setRun(undefined)}>
-                See today’s
-              </button>
-            )}
-          </>
+          <button
+            key="next"
+            className={`${shared.go} ${shared.soon}`}
+            onClick={() => {
+              setOpen(undefined);
+              next("ducks", now);
+            }}
+          >
+            {now.lives > 0 ? "Keep going" : "Try again"}
+          </button>
         ) : (
-          <button key="check" className={shared.go} disabled={!moved} onClick={check}>
-            Check
+          <button key="check" className={shared.go} disabled={!run.turn.order} onClick={(event) => check(event.timeStamp)}>
+            {run.turn.order ? "Check" : "Move a duck first"}
           </button>
         )
       }
@@ -197,49 +173,36 @@ export function Ducks() {
         onPointerCancel={drop}
       >
         <Pond />
-        {!checked && <p>Tap one for a hint</p>}
+        {round === 0 && !checked && <p>Tap one for a hint</p>}
         {/* Always in the order they were dealt, so they can glide to their places. */}
-        {hand.map(({ name, icon, year }) => {
+        {hand.map((event, i) => {
+          const { name } = event;
           const at = shown.indexOf(name);
           const place = order.indexOf(name);
           const known = checked && (step === undefined || place < step);
+          const by = answer.indexOf(name) - place;
           const top = held?.name === name ? `${held.top}px` : `calc(var(--row) * ${at})`;
           return (
             <div
-              key={name}
+              key={`${id} ${round} ${name}`}
               role="listitem"
-              className={styles.tile}
+              className={tiles.slot}
               data-name={name}
+              data-loose={!checked || undefined}
               data-held={held?.name === name || undefined}
-              data-result={known ? (marks[place] ? "right" : "wrong") : undefined}
-              style={{ "--at": at, transform: `translateY(${top})` } as CSSProperties}
+              data-result={!known ? undefined : marks[place] ? "right" : over ? "moved" : "wrong"}
+              style={{ "--n": i, "--at": at, transform: `translateY(${top})` } as CSSProperties}
             >
               <div tabIndex={0} onKeyDown={(event) => press(event, name)} aria-label={`${at + 1}. ${name}`}>
-                <Duckling />
-                {open === name ? (
-                  <em key="hint" role="status">
-                    {hints[name]}
-                  </em>
-                ) : (
-                  <span key="name">
-                    <span aria-hidden>{icon}</span> {name}
-                  </span>
-                )}
-                {known ? (
-                  <b key="year">
-                    {nameYear(year)}
-                    <small>{marks[place] ? "✓" : "✕"}</small>
-                    <span className="hidden">{marks[place] ? "Right place" : "Wrong place"}</span>
-                  </b>
-                ) : (
-                  <i key="grip" aria-hidden />
-                )}
+                <Tile event={event} hinting={open === name} lead={<Duckling />}>
+                  {known && <Year event={event} mark={marks[place] ? "✓" : over && by ? `${by < 0 ? "↑" : "↓"}${Math.abs(by)}` : "✕"} />}
+                </Tile>
               </div>
             </div>
           );
         })}
       </div>
-      {over && perfect && <Confetti />}
+      {over && perfect && <Confetti after={0.1} />}
     </Arcade>
   );
 }

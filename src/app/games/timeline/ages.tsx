@@ -31,7 +31,7 @@ export const ages: Scene[] = [
           <path d="M335 84q-9-8-1-18 3 6 6 5 5 7-1 13Z" fill="#ffe08a" />
         </g>
         <path d="M316 88l38-6M316 82l38 6" stroke="#2a150c" strokeWidth={6} strokeLinecap="round" />
-        <path d="M0 100V92Q200 80 402 92V100Z" fill="#120805" />
+        <path d="M-900 100V92H0Q200 80 402 92H1300V100Z" fill="#120805" />
       </>
     ),
   },
@@ -48,7 +48,7 @@ export const ages: Scene[] = [
         <g className={styles.sway} stroke="#4c1a0e" strokeWidth={4} fill="none" strokeLinecap="round">
           <path d="M386 90Q382 66 388 50M388 50q-14-10-20 2M388 50q-4-15-18-11M388 50q8-12 14-6M388 50q12 0 11 11" />
         </g>
-        <path d="M0 100V90Q90 78 200 88T402 90V100Z" fill="#6b2614" />
+        <path d="M-900 100V90H0Q90 78 200 88T402 90H1300V100Z" fill="#6b2614" />
       </>
     ),
   },
@@ -58,7 +58,7 @@ export const ages: Scene[] = [
     art: (
       <>
         <circle className={styles.glow} cx={302} cy={46} r={46} fill="#fff6d6" opacity={0.7} />
-        <path d="M0 100V90Q120 74 230 84T402 90V100Z" fill="#b97a1a" />
+        <path d="M-900 100V90H0Q120 74 230 84T402 90H1300V100Z" fill="#b97a1a" />
         <path d="M236 32 302 8 368 32Z" fill="#fffaf0" />
         <path d="M238 32h128v8H238Z" fill="#ecd8a4" />
         {Array.from({ length: 7 }, (_, i) => (
@@ -76,7 +76,7 @@ export const ages: Scene[] = [
     art: (
       <>
         <circle cx={222} cy={30} r={13} fill="#f7f2d8" />
-        <path d="M100 100Q200 50 300 78T402 90V100Z" fill="#2c5250" />
+        <path d="M100 100Q200 50 300 78T402 90H1300V100Z" fill="#2c5250" />
         <g fill="#1a3536">
           <path d="M266 94V44h7v6h6v-6h7v6h6v-6h7V60h40V38h7v6h6v-6h7v6h6v-6h7V94Z" />
           <path d="M306 60V22h6v5h6v-5h6v5h6v-5h6V60Z" />
@@ -84,7 +84,7 @@ export const ages: Scene[] = [
         <path d="M313 92V74a8 8 0 0 1 16 0v18Z" fill="#f2c25c" />
         <path d="M280 62v8M362 56v8M321 34v9" stroke="#f2c25c" strokeWidth={4} strokeLinecap="round" />
         <path d="M321 22V6l17 5-17 6M282 44V28l14 5-14 5M362 38V22l14 5-14 5" stroke="#1a3536" strokeWidth={2} fill="#d9503f" />
-        <path d="M0 100V94Q200 82 402 92V100Z" fill="#132829" />
+        <path d="M-900 100V94H0Q200 82 402 92H1300V100Z" fill="#132829" />
       </>
     ),
   },
@@ -102,7 +102,7 @@ export const ages: Scene[] = [
           <path d="M308 26v14M301 33h14" stroke="#d9503f" strokeWidth={4} />
           <path d="M308 8l15-4v8Z" fill="#d9503f" />
         </g>
-        <path d={`M0 100V88${"q17-8 34 0t34 0".repeat(6)}V100Z`} fill="#144e68" />
+        <path d={`M-900 100V88H0${"q17-8 34 0t34 0".repeat(6)}H1300V100Z`} fill="#144e68" />
       </>
     ),
   },
@@ -118,7 +118,7 @@ export const ages: Scene[] = [
         </g>
         <path d="M314 6 318 36 326 62 344 94H331Q314 66 297 94H284L302 62 310 36Z" fill="#2e1830" />
         <path d="M301 62h26M307 40h14" stroke="#2e1830" strokeWidth={5} />
-        <path d="M0 92h402v8H0Z" fill="#2e1830" />
+        <path d="M-900 92H1300v8H-900Z" fill="#2e1830" />
       </>
     ),
   },
@@ -130,7 +130,7 @@ export const ages: Scene[] = [
         {stars}
         <circle cx={372} cy={24} r={16} fill="#ff8fc7" />
         <ellipse cx={372} cy={24} rx={27} ry={5} fill="none" stroke="#ffd1ea" strokeWidth={3} transform="rotate(-18 372 24)" />
-        <path d="M0 100V96Q290 70 402 92V100Z" fill="#c9c4ea" />
+        <path d="M-900 100V96H0Q290 70 402 92H1300V100Z" fill="#c9c4ea" />
         <g className={styles.rocket}>
           <path d="M296 60q8 34 16 0Z" fill="#ffc23d" />
           <path d="M304 8q17 16 13 52H291Q287 24 304 8Z" fill="#fff" />
@@ -143,20 +143,27 @@ export const ages: Scene[] = [
   },
 ];
 
-/** One scene behind each row. The last has a rocket, which leaves when a round is flawless. */
+/** One scene behind each row. The last has a rocket, which leaves in a `Liftoff` when a round is flawless. */
 export function Scenery({ scenes, launch }: { scenes: Scene[]; launch: boolean }) {
   return (
     <div className={styles.ages} data-launch={launch || undefined} aria-hidden>
       {scenes.map(({ sky, ground, art }, i) => (
         <div key={i} className={styles.age} style={{ "--i": i, "--sky": sky, "--ground": ground } as CSSProperties}>
-          {/* The outer two only show on a wide screen. */}
-          {["left", "middle", "right"].map((place) => (
-            <svg key={place} data-place={place} viewBox="0 0 402 100">
-              {art}
-            </svg>
-          ))}
+          <svg viewBox="0 0 402 100">{art}</svg>
         </div>
       ))}
     </div>
   );
 }
+
+/** In front of everything, from the bottom of the timeline to the top of the screen. */
+export const Liftoff = () => (
+  <svg className={styles.liftoff} viewBox="0 0 48 130" aria-hidden>
+    <path d="M14 66Q24 150 34 66Z" fill="#ff9a2e" />
+    <path d="M18 66Q24 118 30 66Z" fill="#ffe08a" />
+    <path d="M24 2q20 18 16 62H8Q4 20 24 2Z" fill="#fff" />
+    <path d="M24 2q12 10 15 26H9Q12 12 24 2Z" fill="#ff5f7e" />
+    <circle cx={24} cy={40} r={7} fill="#4bd6ff" stroke="#2a2170" strokeWidth={2.5} />
+    <path d="M8 46-2 72l14-8ZM40 46l10 26-14-8Z" fill="#ff5f7e" />
+  </svg>
+);

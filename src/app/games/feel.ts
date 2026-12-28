@@ -1,4 +1,4 @@
-import { getSaved } from "./saved";
+import { isMuted } from "./runs";
 
 // Sounds and buzzes. Made on the spot, so there are no files to load.
 
@@ -44,7 +44,7 @@ const buzzes = { tick: 4, snip: 10, land: 25, quack: 15, plop: 40, good: 20, gre
 
 export function feel(kind: keyof typeof buzzes, step = 0) {
   navigator.vibrate?.(buzzes[kind]); // Not on iPhones, which don't allow it.
-  if (getSaved().muted) return;
+  if (isMuted()) return;
   try {
     audio ??= new AudioContext();
     void audio.resume();
