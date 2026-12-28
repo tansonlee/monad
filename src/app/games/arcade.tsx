@@ -5,19 +5,18 @@ import { type ReactNode, useEffect, useState } from "react";
 import styles from "./games.module.css";
 import { allLives, type Game, mute, useGames } from "./runs";
 
-const games: Record<Game, { href: string; label: string; life: string }> = {
-  cut: { href: "/games", label: "One Cut", life: "✂️" },
-  timeline: { href: "/games/timeline", label: "Timeline", life: "🔥" },
-  roadtrip: { href: "/games/roadtrip", label: "Road Trip", life: "⛽" },
-  ducks: { href: "/games/ducks", label: "Ducks", life: "🍞" },
+const games: Record<Game, { href: string; label: string }> = {
+  cut: { href: "/games", label: "One Cut" },
+  timeline: { href: "/games/timeline", label: "Timeline" },
+  roadtrip: { href: "/games/roadtrip", label: "Road Trip" },
+  ducks: { href: "/games/ducks", label: "Ducks" },
 };
-export const lifeOf = (game: Game) => games[game].life;
 
 type Props = {
   game: Game;
   lives?: number;
   score?: number;
-  /** The big line, above the game. */
+  /** A headline, and at most one quiet line. */
   say?: ReactNode;
   /** Behind everything, from edge to edge. */
   backdrop?: ReactNode;
@@ -29,42 +28,51 @@ type Props = {
 
 export function Arcade({ game, lives = 0, score = 0, say, backdrop, onPointerDown, action, children }: Props) {
   const found = useGames();
-  const { label, life } = games[game];
-  const best = found?.runs[game].best ?? 0;
+  const { label } = games[game];
   const muted = found?.muted;
+  const menu = `${game}-menu`;
   return (
     <div className={styles.arcade} data-game={label} onPointerDown={onPointerDown}>
       {backdrop}
-      <h1 className="hidden">{label}</h1>
       <header>
-        <div className={styles.tabs}>
-          {Object.values(games).map(({ href, label: name }) => (
-            <Link key={href} href={href} aria-current={name === label ? "page" : undefined}>
-              {name}
-            </Link>
-          ))}
-        </div>
-        <button className={styles.sound} aria-label="Sound" aria-pressed={!muted} onClick={() => mute(!muted)}>
-          {muted ? "🔇" : "🔊"}
-        </button>
-      </header>
-      <div className={styles.stats}>
-        {found && (
-          <>
-            <span className={styles.lives} role="img" aria-label={`${lives} of ${allLives} lives left`}>
-              {Array.from({ length: allLives }, (_, i) => (
-                <i key={`${i} ${i < lives}`} data-lost={i >= lives || undefined}>
-                  {life}
-                </i>
-              ))}
-            </span>
-            <span className={styles.score} data-best={(best > 0 && score > best) || undefined}>
-              <b key={score}>{score}</b>
-              <span className="hidden"> points</span>
-              {best > 0 && <span>🏆 {Math.max(best, score)}</span>}
-            </span>
-          </>
+        <h1>
+          <button className={styles.title} popoverTarget={menu} aria-label={`${label}. Change game`}>
+            {label}
+            <svg viewBox="0 0 12 8" aria-hidden>
+              <path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </h1>
+        {score > 0 && (
+          <b key={score} className={styles.score}>
+            {score}
+            <span className="hidden"> points</span>
+          </b>
         )}
+        {found && (
+          <span className={styles.lives} role="img" aria-label={`${lives} of ${allLives} lives left`}>
+            {Array.from({ length: allLives }, (_, i) => (
+              <svg key={`${i} ${i < lives}`} data-lost={i >= lives || undefined} viewBox="0 0 24 22">
+                <path d="M12 21.5C5 16.2 1 12.4 1 7.4A6 6 0 0 1 12 4.2 6 6 0 0 1 23 7.4C23 12.4 19 16.2 12 21.5Z" />
+              </svg>
+            ))}
+          </span>
+        )}
+      </header>
+      <div id={menu} popover="auto" className={styles.menu}>
+        {Object.entries(games).map(([key, { href, label: name }]) => {
+          const best = found?.runs[key as Game].best;
+          return (
+            <Link key={key} href={href} aria-current={key === game ? "page" : undefined} onClick={() => document.getElementById(menu)?.hidePopover()}>
+              {name}
+              {!!best && <small>Best {best}</small>}
+            </Link>
+          );
+        })}
+        <button aria-pressed={!muted} onClick={() => mute(!muted)}>
+          Sound
+          <small>{muted ? "Off" : "On"}</small>
+        </button>
       </div>
       <div className={styles.say} role="status">
         {say}

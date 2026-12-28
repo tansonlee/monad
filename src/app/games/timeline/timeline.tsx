@@ -1,35 +1,42 @@
 "use client";
 
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
-import { Arcade, Confetti, lifeOf } from "../arcade";
+import { Arcade, Confetti } from "../arcade";
 import { dealRound, type Event, inOrder, nameYear, timelineEvents, toPlace } from "../events";
 import { feel } from "../feel";
 import styles from "../games.module.css";
 import { hints } from "../hints";
 import { roadtripEvents } from "../roadtrip/events";
 import { places } from "../roadtrip/places";
-import { ending, next, settle, take, useGames } from "../runs";
+import { ending, next, prize, settle, take, useGames } from "../runs";
 import { Tile, Year } from "../tile";
 import tiles from "../tile.module.css";
-import { ages, Liftoff, type Scene, Scenery } from "./ages";
+import { ages, type Scene, Scenery } from "./ages";
 
 /** The same game with different events and looks. */
 const games = {
-  timeline: { events: timelineEvents, scenes: ages, title: "Through the ages", lost: "Your fires went out", won: "You relit a fire" },
-  roadtrip: { events: roadtripEvents, scenes: places, title: "Across North America", lost: "You ran out of gas", won: "You filled up a tank" },
+  timeline: { events: timelineEvents, scenes: ages },
+  roadtrip: { events: roadtripEvents, scenes: places },
 };
 const stretches = [Infinity, 80, 55, 40, 30, 25];
 const bonus = 3;
 
 /** Six events to place in each deal, one at a time. Each mistake costs a life. */
 export function Timeline({ game }: { game: keyof typeof games }) {
-  const { events, scenes, title: name, lost, won } = games[game];
+  const { events, scenes } = games[game];
   const found = useGames();
   const [at, setAt] = useState<number>(); // Where the card would go. Nothing while it's still waiting below.
   const placedAt = useRef(0);
   const run = found?.runs[game];
   const [id, round] = [run?.id, run?.round ?? 0];
-  const deal = useMemo(() => (id === undefined ? undefined : dealRound(events, String(id), round, toPlace + 1, stretches)), [events, id, round]);
+  const first = round === 0 && !run?.best; // Your very first go.
+  const deal = useMemo(() => {
+    if (id === undefined) return;
+    const { hand, stretch } = dealRound(events, String(id), round, toPlace + 1, stretches);
+    // Out of order, so there's always something to drag.
+    if (first && hand[1].year > hand[0].year) hand.unshift(...hand.splice(1, 1));
+    return { hand, stretch };
+  }, [events, id, round, first]);
   if (!run || !deal) return <Arcade game={game} />;
 
   const { hand, stretch } = deal;
@@ -41,36 +48,34 @@ export function Timeline({ game }: { game: keyof typeof games }) {
   const inARow = placed.length - 1 - placed.lastIndexOf(false);
   const known = inOrder(hand.slice(0, placed.length + 1));
   const card = over ? undefined : hand[placed.length + 1];
-  const last = placed.length > 0 ? hand[placed.length] : undefined;
+  const untouched = first && placed.length === 0 && at === undefined; // Or a first tap could cost a life.
 
   function place(when: number) {
-    if (!card || when - placedAt.current < 500) return; // Tapping twice can't place the next one too.
+    if (!card || untouched || when - placedAt.current < 700) return; // Tapping twice can't place the next one too.
     placedAt.current = when;
-    const slot = at ?? known.length;
-    const order = known.toSpliced(slot, 0, card);
+    const order = known.toSpliced(at ?? known.length, 0, card);
     const isRight = inOrder(order).every((event, i) => event === order[i]);
     const now = [...placed, isRight];
     if (!isRight) feel("bad");
     else if (right + 1 === toPlace) feel("launch");
     else feel("good", inARow);
-    const [before, after] = [known[slot - 1]?.year ?? -Infinity, known[slot]?.year ?? Infinity];
-    take(game, { placed: now, off: Math.max(before - card.year, card.year - after, 0) });
+    take(game, { placed: now });
     setAt(undefined);
   }
 
   const [title, detail] = over
     ? now.lives === 0
-      ? [`${now.score} placed`, ending(run, now.score, lost)]
+      ? ["Game over", ending(run, now.score)]
       : flawless
-        ? ["Flawless!", now.wonLife ? won : `We have lift-off. +${bonus} bonus`]
+        ? ["Flawless!", prize(now.wonLife, bonus)]
         : [`${right} of ${toPlace}`, "You made it through"]
-    : !last
+    : placed.length === 0
       ? round === 0
-        ? [name, "Drag it into place, earliest at the top"]
-        : [stretch, `Round ${round + 1}. A tighter stretch of history`]
+        ? ["Drag into order", "Earliest at the top"]
+        : [`Round ${round + 1}`, stretch]
       : placed.at(-1)
-        ? [inARow > 1 ? `${inARow} in a row!` : "Right!", `${last.name}, ${nameYear(last.year)}`]
-        : [`Out by ${run.turn.off} years`, `${last.name}, ${nameYear(last.year)}`];
+        ? [inARow > 1 ? `${inARow} in a row!` : "Right!", round === 0 && placed.length === 1 && "Tap any event for a hint"]
+        : ["Not quite", "You lost a heart. The card is now in place"];
   const mood = flawless ? "great" : placed.length === 0 ? undefined : (over ? now.lives > 0 : placed.at(-1)) ? "good" : "bad";
   return (
     <Arcade
@@ -93,18 +98,16 @@ export function Timeline({ game }: { game: keyof typeof games }) {
               next(game, now);
             }}
           >
-            {now.lives > 0 ? "Keep going" : "Try again"}
+            {now.lives > 0 ? "Keep going" : "Play again"}
           </button>
         ) : (
-          <button key="place" className={styles.go} onClick={(event) => place(event.timeStamp)}>
-            Place it
+          <button key="place" className={styles.go} disabled={untouched} onClick={(event) => place(event.timeStamp)}>
+            Place here
           </button>
         )
       }
     >
-      <Events key={`${id} ${round}`} {...{ hand, placed, known, card, at, setAt, place, scenes }} launch={flawless}>
-        {round === 0 && placed.length === 0 && <p>A mistake costs one {lifeOf(game)} · Tap a card for a hint</p>}
-      </Events>
+      <Events key={`${id} ${round}`} {...{ hand, placed, known, card, at, setAt, place, scenes }} launch={flawless} />
       {flawless && <Confetti after={1.2} />}
     </Arcade>
   );
@@ -123,14 +126,13 @@ type Props = {
   place: (when: number) => void;
   scenes: Scene[];
   launch: boolean;
-  children: React.ReactNode;
 };
 
 /**
  * The timeline grows up from the next card, so everything is near your thumb. Letting go never places the card, so a
  * slip can't cost a life.
  */
-function Events({ hand, placed, known, card, at, setAt, place, scenes, launch, children }: Props) {
+function Events({ hand, placed, known, card, at, setAt, place, scenes, launch }: Props) {
   const [top, setTop] = useState<number>(); // Where the card is while you drag it.
   const [open, setOpen] = useState<string>(); // The event whose hint is showing.
   const drag = useRef<{ id: number; from: number; grip: number; moved: boolean; tapped?: string }>(undefined);
@@ -197,7 +199,7 @@ function Events({ hand, placed, known, card, at, setAt, place, scenes, launch, c
   return (
     <div
       className={styles.events}
-      style={{ "--rows": rows, "--gap": `${gap}px` } as CSSProperties}
+      style={{ "--rows": rows, "--gap": `${gap}px`, "--empty": empty } as CSSProperties}
       tabIndex={over ? undefined : 0}
       role={over ? "group" : "application"}
       aria-label="Timeline, earliest at the top. Use the up and down arrow keys to move the card, then Enter to place it. Press Space for a hint."
@@ -207,8 +209,7 @@ function Events({ hand, placed, known, card, at, setAt, place, scenes, launch, c
       onPointerCancel={drop}
       onKeyDown={press}
     >
-      <Scenery {...{ scenes, launch }} />
-      {children}
+      <Scenery {...{ scenes, launch }} now={placed.length} />
       <span className="hidden" role="status">
         {at !== undefined && [beside(known[at - 1], "After"), beside(known[at], "Before")].filter(Boolean).join(". ")}
       </span>
@@ -236,13 +237,12 @@ function Events({ hand, placed, known, card, at, setAt, place, scenes, launch, c
           >
             <div>
               <Tile event={event} hinting={open === event.name}>
-                {!isCard && <Year event={event} mark={result && { right: "✓", wrong: "✕", missed: "" }[result]} />}
+                {!isCard && <Year event={event} wrong={result === "wrong"} />}
               </Tile>
             </div>
           </div>
         );
       })}
-      {launch && <Liftoff />}
     </div>
   );
 }

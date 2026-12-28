@@ -5,7 +5,7 @@ import { Arcade, Confetti } from "../arcade";
 import { inOrder, toPlace } from "../events";
 import { feel } from "../feel";
 import shared from "../games.module.css";
-import { ending, next, settle, take, useGames } from "../runs";
+import { ending, next, prize, settle, take, useGames } from "../runs";
 import { Tile, Year } from "../tile";
 import tiles from "../tile.module.css";
 import { dealDucks, inARow } from "./deal";
@@ -119,21 +119,19 @@ export function Ducks() {
   const [title, detail] = checking
     ? ["Quack, quack…", ""]
     : !over
-      ? round === 0
-        ? ["Get your ducks in a row", "Drag to sort them, earliest at the top"]
-        : [stretch, `Round ${round + 1}. Earliest at the top`]
+      ? [round === 0 ? "Drag into order" : `Round ${round + 1}`, round === 0 ? "Earliest at the top. Tap one for a hint" : stretch]
       : now.lives === 0
-        ? [`${now.score} ducks in a row`, ending(run, now.score, "You ran out of bread")]
+        ? ["Game over", ending(run, now.score)]
         : perfect
-          ? ["All in a row!", now.wonLife ? "You won back a slice of bread" : `Quacking good. +${bonus} bonus`]
-          : [`${right} of ${toPlace} in a row`, right === toPlace - 1 ? "So close! Just one out of place" : "Here’s the right order"];
+          ? ["Ducks in a row!", prize(now.wonLife, bonus)]
+          : [`${right} of ${toPlace}`, "Get all 6 to keep your heart"];
   return (
     <Arcade
       game="ducks"
       lives={now.lives}
       score={now.score}
       say={
-        <div key={title} data-mood={!over ? undefined : perfect ? "great" : now.lives > 0 && right > 3 ? "good" : "bad"}>
+        <div key={title} data-mood={!over ? undefined : perfect ? "great" : "bad"}>
           <h2>{title}</h2>
           <p>{detail}</p>
         </div>
@@ -152,11 +150,11 @@ export function Ducks() {
               next("ducks", now);
             }}
           >
-            {now.lives > 0 ? "Keep going" : "Try again"}
+            {now.lives > 0 ? "Keep going" : "Play again"}
           </button>
         ) : (
           <button key="check" className={shared.go} disabled={!run.turn.order} onClick={(event) => check(event.timeStamp)}>
-            {run.turn.order ? "Check" : "Move a duck first"}
+            Check
           </button>
         )
       }
@@ -173,14 +171,12 @@ export function Ducks() {
         onPointerCancel={drop}
       >
         <Pond />
-        {round === 0 && !checked && <p>Tap one for a hint</p>}
         {/* Always in the order they were dealt, so they can glide to their places. */}
         {hand.map((event, i) => {
           const { name } = event;
           const at = shown.indexOf(name);
           const place = order.indexOf(name);
           const known = checked && (step === undefined || place < step);
-          const by = answer.indexOf(name) - place;
           const top = held?.name === name ? `${held.top}px` : `calc(var(--row) * ${at})`;
           return (
             <div
@@ -188,14 +184,14 @@ export function Ducks() {
               role="listitem"
               className={tiles.slot}
               data-name={name}
-              data-loose={!checked || undefined}
+              data-loose={!known || undefined}
               data-held={held?.name === name || undefined}
               data-result={!known ? undefined : marks[place] ? "right" : over ? "moved" : "wrong"}
               style={{ "--n": i, "--at": at, transform: `translateY(${top})` } as CSSProperties}
             >
               <div tabIndex={0} onKeyDown={(event) => press(event, name)} aria-label={`${at + 1}. ${name}`}>
                 <Tile event={event} hinting={open === name} lead={<Duckling />}>
-                  {known && <Year event={event} mark={marks[place] ? "✓" : over && by ? `${by < 0 ? "↑" : "↓"}${Math.abs(by)}` : "✕"} />}
+                  {known && <Year event={event} wrong={!marks[place]} />}
                 </Tile>
               </div>
             </div>
@@ -207,7 +203,6 @@ export function Ducks() {
   );
 }
 
-/** Its feet are under the water, until it tips over. */
 function Duckling() {
   return (
     <svg className={styles.duckling} viewBox="0 0 44 40" aria-hidden>
@@ -218,26 +213,17 @@ function Duckling() {
         <path d="M37 9l6 2q0 3-6 3Z" fill="#f58a1f" />
         <circle cx={32} cy={10} r={1.7} fill="#3b2508" />
       </g>
-      <path d="M0 31q5.5-4 11 0t11 0 11 0 11 0V40H0Z" fill="#7fd3d6" />
-      <path d="M0 31q5.5-4 11 0t11 0 11 0 11 0" fill="none" stroke="#fff" strokeWidth={1.5} />
     </svg>
   );
 }
 
-/** Hills, reeds and the mother duck above the water, and lily pads on it. */
+/** Hills and the mother duck, above the water. */
 function Pond() {
-  const reed = (x: number, tall: number) => (
-    <g key={x}>
-      <path d={`M${x} 72Q${x + 2} ${72 - tall / 2} ${x} ${72 - tall}`} stroke="#4d8f45" strokeWidth={3} fill="none" />
-      <path d={`M${x} ${72 - tall}v14`} stroke="#8a5a33" strokeWidth={7} strokeLinecap="round" />
-    </g>
-  );
   return (
     <div className={styles.pond} aria-hidden>
       <svg className={styles.bank} viewBox="0 0 402 72">
-        <path d="M-900 72V44Q-700 20-480 40T-100 34 120 40 300 30 500 38 900 26 1300 44V72Z" fill="#a9d977" />
-        <path d="M-900 72V58Q-600 44-300 56T60 52 260 58 500 50 900 58 1300 52V72Z" fill="#7dc063" />
-        {[reed(14, 46), reed(26, 34), reed(38, 52), reed(388, 40)]}
+        <path d="M-900 72V44Q-700 20-480 40T-100 34 120 40 300 30 500 38 900 26 1300 44V72Z" fill="#8cc48a" />
+        <path d="M-900 72V58Q-600 44-300 56T60 52 260 58 500 50 900 58 1300 52V72Z" fill="#5fa67a" />
         <g className={styles.mother}>
           <path d="M282 47q10 6 24 4 7-6 9-12-2-15 11-17 13 0 13 13 0 6-4 11 6 24-24 26-29 0-29-25Z" fill="#fff" />
           <path d="M298 55q12-6 23 0-5 11-14 10-8-2-9-10Z" fill="#dfe8ee" />
@@ -245,15 +231,8 @@ function Pond() {
           <circle cx={330} cy={33} r={2.4} fill="#2b2b33" />
           <path d="M316 21q3-9 9-4 7-4 8 5-8 5-17-1Z" fill="#ff7f9f" />
         </g>
-        <path d="M-900 68H1300V74H-900Z" fill="#5cc3c9" />
+        <path d="M-900 68H1300V74H-900Z" fill="var(--ground)" />
       </svg>
-      {[0, 1, 2, 3].map((i) => (
-        <svg key={i} className={styles.lily} data-at={i} viewBox="0 0 60 40">
-          <path d="M30 20 58 14A29 17 0 1 1 48 6Z" fill="#4fae6a" />
-          <path d="M30 20 58 14A29 17 0 0 1 4 28Z" fill="#3f9a5b" />
-          {i % 2 === 0 && <path d="M22 20q-6-8 0-12 4 2 5 6 0-8 5-9 4 3 2 9 4-4 8-2 1 7-7 9Z" fill="#ffb3cd" />}
-        </svg>
-      ))}
     </div>
   );
 }

@@ -154,7 +154,7 @@ export function dealRound(events: Event[], seed: string, round: number, count: n
     if (recent.length > 6 && r < round) recent.shift();
   }
   const [from, to] = [Math.floor(stretch[0].year / 10) * 10, Math.ceil(stretch.at(-1)!.year / 10) * 10];
-  return { hand: recent.at(-1)!, stretch: `${nameYear(from)} – ${to > 2020 ? "today" : nameYear(to)}` };
+  return { hand: recent.at(-1)!, stretch: `Between ${nameYear(from)} and ${to > 2020 ? "today" : nameYear(to)}` };
 }
 
 export const nameYear = (year: number) => (year < 0 ? `${-year} BC` : year < 1000 ? `AD ${year}` : String(year));

@@ -1,68 +1,53 @@
-/* Little worlds: a paper sky, a walk through the ages, a road trip and a pond. Nothing here follows the rest of the app.
-   Next hides the page you just left instead of removing it, so a hidden one must not count. */
+/* One sky, one ground, one sentence and one yellow button. White tiles are yours to move, and see-through ones are settled.
+   Nothing here follows the rest of the app. Next hides the page you just left instead of removing it, so a hidden one
+   must not count. */
+:global(body):has(.arcade:not([style*="none"])) {
+  --ink: #2b1c12;
+  --paper: #fffdf8;
+  --go: #ffcb47;
+  --bad: #ffc9bb;
+  --high: #2a1838; /* The top of the sky. */
+}
+
+:global(body):has([data-game="Road Trip"]:not([style*="none"])) {
+  --high: #14264a;
+}
+
+:global(body):has([data-game="Ducks"]:not([style*="none"])) {
+  --high: #17526b;
+  --ground: #155b6b;
+}
+
+:global(body):has([data-game="One Cut"]:not([style*="none"])) {
+  --high: #1d6573;
+  --ground: #24564f;
+}
+
+:global(body):has(.arcade:not([style*="none"])) :global(.edge) {
+  background: var(--high);
+}
+
 :global(main):has(.arcade:not([style*="none"])) {
-  --cocoa: #4a2416;
-  --dim: #7a4a35;
-  --go: #ffce4f;
-  --go-low: #ffab2e;
-  --go-side: #a85f0c;
   position: relative;
   isolation: isolate;
   padding: var(--top) 0 0;
-  background: #170c08; /* The roof of the cave. */
+  background: var(--high);
   color: #fff;
   color-scheme: light;
 }
 
-:global(main):has([data-game="One Cut"]:not([style*="none"])) {
-  --cocoa: #1f4049;
-  --dim: #2b545e;
-  --go: #ee6c4d;
-  --go-low: #d9532f;
-  --go-side: #a63c1f;
-  --off: #ffffff40;
-  background: #8ed0d8;
-  color: var(--cocoa);
-}
-
-:global(body):has(.arcade:not([style*="none"])) :global(.edge) {
-  background: #170c08;
-}
-
-:global(body):has([data-game="One Cut"]:not([style*="none"])) :global(.edge) {
-  background: #8ed0d8;
-}
-
-:global(main):has([data-game="Road Trip"]:not([style*="none"])) {
-  --cocoa: #12324f;
-  --dim: #3d5a75;
-  --go: #ff6b5e;
-  --go-low: #e8434f;
-  --go-side: #a01f35;
-  background: #061527; /* An Arctic night. */
-}
-
-:global(body):has([data-game="Road Trip"]:not([style*="none"])) :global(.edge) {
-  background: #061527;
-}
-
 :global(main):has([data-game="Ducks"]:not([style*="none"])) {
-  --cocoa: #1b4a57;
-  --dim: #3a6470;
-  --go: #ffb23e;
-  --go-low: #ff932b;
-  --go-side: #b3540b;
-  --off: #ffffff99;
-  background: linear-gradient(#ffe9b8, #fff7dc 16rem);
-  color: var(--cocoa);
+  background: linear-gradient(in oklab, var(--high) 2rem, #2b7485 7rem, #b9e4d6 13rem);
 }
 
-:global(body):has([data-game="Ducks"]:not([style*="none"])) :global(.edge) {
-  background: #ffe9b8;
+:global(main):has([data-game="One Cut"]:not([style*="none"])) {
+  background: linear-gradient(var(--high), #bfe6de 78%);
 }
 
-.arcade[data-game="Ducks"] .go {
-  color: #43200a;
+@media (min-height: 36rem) {
+  :global(main):has(.arcade:not([style*="none"])) {
+    overflow: clip; /* The scenery goes from edge to edge. */
+  }
 }
 
 .arcade {
@@ -73,7 +58,6 @@
   max-width: 32rem;
   margin: 0 auto;
   padding: 0 1rem 1rem;
-  overflow: clip; /* The sprinkles. */
   font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   user-select: none;
   -webkit-user-select: none;
@@ -84,106 +68,133 @@
   border: 0;
 }
 
+/* The game, your score and your lives. */
 .arcade header {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.75rem;
+  padding: 0 0.25rem;
 }
 
-.tabs {
-  flex: 1;
+.arcade .title {
   display: flex;
-  padding: 0.25rem;
-  border-radius: 2rem;
-  background: #fffdf9;
-  box-shadow: 0 0.15rem 0 #54282b26;
-}
-
-.tabs a {
-  flex: 1;
-  padding: 0.625rem 0;
-  border-radius: 2rem;
-  color: var(--dim);
-  font-size: clamp(0.75rem, 3.3vw, 0.875rem);
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.75rem;
+  padding: 0 0.5rem 0 0;
+  background: none;
+  color: inherit;
+  font-size: 1.0625rem;
   font-weight: 600;
-  line-height: 1.25rem;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
+  anchor-name: --game;
 }
 
-.tabs a[aria-current] {
-  background: var(--cocoa);
-  color: #fff;
-}
-
-.arcade .sound {
-  width: 3rem;
-  height: 3rem;
-  padding: 0;
-  border-radius: 50%;
-  background: #fffdf9;
-  box-shadow: 0 0.15rem 0 #54282b26;
+.title svg {
+  width: 0.6875rem;
+  opacity: 0.7;
 }
 
 .score {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  height: 1.875rem;
-  padding: 0 0.875rem;
-  border-radius: 1rem;
-  background: #ffffffa6;
-  transition: background 0.3s;
-}
-
-.score b {
-  font-size: 1.0625rem;
-  font-weight: 800;
-  animation: tally 0.3s ease-out;
-}
-
-/* Better than your best. */
-.score[data-best] {
-  background: #ffd23e;
-  color: #4a2a00;
-}
-
-.stats {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 2.25rem;
-  margin-top: 1.375rem;
-  padding: 0 0 0 0.25rem;
-  color: var(--dim);
-  font-size: 0.875rem;
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  animation: tally 0.3s ease-out;
 }
 
 .lives {
   display: flex;
   gap: 0.25rem;
-  font-size: 1.375rem;
-  line-height: 1;
 }
 
-.lives i {
-  font-style: normal;
+.lives svg {
+  width: 1.0625rem;
+  fill: #fff;
   animation: pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
 .lives [data-lost] {
-  filter: grayscale(1);
-  opacity: 0.3;
+  opacity: 0.28;
   animation: shake 0.5s;
 }
 
+/* The other games, and sound. */
+.menu {
+  position: fixed;
+  inset: calc(var(--top) + 2.75rem) auto auto 1rem;
+  width: 15rem;
+  margin: 0;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--paper);
+  box-shadow: 0 1rem 3rem #00000052;
+  color: var(--ink);
+}
+
+@supports (position-area: bottom span-right) {
+  .menu {
+    inset: auto;
+    position-anchor: --game;
+    position-area: bottom span-right;
+  }
+}
+
+.menu:popover-open {
+  animation: rise 0.2s ease-out;
+}
+
+.menu > * {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 2.875rem;
+  padding: 0 0.875rem;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.menu small {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.menu [aria-current] {
+  background: #2b1c1212;
+}
+
+.arcade .menu button {
+  margin-top: 0.8125rem;
+  overflow: visible;
+}
+
+.menu button::before {
+  content: "";
+  position: absolute;
+  right: 1.25rem;
+  left: 1.25rem;
+  height: 1px;
+  margin-top: -3.625rem;
+  background: #2b1c121f;
+}
+
 .say {
-  display: grid;
-  place-items: center;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 0.75rem var(--high), 0 0 0.25rem var(--high); /* The scenery can be right behind it. */
   height: 5rem;
-  text-align: center;
+  padding: 0.5rem 0.25rem 0;
 }
 
 .say > div {
@@ -191,68 +202,53 @@
 }
 
 .say h2 {
-  font-size: 1.625rem;
-  font-weight: 800;
-  line-height: 1.2;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .say p {
-  margin-top: 0.125rem;
-  color: var(--dim);
+  margin-top: 0.25rem;
+  color: #ffffffe6;
   font-size: 0.9375rem;
-  line-height: 1.25;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
+/* One Cut's score, and what it means once it has finished counting. */
 .say strong {
   display: block;
   font-size: 3.5rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .say .late {
-  color: var(--cocoa);
-  font-weight: 700;
   animation: rise 0.35s 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-}
-
-.say [data-mood="good"] h2 {
-  color: #23845c;
-}
-
-.say [data-mood="bad"] {
-  animation: shake 0.45s;
-}
-
-.say [data-mood="bad"] h2 {
-  color: #cc2f55;
-}
-
-.say [data-mood="great"] h2 {
-  font-size: 2.25rem;
-  animation: tada 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-
-.say [data-mood="great"] :is(h2, strong) {
-  color: #1c6b49;
-}
-
-/* One Cut's score, once it has finished counting. */
-.say [data-mood]:has(strong) {
-  animation-delay: 0.9s;
 }
 
 .say [data-mood] strong {
   animation: verdict 0.3s 0.85s ease-out backwards;
 }
 
-.say [data-mood="good"] strong {
-  color: #1c6b49;
+.say [data-mood="bad"] {
+  animation: shake 0.45s;
 }
 
-.say [data-mood="bad"] strong {
-  color: #b3263f;
+.say [data-mood="bad"]:has(strong) {
+  animation-delay: 0.9s;
+}
+
+.say [data-mood="great"] h2 {
+  transform-origin: 0 50%;
+  animation: tada 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.say [data-mood="great"] :is(h2, strong) {
+  color: var(--go);
 }
 
 .stage {
@@ -269,54 +265,42 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: row-reverse;
-  gap: 0.5rem;
-  padding-top: 1.25rem;
+  padding-top: 0.875rem;
 }
 
 .arcade .go {
   flex: 1;
-  height: 3.75rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(var(--go), var(--go-low));
-  box-shadow: 0 0.3rem 0 var(--go-side);
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 800;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--go);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
   transition:
-    transform 0.1s,
-    box-shadow 0.1s;
+    scale 0.15s,
+    background 0.2s;
 }
 
 .arcade .go:active {
-  transform: translateY(0.25rem);
-  box-shadow: 0 0.05rem 0 var(--go-side);
+  scale: 0.97;
   opacity: 1;
 }
 
 .arcade .go:disabled {
-  background: var(--off);
-  box-shadow: none;
-  transform: translateY(0.25rem);
-  color: var(--cocoa);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  background: #ffffff2e;
+  color: #ffffffa6;
+  scale: 1;
   cursor: default;
+}
+
+.arcade .skip {
+  background: #ffffff2e;
+  color: #fff;
 }
 
 /* Arrives a moment late, so tapping twice can't skip how you did. */
 .soon {
   animation: soon 0.3s 0.9s backwards;
-}
-
-.arcade .skip {
-  background: #fffaf0;
-  box-shadow: 0 0.3rem 0 #00000026;
-  color: var(--dim);
-}
-
-.arcade .skip:active {
-  box-shadow: 0 0.05rem 0 #00000026;
 }
 
 /* One Cut */
@@ -327,36 +311,11 @@
   overflow: hidden;
 }
 
-.sunny {
-  position: absolute;
-  top: calc(var(--top) + 11.75rem);
-  right: calc(50% - min(50%, 24rem) - 1.25rem);
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  background: #ffe08a;
-  box-shadow: 0.1rem 0.3rem 0 #24474f33;
-}
-
-.cloud {
-  position: absolute;
-  top: calc(var(--top) + 12rem);
-  left: calc(50% - min(50%, 24rem) + 0.25rem);
-  width: 7rem;
-  animation: drift 9s ease-in-out infinite alternate;
-}
-
-@media (max-height: 700px) {
-  .cloud {
-    display: none;
-  }
-}
-
 .hills {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 38%;
+  height: 41%;
 }
 
 .table {
@@ -383,7 +342,7 @@
 }
 
 .board:focus-visible {
-  box-shadow: 0 0 0 3px var(--cocoa);
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .whole {
@@ -391,13 +350,13 @@
 }
 
 .aim line {
-  stroke: var(--cocoa);
+  stroke: #1f4049;
   stroke-width: 0.8;
   stroke-dasharray: 2.4 1.4;
 }
 
 .aim circle {
-  fill: #ee6c4d;
+  fill: #1f4049;
   stroke: #fff;
   stroke-width: 1.2;
   cursor: grab;
@@ -409,25 +368,6 @@
   font-weight: 800;
   text-anchor: middle;
   animation: appear 0.3s backwards;
-}
-
-/* Where half was, on the heavier side. */
-.fair {
-  display: none;
-  stroke: #1f4049;
-  stroke-width: 1.8;
-  stroke-dasharray: 4 3;
-}
-
-[data-settled] .fair {
-  display: block;
-  animation: appear 0.4s 0.5s backwards;
-}
-
-@keyframes drift {
-  to {
-    transform: translateX(1.5rem);
-  }
 }
 
 .confetti {
@@ -458,49 +398,7 @@
   border-radius: 0.125rem;
 }
 
-/* Timeline */
-.arcade:not([data-game="One Cut"]) {
-  overflow: visible; /* The scenery goes from edge to edge. */
-}
-
-@media (min-height: 36rem) {
-  :global(main):has([data-game]:not([data-game="One Cut"], [style*="none"])) {
-    overflow: clip;
-  }
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) :is(.stats, .say p) {
-  color: #f3d9c0;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="good"] h2 {
-  color: #8df0b5;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="great"] h2 {
-  color: #ffd76a;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .score:not([data-best]) {
-  background: #ffffff26;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="bad"] h2 {
-  color: #ffa08f;
-}
-
-:is([data-game="Timeline"], [data-game="Road Trip"]) .go {
-  color: #3a1d05;
-}
-
-[data-game="Road Trip"] :is(.stats, .say p) {
-  color: #cfe3f2;
-}
-
-[data-game="Road Trip"] .go {
-  color: #fff;
-}
-
+/* Timeline and Road Trip */
 .events {
   --row: clamp(2.25rem, (100cqh - var(--gap)) / var(--rows), 5rem);
   position: relative;
@@ -509,49 +407,59 @@
   touch-action: none;
 }
 
-.events > p {
-  position: relative;
-  width: fit-content;
-  margin: 0 auto;
-  padding: 0.5rem 1rem;
-  border-radius: 2rem;
-  background: #170c08b3;
-  color: #ffe9d2;
-  font-size: 0.875rem;
-  text-align: center;
-}
-
+/* The horizon is just above the top tile, and the ground rises as the timeline fills. */
 .ages {
+  --art: clamp(4.75rem, var(--row) * var(--empty) + 2.5rem, 11.5rem);
   position: absolute;
+  z-index: -1;
   inset: 0 -1rem;
   pointer-events: none;
 }
 
 .age {
   position: absolute;
-  inset: calc(var(--row) * var(--i)) 0 auto;
-  height: calc(var(--row) + 1px);
+  inset: calc(var(--row) * var(--empty) - 0.5rem - var(--art) + 4px) 0 auto;
+  height: var(--art);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    top 0.35s,
+    height 0.35s,
+    opacity 0s 0.5s,
+    visibility 0s 0.5s;
 }
 
-.age:last-child {
-  height: calc(var(--row) + var(--gap));
+/* Each is on top of the one before, so it can fade in over it. */
+.age[data-now] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    top 0.35s,
+    height 0.35s,
+    opacity 0.5s;
 }
 
-/* The sky, then the ground, out to both edges of the screen. */
+.age::before,
+.age::after {
+  content: "";
+  position: absolute;
+  right: -100vw;
+  left: -100vw;
+}
+
 .age::before {
-  content: "";
-  position: absolute;
-  inset: 0 -100vw;
-  background:
-    linear-gradient(var(--ground) 0 0) 0 100% / 100% 8% no-repeat,
-    var(--sky);
+  top: -100vh;
+  bottom: 4%;
+  background: linear-gradient(
+    in oklab to top,
+    var(--horizon),
+    color-mix(in oklab, var(--horizon) 45%, var(--high)) calc(var(--art) * 0.45),
+    var(--high) calc(var(--art) + 3rem)
+  );
 }
 
-/* On to the bottom of the screen. */
-.age:last-child::after {
-  content: "";
-  position: absolute;
-  inset: 99% -100vw auto;
+.age::after {
+  top: 99%;
   height: 100vh;
   background: var(--ground);
 }
@@ -605,19 +513,7 @@
 }
 
 [data-launch] .rocket {
-  visibility: hidden;
-}
-
-.liftoff {
-  position: absolute;
-  z-index: 3;
-  right: 4.5rem;
-  bottom: -2.5rem;
-  height: 9rem;
-  overflow: visible;
-  visibility: hidden;
-  pointer-events: none;
-  animation: launch 1.5s 0.15s cubic-bezier(0.6, 0, 0.9, 0.6);
+  animation: launch 1.3s 0.5s cubic-bezier(0.6, 0, 0.9, 0.6) forwards;
 }
 
 @keyframes flicker {
@@ -685,10 +581,6 @@
 }
 
 @keyframes launch {
-  from,
-  to {
-    visibility: visible;
-  }
   8%,
   16%,
   24% {
@@ -721,7 +613,7 @@
 
 @keyframes verdict {
   from {
-    color: var(--cocoa);
+    color: #fff;
   }
   50% {
     transform: scale(1.12);
@@ -783,5 +675,12 @@
 @media (max-width: 640px) {
   .arcade {
     height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .age,
+  .age[data-now] {
+    transition: none;
   }
 }

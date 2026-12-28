@@ -12,8 +12,8 @@ const pine = (x: number, y: number, size: number) => (
 export const places: Scene[] = [
   {
     // The northern lights, and a moose.
-    sky: "linear-gradient(#061527, #14506a)",
-    ground: "#dcecf5",
+    horizon: "#2f8f96",
+    ground: "#24455c",
     art: (
       <>
         {stars}
@@ -21,7 +21,7 @@ export const places: Scene[] = [
           <path d="M120 40Q180 8 240 30T360 18 420 26" stroke="#5df2b0" strokeWidth={12} opacity={0.45} />
           <path d="M150 54Q210 24 270 42T400 34" stroke="#a78bff" strokeWidth={8} opacity={0.45} />
         </g>
-        <path d="M-900 100V94H0Q200 80 402 90H1300V100Z" fill="#dcecf5" />
+        <path d="M-900 100V94H0Q200 80 402 90H1300V100Z" fill="var(--ground)" />
         <g fill="#0b2a35">{[pine(214, 90, 34), pine(236, 89, 24), pine(386, 91, 38)]}</g>
         <g fill="#2a1a16">
           <path d="M290 56q14-8 32-4l12-10 14 4 6 8-6 4-8-1-6 11-4 20h-4l-1-18h-22l-3 18h-4l-1-20q-8-4-5-12Z" />
@@ -32,15 +32,15 @@ export const places: Scene[] = [
   },
   {
     // The Rockies.
-    sky: "linear-gradient(#ffc7a8, #f3909a)",
-    ground: "#1f6f78",
+    horizon: "#f7a99c",
+    ground: "#17484f",
     art: (
       <>
         <circle cx={232} cy={36} r={17} fill="#fff1cf" />
         <path d="M170 92 226 46 262 74 318 12 402 88V92Z" fill="#5a5c8f" />
         <path d="M318 12 402 88H336Z" fill="#454672" />
         <path d="M318 12 296 36l9-2 6 8 8-8 9 9 7-6 8 1ZM226 46l-14 12 9-1 6 5 6-6 8 2Z" fill="#fff" />
-        <path d="M-900 100V88H1300V100Z" fill="#1f6f78" />
+        <path d="M-900 100V88H1300V100Z" fill="var(--ground)" />
         <path d="M250 93h54M320 96h46" stroke="#7fd0d0" strokeWidth={2} strokeLinecap="round" />
         <g fill="#17443f">{[pine(196, 90, 26), pine(212, 91, 34), pine(372, 91, 36), pine(390, 90, 26)]}</g>
       </>
@@ -48,8 +48,8 @@ export const places: Scene[] = [
   },
   {
     // Niagara Falls.
-    sky: "linear-gradient(#bfe9f5, #6fc0dc)",
-    ground: "#1c6d94",
+    horizon: "#86c9dc",
+    ground: "#11465f",
     art: (
       <>
         <g className={styles.glow} fill="none" strokeWidth={4} opacity={0.8}>
@@ -69,14 +69,14 @@ export const places: Scene[] = [
           <circle cx={360} cy={92} r={12} />
           <circle cx={388} cy={91} r={9} />
         </g>
-        <path d="M-900 92H1300V100H-900Z" fill="#1c6d94" />
+        <path d="M-900 92H1300V100H-900Z" fill="var(--ground)" />
         <path d="M206 84h34l-6 10h-22ZM214 84v-7h16v7" fill="#fff" stroke="#d9503f" strokeWidth={2} />
       </>
     ),
   },
   {
     // New York.
-    sky: "linear-gradient(#ffb36b, #e0607e)",
+    horizon: "#f79a6c",
     ground: "#2b1d4a",
     art: (
       <>
@@ -91,13 +91,13 @@ export const places: Scene[] = [
           <path d="M210 53 200 34l4-2 11 17Z" />
           <path d="M202 34q-7-4-2-12 6 5 4 11Z" fill="#ffd76a" />
         </g>
-        <path d="M-900 92H1300V100H-900Z" fill="#2b1d4a" />
+        <path d="M-900 92H1300V100H-900Z" fill="var(--ground)" />
       </>
     ),
   },
   {
     // A diner on Route 66.
-    sky: "linear-gradient(#35346f, #a3568f)",
+    horizon: "#b85f9c",
     ground: "#2a2436",
     art: (
       <>
@@ -110,7 +110,7 @@ export const places: Scene[] = [
           <path d="M262 46V20h76v26Z" fill="#241d3f" stroke="#ff7ac6" strokeWidth={3} />
           <path d="M271 28v10q8 0 8-5t-8-5M286 28v10M293 38V28l7 10V28M314 28h-7v10h7M307 33h5M321 38V28q8 0 8 3t-8 3l8 4" stroke="#7df3ff" strokeWidth={2.4} />
         </g>
-        <path d="M-900 90H1300V100H-900Z" fill="#2a2436" />
+        <path d="M-900 90H1300V100H-900Z" fill="var(--ground)" />
         <path d="M-900 96H1300" stroke="#ffd76a" strokeWidth={1.6} strokeDasharray="14 10" />
         <g className={styles.drive}>
           <path d="M176 92q-2-9 8-10l8-9h20l9 9q12 0 11 10Z" fill="#4bd0c0" />
@@ -123,8 +123,8 @@ export const places: Scene[] = [
   },
   {
     // Chichén Itzá, among the cactuses.
-    sky: "linear-gradient(#ffd27a, #f08a4b)",
-    ground: "#9c4a2c",
+    horizon: "#f3a45c",
+    ground: "#6b2f1f",
     art: (
       <>
         <circle className={styles.glow} cx={318} cy={34} r={34} fill="#fff0bd" opacity={0.8} />
@@ -134,7 +134,7 @@ export const places: Scene[] = [
         <path d="M300 47V32h36v15ZM296 32h44v-4h-44Z" fill="#fbeccb" />
         <path d="M313 47V37h10v10Z" fill="#7a3a22" />
         <path d="M308 92l4-45h12l4 45Z" fill="#dcbb88" />
-        <path d="M-900 100V92H0Q200 84 402 92H1300V100Z" fill="#9c4a2c" />
+        <path d="M-900 100V92H0Q200 84 402 92H1300V100Z" fill="var(--ground)" />
         <path d="M222 92V50M222 74h-12V62M222 68h12V56" stroke="#2f7a55" strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx={222} cy={45} r={4} fill="#ff6f91" />
       </>
@@ -142,13 +142,13 @@ export const places: Scene[] = [
   },
   {
     // Cape Canaveral.
-    sky: "linear-gradient(#2b2370, #e0688e)",
-    ground: "#f6dca6",
+    horizon: "#e8789a",
+    ground: "#47305c",
     art: (
       <>
         {stars}
         <path d="M-900 78H1300V100H-900Z" fill="#2f7fa8" />
-        <path d="M-900 100V96H0Q220 78 402 86H1300V100Z" fill="#f6dca6" />
+        <path d="M-900 100V96H0Q220 78 402 86H1300V100Z" fill="var(--ground)" />
         <path d="M330 90V16h8v74M330 26l8 10-8 10 8 10-8 10 8 10M330 24h-10M330 50h-10" stroke="#d9503f" strokeWidth={2.5} fill="none" />
         <path d="M280 90h64v5h-64Z" fill="#5b5675" />
         <g className={styles.sway} stroke="#5b3324" strokeWidth={4} fill="none" strokeLinecap="round">

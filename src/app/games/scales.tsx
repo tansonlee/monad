@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { feel } from "./feel";
 import styles from "./games.module.css";
 import { Paper, Scissors } from "./paper";
-import { endOf, facing, fairLine, type Line, type Point, split } from "./shapes";
+import { endOf, facing, type Line, type Point, split } from "./shapes";
 
 /* Everything below follows from one clock, in seconds. Finished means the clock is at its end, so skipping, reopening
    and reduced motion all show the same thing. */
@@ -96,18 +96,7 @@ export function Scales({ seed, shape, line, play, onSettle }: Props) {
     });
     if (halves[0].out[0] > 0) halves.reverse(); // Whichever is on the left goes left.
     const size = Math.min(0.62, ...halves.map(({ wide, tall }) => Math.min(35 / wide, 32 / tall)));
-    const fair = fairLine(shape, line).map(endOf);
-    const heavier = halves[0].percent > halves[1].percent ? 0 : 1;
-    const papers = halves.map(({ d, percent }, i) => (
-      <g key={i}>
-        <Paper seed={seed} whole={path(shape)} piece={d} id={`half${i}`} />
-        {i === heavier && percent > 50 && (
-          <g clipPath={`url(#half${i})`} className={styles.fair}>
-            <path d={`M${fair.map((at) => at.join(" ")).join("L")}`} />
-          </g>
-        )}
-      </g>
-    ));
+    const papers = halves.map(({ d }, i) => <Paper key={i} seed={seed} whole={path(shape)} piece={d} id={`half${i}`} />);
     return { halves, size, papers, swings: swing(tiltFor(halves[1].percent - halves[0].percent)) };
   }, [seed, shape, line]);
 
@@ -145,7 +134,6 @@ export function Scales({ seed, shape, line, play, onSettle }: Props) {
   return (
     <svg
       className={styles.weighing}
-      data-settled={!play || undefined}
       viewBox="-50 -50 100 100"
       role="img"
       aria-label={play ? "Weighing the halves" : halves.map(({ percent }) => `${percent.toFixed(1)}%`).join(" on the left and ") + " on the right"}

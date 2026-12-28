@@ -7,8 +7,8 @@ import type { Line } from "./shapes";
 export const allLives = 3;
 export type Game = "cut" | "timeline" | "roadtrip" | "ducks";
 
-/** What you've done this round. `off` is how many years out the last one was. */
-type Turn = { line?: Line; placed?: boolean[]; off?: number; order?: string[]; checked?: boolean };
+/** What you've done this round. */
+type Turn = { line?: Line; placed?: boolean[]; order?: string[]; checked?: boolean };
 /** `lives` and `score` are from the start of the round, and `best` from the start of the run. */
 export type Run = { id: number; round: number; level: number; lives: number; score: number; best: number; turn: Turn };
 type State = { muted: boolean; runs: Record<Game, Run> };
@@ -49,7 +49,13 @@ export function next(game: Game, { lives, score }: { lives: number; score: numbe
   writeRun(game, lives > 0 ? { id, round: round + 1, level: level + (harder ? 1 : 0), lives, score, best, turn: {} } : fresh(Math.max(best, score)));
 }
 
-export function ending({ best }: Run, score: number, lost: string) {
-  if (!best) return lost;
-  return score > best ? "New best!" : score === best ? "Level with your best" : `${best - score} short of your best`;
+const points = (count: number) => `${count} ${count === 1 ? "point" : "points"}`;
+
+/** What a flawless go won you. */
+export const prize = (wonLife: boolean, bonus: number) => (wonLife ? "You won a heart back" : `${bonus} bonus ${bonus === 1 ? "point" : "points"}`);
+
+/** How the run went, once you're out of lives. */
+export function ending({ best }: Run, score: number) {
+  if (!best) return points(score);
+  return `${points(score)}. ${score > best ? "New best!" : score === best ? "Level with your best" : `${best - score} short of your best`}`;
 }

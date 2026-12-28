@@ -6,22 +6,10 @@
   touch-action: none;
 }
 
-.row > p {
-  position: absolute;
-  top: 0.25rem;
-  left: 3.25rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 2rem;
-  background: #fffdf5d9;
-  color: var(--dim);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 /* The water, out to both edges and the bottom of the screen. */
 .pond {
   position: absolute;
-  inset: var(--head) -1rem 0;
+  inset: calc(var(--head) - 0.375rem) -1rem 0;
   pointer-events: none;
 }
 
@@ -30,7 +18,7 @@
   position: absolute;
   inset: 0 -100vw auto;
   height: 200vh;
-  background: linear-gradient(#5cc3c9, #1c8394 34rem, #11627a);
+  background: var(--ground);
 }
 
 .bank {
@@ -47,36 +35,10 @@
   animation: bob 2.6s ease-in-out infinite alternate;
 }
 
-.lily {
-  position: absolute;
-  width: 4.25rem;
-  animation: float 5s ease-in-out infinite alternate;
-}
-
-.lily[data-at="0"] {
-  top: 100%;
-  left: -1rem;
-}
-
-.lily[data-at="1"] {
-  top: 34%;
-  right: -2.75rem;
-}
-
-.lily[data-at="2"] {
-  top: calc(100% + 0.25rem);
-  right: -0.75rem;
-}
-
-.lily[data-at="3"] {
-  top: 58%;
-  left: -3rem;
-}
-
 .duckling {
-  width: 2.5rem;
+  width: 2.125rem;
   max-height: 100%;
-  border-radius: 0.5rem;
+  overflow: visible;
 }
 
 .duckling g {
@@ -109,12 +71,6 @@
   }
   to {
     transform: translate(-6px, 2px) rotate(3deg);
-  }
-}
-
-@keyframes float {
-  to {
-    transform: translate(0.375rem, 0.25rem) rotate(5deg);
   }
 }
 

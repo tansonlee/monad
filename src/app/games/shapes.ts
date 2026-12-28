@@ -99,15 +99,3 @@ export function split(shape: Point[], line: Line) {
 
 /** 100 for two equal halves, 0 for missing it. */
 export const scoreOf = (share: number) => Math.round(Math.min(share, 100 - share) * 20) / 10;
-
-/** The line facing the same way that would have been exactly half. */
-export function fairLine(shape: Point[], line: Line) {
-  const { angle } = facing(line);
-  let [low, high] = [-shapeRadius, shapeRadius];
-  for (let i = 0; i < 30; i++) {
-    const away = (low + high) / 2;
-    if (areaOf(split(shape, lineFacing(angle, away)!).front) > areaOf(shape) / 2) low = away;
-    else high = away;
-  }
-  return lineFacing(angle, low)!;
-}

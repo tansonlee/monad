@@ -4,19 +4,17 @@ import { type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from
 import { Arcade, Confetti, CountUp } from "./arcade";
 import { feel } from "./feel";
 import styles from "./games.module.css";
-import { Paper, paperFor, Scenery } from "./paper";
-import { ending, next, settle, take, useGames } from "./runs";
+import { Paper, Scenery } from "./paper";
+import { ending, next, prize, settle, take, useGames } from "./runs";
 import { Mat, Scales } from "./scales";
 import { distance, endOf, facing, type Line, lineFacing, lineThrough, type Point, scoreOf, shapeFor, split } from "./shapes";
 
 const verdicts: [least: number, words: string][] = [
-  [100, "Perfect balance!"],
+  [100, "Perfect balance"],
   [98, "Barely a wobble"],
   [95, "Light as a feather"],
   [90, "Steady hand"],
   [80, "A little tippy"],
-  [60, "Lopsided"],
-  [0, "Clonk"],
 ];
 
 /** What a sheet has to score. It creeps up each time you make it. */
@@ -68,7 +66,7 @@ export function Cut() {
     setAim(undefined);
   }
 
-  const verdict = verdicts.find(([least]) => (score ?? 0) >= least)![1];
+  const verdict = verdicts.find(([least]) => (score ?? 0) >= least)?.[1];
   const say = playing ? (
     <div key="weighing">
       <h2>Weighing…</h2>
@@ -78,20 +76,18 @@ export function Cut() {
       <strong>{isFresh ? <CountUp to={score} /> : score.toFixed(1)}</strong>
       <p className={styles.late}>
         {now.lives === 0
-          ? `${now.score} balanced. ${ending(run, now.score, "You’re out of scissors")}`
+          ? `Game over with ${ending(run, now.score)}`
           : !passed
-            ? `Needed ${target}`
+            ? `You needed ${target}, so you lost a heart`
             : flawless
-              ? now.wonLife
-                ? "You won back your scissors"
-                : `${verdict} +${bonus} bonus`
+              ? `${verdict}. ${prize(now.wonLife, bonus)}`
               : verdict}
       </p>
     </div>
   ) : (
     <div key={`${seed} aim`}>
-      <h2>{run.round ? `Score ${target} or more` : `Halve the ${paperFor(seed).name} paper`}</h2>
-      <p>{!aim ? "Swipe so both sides weigh the same" : canCut ? "Drag the line or its ends to fine-tune" : "That misses it"}</p>
+      <h2>Cut it in half</h2>
+      <p>{!aim ? `Swipe across the shape. Score ${target} to pass` : canCut ? "Drag the line to adjust it" : "That misses the shape"}</p>
     </div>
   );
 
@@ -110,11 +106,11 @@ export function Cut() {
           </button>
         ) : done ? (
           <button key="next" className={`${styles.go} ${styles.soon}`} onClick={() => next("cut", now, passed)}>
-            {now.lives > 0 ? "Keep going" : "Try again"}
+            {now.lives > 0 ? "Keep going" : "Play again"}
           </button>
         ) : (
           <button key="cut" className={styles.go} disabled={!canCut} onClick={cut}>
-            {canCut ? "Cut" : "Swipe the paper first"}
+            Cut
           </button>
         )
       }
