@@ -10,7 +10,7 @@ export function Mo({ mood = "awake" }: { mood?: "awake" | "happy" | "asleep" }) 
       </g>
       <path className={styles.body} d="M32 14c14 0 23 9 23 24 0 15-7 23-11 23-3 0-4-3-7-3s-3 3-5 3-2-3-5-3-4 3-7 3C16 61 9 53 9 38c0-15 9-24 23-24Z" />
       {mood === "asleep" ? (
-        <path className={styles.line} d="M21 35q11 9 22 0m-19 3-2 4m10-2v4m8-6 2 4" />
+        <path className={styles.line} d="M21 35q11 9 22 0m-19 3-2 4m7-2.5-.7 4m6.7-4 .7 4m4.3-5.5 2 4" />
       ) : (
         <g className={styles.eye}>
           <circle cx="32" cy="34" r="13" fill="#fff" />
