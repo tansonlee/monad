@@ -1,24 +1,18 @@
-/* Two little worlds, a bakery and a paper sky: always daytime, and nothing here follows the rest of the app.
+/* Two little worlds, a paper sky and a walk through the ages. Nothing here follows the rest of the app.
    Next hides the page you just left instead of removing it, so a hidden one must not count. */
 :global(main):has(.arcade:not([style*="none"])) {
-  --stripe: #6cc7c4;
-  --cocoa: #54282b;
-  --dim: #8a4f52;
-  --go: #e8487c;
-  --go-low: #d42f66;
-  --go-side: #9c1c48;
-  --off: #f3dcd3;
-  --off-side: #e2c4b9;
-  --check: #8fdcd64d;
+  --cocoa: #4a2416;
+  --dim: #7a4a35;
+  --go: #ffce4f;
+  --go-low: #ffab2e;
+  --go-side: #a85f0c;
+  --off: #b2abdc;
+  --off-side: #918abf;
   position: relative;
   isolation: isolate;
   padding: var(--top) 0 0;
-  /* A gingham tablecloth. */
-  background:
-    linear-gradient(90deg, var(--check) 50%, #0000 50%) 50% 0 / 3rem 3rem,
-    linear-gradient(var(--check) 50%, #0000 50%) 50% 0 / 3rem 3rem,
-    #fff6ec;
-  color: var(--cocoa);
+  background: #170c08; /* The roof of the cave. */
+  color: #fff;
   color-scheme: light;
 }
 
@@ -31,10 +25,11 @@
   --off: #d5ecdc;
   --off-side: #a9cfb6;
   background: #8ed0d8;
+  color: var(--cocoa);
 }
 
 :global(body):has(.arcade:not([style*="none"])) :global(.edge) {
-  background: #6cc7c4;
+  background: #170c08;
 }
 
 :global(body):has([data-game="One Cut"]:not([style*="none"])) :global(.edge) {
@@ -54,20 +49,6 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-
-/* The shop's awning, from edge to edge. */
-.arcade[data-game="Timeline"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: calc(var(--top) + 4.25rem);
-  background:
-    radial-gradient(circle at 50% 0, var(--stripe) 0.97rem, #0000 1rem) calc(50% - 1rem) 100% / 4rem 1rem repeat-x,
-    radial-gradient(circle at 50% 0, #fff 0.97rem, #0000 1rem) calc(50% + 1rem) 100% / 4rem 1rem repeat-x,
-    linear-gradient(90deg, var(--stripe) 50%, #fff 50%) 50% 0 / 4rem calc(100% - 1rem) repeat-x;
-  filter: drop-shadow(0 0.2rem 0.2rem #54282b33);
 }
 
 .arcade button {
@@ -387,48 +368,181 @@
 }
 
 /* Timeline */
+.arcade[data-game="Timeline"] {
+  overflow: visible; /* The scenery goes from edge to edge. */
+}
+
+@media (min-height: 36rem) {
+  :global(main):has([data-game="Timeline"]:not([style*="none"])) {
+    overflow: clip;
+  }
+}
+
+[data-game="Timeline"] :is(.stats, .say p) {
+  color: #f3d9c0;
+}
+
+[data-game="Timeline"] .say [data-mood="good"] h2 {
+  color: #8df0b5;
+}
+
+[data-game="Timeline"] .say [data-mood="bad"] h2 {
+  color: #ffa08f;
+}
+
+[data-game="Timeline"] .go {
+  color: #3a1d05;
+}
+
+[data-game="Timeline"] .go:disabled {
+  color: #37306b;
+}
+
 .events {
-  --row: clamp(2.25rem, (100cqh - var(--gap)) / var(--rows), 4rem);
-  --cream: radial-gradient(circle at 50% 0, #fffdf8 0.4rem, #0000 0.44rem) 0 0.2rem / 1.25rem 0.6rem repeat-x, linear-gradient(#fffdf8 0.25rem, #0000 0.25rem);
+  --row: clamp(2.25rem, (100cqh - var(--gap)) / var(--rows), 5rem);
   position: relative;
   height: calc(var(--row) * var(--rows) + var(--gap));
+  outline: 0;
   touch-action: none;
 }
 
+.events:focus-visible [data-card] > div {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
 .events > p {
-  padding-top: 1.5rem;
-  color: var(--dim);
-  font-size: 0.9375rem;
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  border-radius: 2rem;
+  background: #170c08b3;
+  color: #ffe9d2;
+  font-size: 0.875rem;
   text-align: center;
+}
+
+.ages {
+  position: absolute;
+  inset: 0 -1rem;
+  pointer-events: none;
+}
+
+.age {
+  position: absolute;
+  inset: calc(var(--row) * var(--i)) 0 auto;
+  height: calc(var(--row) + 1px);
+}
+
+.age:last-child {
+  height: calc(var(--row) + var(--gap));
+}
+
+/* The sky, then the ground, out to both edges of the screen. */
+.age::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  background:
+    linear-gradient(var(--ground) 0 0) 0 100% / 100% 8% no-repeat,
+    var(--sky);
+}
+
+/* On to the bottom of the screen. */
+.age:last-child::after {
+  content: "";
+  position: absolute;
+  inset: 99% -100vw auto;
+  height: 100vh;
+  background: var(--ground);
+}
+
+.age svg {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.age [data-place="left"] {
+  right: 105%;
+}
+
+.age [data-place="right"] {
+  right: -62%;
+}
+
+@media (max-width: 64rem) {
+  .age :is([data-place="left"], [data-place="right"]) {
+    display: none;
+  }
+}
+
+.age g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.fire {
+  animation: flicker 0.9s ease-in-out infinite alternate;
+}
+
+.glow {
+  animation: glow 1.8s ease-in-out infinite alternate;
+}
+
+.sway {
+  animation: sway 4s ease-in-out infinite alternate;
+}
+
+.sail {
+  animation: sway 3s ease-in-out infinite alternate;
+}
+
+.smoke {
+  animation: puff 3.5s ease-in-out infinite alternate;
+}
+
+.rocket {
+  animation: hover 2.2s ease-in-out infinite alternate;
+}
+
+[data-launch] .rocket {
+  animation: launch 2.4s 0.5s cubic-bezier(0.6, 0, 0.9, 0.6) forwards;
 }
 
 .event {
   position: absolute;
   inset: 0 0 auto;
   height: var(--row);
+  padding: 0.1875rem 0;
   transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
-/* A layer of sponge, with cream dripping down from the one above. */
+/* Dark glass, clearer on the right where the scenery is. */
 .event > div {
   display: grid;
   grid-template-columns: 3.75rem 1fr 1.25rem;
   align-items: center;
   gap: 0.75rem;
   height: 100%;
-  padding: 0.375rem 0.75rem 0;
-  border-radius: 0.375rem;
-  background: var(--cream), oklch(0.86 0.085 calc(20 + var(--at) * 42));
+  padding: 0 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #150b1ce6 45%, #150b1c80);
+  box-shadow: inset 0 0 0 1px #ffffff26;
   font-size: 0.9375rem;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000c;
 }
 
 .event b {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
 }
 
 .event i {
@@ -438,17 +552,15 @@
 }
 
 .event[data-result="right"] i {
-  color: #1d7a53;
+  color: #8df0b5;
 }
 
-/* Burnt. */
 .event[data-result="wrong"] > div {
-  background: var(--cream), #6d4238;
-  color: #fff3ea;
+  background: linear-gradient(90deg, #7c1d26f2 45%, #7c1d2699);
 }
 
 .event[data-result="missed"] {
-  opacity: 0.5;
+  opacity: 0.65;
 }
 
 .event[data-card] {
@@ -457,12 +569,13 @@
 }
 
 .event[data-card] > div {
-  padding-top: 0;
-  border: 3px solid #e8487c;
-  border-radius: 1rem;
   background: #fffdf9;
-  box-shadow: 0 0.35rem 0.9rem #54282b40;
+  box-shadow:
+    0 0 0 3px #ffb938,
+    0 0.5rem 1.25rem #0008;
+  color: #2b1409;
   font-weight: 700;
+  text-shadow: none;
   animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
@@ -474,36 +587,77 @@
 .event[data-dragged] > div {
   scale: 1.03;
   rotate: -1deg;
-  box-shadow: 0 0.75rem 1.5rem #54282b66;
 }
 
-.plate {
-  position: absolute;
-  inset: 0 -0.5rem auto;
-  height: 0.625rem;
-  border-radius: 0.125rem 0.125rem 1rem 1rem;
-  background: linear-gradient(#fff 40%, var(--stripe) 40% 65%, #f3e4dc 65%);
-  box-shadow: 0 0.2rem 0.4rem #54282b33;
-  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+/* The smallest phones. */
+@container (max-height: 24rem) {
+  .event {
+    padding: 0.0625rem 0;
+  }
+
+  .event > div {
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .event b {
+    font-size: 0.9375rem;
+  }
 }
 
-.berries {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--gap) - 1.375rem);
-  width: 100%;
-  font-size: 1.5rem;
-  letter-spacing: 0.75rem;
-  line-height: 1;
-  text-align: center;
-  text-indent: 0.75rem;
-  animation: drop 0.6s 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
-}
-
-@keyframes drop {
+@keyframes flicker {
   from {
-    transform: translateY(-3rem);
-    opacity: 0;
+    transform: scale(1.06, 0.92);
+  }
+  to {
+    transform: scale(0.95, 1.1);
+  }
+}
+
+@keyframes glow {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes puff {
+  to {
+    transform: translate(3px, -4px) scale(1.12);
+    opacity: 0.45;
+  }
+}
+
+@keyframes hover {
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes launch {
+  8%,
+  16%,
+  24% {
+    transform: translateX(-1px);
+  }
+  12%,
+  20%,
+  28% {
+    transform: translateX(1px);
+  }
+  30% {
+    transform: none;
+  }
+  to {
+    transform: translateY(-1400px);
   }
 }
 
@@ -566,8 +720,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .event,
-  .plate {
+  .event {
     transition: none;
   }
 }

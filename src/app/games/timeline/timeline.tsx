@@ -6,6 +6,7 @@ import { dealFor, dealPractice, type Event, inOrder, lives, nameYear, toPlace } 
 import { feel } from "../feel";
 import styles from "../games.module.css";
 import { getSaved, save, streakOf, useSaved } from "../saved";
+import { Ages } from "./ages";
 
 /** `lives` and `total` are from the deals before this one. */
 type Run = { id: number; round: number; lives: number; total: number; placed: boolean[] };
@@ -15,6 +16,7 @@ export function Timeline() {
   const found = useSaved();
   const [run, setRun] = useState<Run>();
   const [at, setAt] = useState<number>(); // Where the card would go. Nothing while it's still waiting below.
+  const [off, setOff] = useState(0); // How many years out the last one was.
   const { today, saved } = found ?? {};
   const seed = run && `run ${run.id} ${run.round}`;
   const hand = useMemo(() => (seed ? dealPractice(seed) : today ? dealFor(today) : []), [seed, today]);
@@ -37,7 +39,10 @@ export function Timeline() {
     const order = known.toSpliced(at, 0, card);
     const isRight = inOrder(order).every((event, i) => event === order[i]);
     const next = [...placed, isRight];
+    const [before, after] = [known[at - 1]?.year ?? -Infinity, known[at]?.year ?? Infinity];
+    setOff(Math.max(before - card.year, card.year - after, 0));
     if (!isRight) feel("bad");
+    else if (right + 1 === toPlace) feel("launch");
     else if (next.length === toPlace) feel("great");
     else feel("good", inARow);
     if (!run) save({ timeline: { ...getSaved().timeline, [today]: next } });
@@ -49,6 +54,7 @@ export function Timeline() {
   }
   function deal() {
     setAt(undefined);
+    setOff(0);
     setRun(
       run && left > 0
         ? { id: run.id, round: run.round + 1, lives: Math.min(lives, left + (flawless ? 1 : 0)), total, placed: [] }
@@ -58,14 +64,14 @@ export function Timeline() {
 
   const [title, detail] = over
     ? [
-        run && left === 0 ? `${total} ${total === 1 ? "layer" : "layers"}` : `${right} of ${toPlace}`,
-        left === 0 ? "Out of strawberries" : !flawless ? "The cake survived" : run && left < lives ? "Flawless! You win a strawberry back" : "Flawless! What a cake",
+        run && left === 0 ? `${total} placed` : `${right} of ${toPlace}`,
+        left === 0 ? "Your fires went out" : !flawless ? "You made it through" : run && left < lives ? "Flawless! You relit a fire" : "Flawless! We have lift-off",
       ]
     : !last
-      ? ["Bake a history cake", "Drag the layer up, or tap where it goes"]
+      ? ["Through the ages", "Drag the card up, or tap where it goes"]
       : placed.at(-1)
         ? [inARow > 1 ? `${inARow} in a row!` : "Right!", `${last.name}, ${nameYear(last.year)}`]
-        : ["Burnt!", `${last.name}, ${nameYear(last.year)}`];
+        : [off ? `Out by ${off} years` : "Not quite", `${last.name}, ${nameYear(last.year)}`];
   return (
     <Arcade
       at="/games/timeline"
@@ -73,12 +79,12 @@ export function Timeline() {
         <span className={styles.lives} role="img" aria-label={`${left} of ${lives} lives left`}>
           {Array.from({ length: lives }, (_, i) => (
             <i key={`${i} ${i < left}`} data-lost={i >= left || undefined}>
-              🍓
+              🔥
             </i>
           ))}
         </span>
       }
-      stats={run ? `🍰 ${total} · 🏆 ${saved.bestTimeline}` : streak > 0 ? `Today · 🔥 ${streak} ${streak === 1 ? "day" : "days"}` : "Today’s six"}
+      stats={run ? `${total} placed · 🏆 ${saved.bestTimeline}` : streak > 1 ? `Today · ${streak} days in a row` : "Today’s six"}
       say={
         <div key={`${seed} ${placed.length}`} data-mood={placed.length === 0 ? undefined : (over ? left > 0 : placed.at(-1)) ? "good" : "bad"}>
           <h2>{title}</h2>
@@ -104,14 +110,14 @@ export function Timeline() {
         )
       }
     >
-      <Events key={seed ?? today} {...{ hand, placed, known, card, at, setAt, place, left }} />
+      <Events key={seed ?? today} {...{ hand, placed, known, card, at, setAt, place }} launch={flawless} />
       {over && left > 0 && <Confetti />}
     </Arcade>
   );
 }
 
 const rows = toPlace + 1;
-const gap = 18; // Room for the plate, between the cake and the next layer.
+const gap = 10; // Between the timeline and the next card, before you've moved it.
 
 type Props = {
   hand: Event[];
@@ -121,14 +127,14 @@ type Props = {
   at?: number;
   setAt: (at: number) => void;
   place: () => void;
-  left: number;
+  launch: boolean;
 };
 
 /**
  * The timeline grows up from the next card, so everything is near your thumb. Letting go never places the card, so a
  * slip can't cost a life.
  */
-function Events({ hand, placed, known, card, at, setAt, place, left }: Props) {
+function Events({ hand, placed, known, card, at, setAt, place, launch }: Props) {
   const [top, setTop] = useState<number>(); // Where the card is while you drag it.
   const drag = useRef<{ id: number; from: number; grip: number; moved: boolean }>(undefined);
 
@@ -194,17 +200,11 @@ function Events({ hand, placed, known, card, at, setAt, place, left }: Props) {
       onPointerCancel={drop}
       onKeyDown={press}
     >
-      {placed.length === 0 && <p>Earliest at the top. Each mistake costs a strawberry.</p>}
+      <Ages launch={launch} />
+      {placed.length === 0 && <p>Earliest at the top. Each mistake puts out a fire.</p>}
       <span className="hidden" role="status">
         {at !== undefined && [beside(known[at - 1], "After"), beside(known[at], "Before")].filter(Boolean).join(". ")}
       </span>
-      {/* What's left of your strawberries goes on top of a finished cake. */}
-      {over && left > 0 && (
-        <span className={styles.berries} aria-hidden>
-          {"🍓".repeat(left)}
-        </span>
-      )}
-      <i className={styles.plate} style={{ transform: `translateY(calc(var(--row) * ${waiting ? rows - 1 : rows} + ${waiting ? 0 : gap}px))` }} />
       {/* Always in the order they were dealt, so they can glide to their places. */}
       {hand.map((event, i) => {
         const row = shown.indexOf(event);
@@ -219,7 +219,7 @@ function Events({ hand, placed, known, card, at, setAt, place, left }: Props) {
             data-card={isCard || undefined}
             data-dragged={(isCard && top !== undefined) || undefined}
             data-result={isCard ? undefined : result}
-            style={{ "--at": empty + row, transform: `translateY(${isCard && top !== undefined ? `${top}px` : y})` } as CSSProperties}
+            style={{ transform: `translateY(${isCard && top !== undefined ? `${top}px` : y})` }}
           >
             <div>
               <b>{isCard ? "?" : nameYear(event.year)}</b>
