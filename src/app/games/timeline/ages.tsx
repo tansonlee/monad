@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import styles from "../games.module.css";
 
-// Only scenery. The events lie on top wherever they go, so an age says nothing about when something happened.
+// Only scenery. The events lie on top wherever they go, so it says nothing about when something happened.
 
-type Age = { sky: string; ground: string; art: ReactNode };
+export type Scene = { sky: string; ground: string; art: ReactNode };
 
 const stars = Array.from({ length: 30 }, (_, i) => (
   <circle key={i} cx={(i * 67) % 400} cy={(i * 41) % 72} r={0.5 + (i % 3) * 0.4} fill="#fff" opacity={0.4 + (i % 4) * 0.2} />
 ));
 
-/** Each is drawn 402 by 100, with what matters on the right. */
-const ages: Age[] = [
+/** From a cave to the Moon. Each is drawn 402 by 100, with what matters on the right. */
+export const ages: Scene[] = [
   {
     sky: "linear-gradient(#170c08, #5a3220)",
     ground: "#120805",
@@ -143,11 +143,11 @@ const ages: Age[] = [
   },
 ];
 
-/** From a cave to the Moon, one age behind each row. The rocket leaves when a round is flawless. */
-export function Ages({ launch }: { launch: boolean }) {
+/** One scene behind each row. The last has a rocket, which leaves when a round is flawless. */
+export function Scenery({ scenes, launch }: { scenes: Scene[]; launch: boolean }) {
   return (
     <div className={styles.ages} data-launch={launch || undefined} aria-hidden>
-      {ages.map(({ sky, ground, art }, i) => (
+      {scenes.map(({ sky, ground, art }, i) => (
         <div key={i} className={styles.age} style={{ "--i": i, "--sky": sky, "--ground": ground } as CSSProperties}>
           {/* The outer two only show on a wide screen. */}
           {["left", "middle", "right"].map((place) => (

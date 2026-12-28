@@ -1,4 +1,4 @@
-/* Two little worlds, a paper sky and a walk through the ages. Nothing here follows the rest of the app.
+/* Little worlds: a paper sky, a walk through the ages and a road trip. Nothing here follows the rest of the app.
    Next hides the page you just left instead of removing it, so a hidden one must not count. */
 :global(main):has(.arcade:not([style*="none"])) {
   --cocoa: #4a2416;
@@ -36,6 +36,21 @@
   background: #8ed0d8;
 }
 
+:global(main):has([data-game="Road Trip"]:not([style*="none"])) {
+  --cocoa: #12324f;
+  --dim: #3d5a75;
+  --go: #ff6b5e;
+  --go-low: #e8434f;
+  --go-side: #a01f35;
+  --off: #ecc88a;
+  --off-side: #cfa65f;
+  background: #061527; /* An Arctic night. */
+}
+
+:global(body):has([data-game="Road Trip"]:not([style*="none"])) :global(.edge) {
+  background: #061527;
+}
+
 .arcade {
   display: flex;
   flex-direction: column;
@@ -71,7 +86,7 @@
 
 .tabs a {
   flex: 1;
-  padding: 0.625rem;
+  padding: 0.625rem 0;
   border-radius: 2rem;
   color: var(--dim);
   font-size: 0.9375rem;
@@ -79,6 +94,7 @@
   line-height: 1.25rem;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .tabs a[aria-current] {
@@ -368,34 +384,46 @@
 }
 
 /* Timeline */
-.arcade[data-game="Timeline"] {
+.arcade:is([data-game="Timeline"], [data-game="Road Trip"]) {
   overflow: visible; /* The scenery goes from edge to edge. */
 }
 
 @media (min-height: 36rem) {
-  :global(main):has([data-game="Timeline"]:not([style*="none"])) {
+  :global(main):has(:is([data-game="Timeline"], [data-game="Road Trip"]):not([style*="none"])) {
     overflow: clip;
   }
 }
 
-[data-game="Timeline"] :is(.stats, .say p) {
+:is([data-game="Timeline"], [data-game="Road Trip"]) :is(.stats, .say p) {
   color: #f3d9c0;
 }
 
-[data-game="Timeline"] .say [data-mood="good"] h2 {
+:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="good"] h2 {
   color: #8df0b5;
 }
 
-[data-game="Timeline"] .say [data-mood="bad"] h2 {
+:is([data-game="Timeline"], [data-game="Road Trip"]) .say [data-mood="bad"] h2 {
   color: #ffa08f;
 }
 
-[data-game="Timeline"] .go {
+:is([data-game="Timeline"], [data-game="Road Trip"]) .go {
   color: #3a1d05;
 }
 
-[data-game="Timeline"] .go:disabled {
+:is([data-game="Timeline"], [data-game="Road Trip"]) .go:disabled {
   color: #37306b;
+}
+
+[data-game="Road Trip"] :is(.stats, .say p) {
+  color: #cfe3f2;
+}
+
+[data-game="Road Trip"] .go {
+  color: #fff;
+}
+
+[data-game="Road Trip"] .go:disabled {
+  color: #6b4718;
 }
 
 .events {
@@ -504,6 +532,18 @@
   animation: puff 3.5s ease-in-out infinite alternate;
 }
 
+.falls {
+  animation: fall 0.8s linear infinite;
+}
+
+.neon {
+  animation: neon 5s steps(1) infinite;
+}
+
+.age .drive {
+  animation: drive 9s linear infinite;
+}
+
 .rocket {
   animation: hover 2.2s ease-in-out infinite alternate;
 }
@@ -543,6 +583,19 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+}
+
+.event b + * {
+  animation: flip 0.25s ease-out;
+}
+
+.event em {
+  color: #ffdf94;
+  font-style: normal;
+}
+
+.event[data-card] em {
+  color: #9a4a08;
 }
 
 .event i {
@@ -605,6 +658,13 @@
   }
 }
 
+@keyframes flip {
+  from {
+    transform: perspective(20rem) rotateX(90deg);
+    opacity: 0;
+  }
+}
+
 @keyframes flicker {
   from {
     transform: scale(1.06, 0.92);
@@ -633,6 +693,33 @@
   to {
     transform: translate(3px, -4px) scale(1.12);
     opacity: 0.45;
+  }
+}
+
+@keyframes fall {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@keyframes neon {
+  0%,
+  92%,
+  96% {
+    opacity: 1;
+  }
+  90%,
+  94% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes drive {
+  from {
+    transform: translateX(-260px);
+  }
+  to {
+    transform: translateX(260px);
   }
 }
 

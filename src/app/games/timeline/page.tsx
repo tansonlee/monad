@@ -1,5 +1,5 @@
 import { Timeline } from "./timeline";
 
 export default function Page() {
-  return <Timeline />;
+  return <Timeline game="timeline" />;
 }

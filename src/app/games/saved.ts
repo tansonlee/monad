@@ -6,15 +6,15 @@ import type { Line } from "./shapes";
 
 type Saved = {
   cut: Record<string, Line>; // By day.
-  timeline: Record<string, boolean[]>; // Whether each placement was right, so far.
+  placed: Record<string, boolean[]>; // By game and day: whether each placement was right, so far.
   bestCut: number;
-  bestTimeline: number;
+  best: Record<string, number>; // By game.
   muted: boolean;
 };
 
 let kept = "{}";
 const listeners = new Set<() => void>();
-const parse = (text: string): Saved => ({ cut: {}, timeline: {}, bestCut: 0, bestTimeline: 0, muted: false, ...JSON.parse(text) });
+const parse = (text: string): Saved => ({ cut: {}, placed: {}, bestCut: 0, best: {}, muted: false, ...JSON.parse(text) });
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

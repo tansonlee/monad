@@ -3,7 +3,7 @@ import { randomFrom, shuffle } from "./random";
 export type Event = { year: number; icon: string; name: string };
 
 /** No two share a year, so there's always one right order. */
-const events = (
+export const timelineEvents = (
   [
     [-776, "🏃", "First recorded Olympic Games"],
     [-490, "🛡️", "Battle of Marathon"],
@@ -132,7 +132,7 @@ export const lives = 3;
 const days = 14;
 
 /** Deals two weeks of games without repeating an event, or putting two within three years of each other in one game. */
-function dealAll(seed: string) {
+function dealAll(events: Event[], seed: string) {
   const random = randomFrom(seed);
   for (;;) {
     const hands: Event[][] = Array.from({ length: days }, () => []);
@@ -144,11 +144,11 @@ function dealAll(seed: string) {
 }
 
 /** The event you're given, then the six to place. */
-export function dealFor(day: string) {
+export function dealFor(events: Event[], day: string) {
   const at = Date.parse(day) / 86_400_000;
-  return dealAll(`timeline ${Math.floor(at / days)}`)[at % days];
+  return dealAll(events, `timeline ${Math.floor(at / days)}`)[at % days];
 }
-export const dealPractice = (seed: string) => dealAll(seed)[0];
+export const dealPractice = (events: Event[], seed: string) => dealAll(events, seed)[0];
 
 export const nameYear = (year: number) => (year < 0 ? `${-year} BC` : year < 1000 ? `AD ${year}` : String(year));
 export const inOrder = (some: Event[]) => some.toSorted((a, b) => a.year - b.year);

@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { save, useSaved } from "./saved";
 import styles from "./games.module.css";
 
-const games = { "/games": "One Cut", "/games/timeline": "Timeline" };
+const games = { "/games": "One Cut", "/games/timeline": "Timeline", "/games/roadtrip": "Road Trip" };
 
 type Props = {
   at: keyof typeof games;
