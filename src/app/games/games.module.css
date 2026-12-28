@@ -1,4 +1,4 @@
-/* Little worlds: a paper sky, a walk through the ages and a road trip. Nothing here follows the rest of the app.
+/* Little worlds: a paper sky, a walk through the ages, a road trip and a pond. Nothing here follows the rest of the app.
    Next hides the page you just left instead of removing it, so a hidden one must not count. */
 :global(main):has(.arcade:not([style*="none"])) {
   --cocoa: #4a2416;
@@ -51,6 +51,30 @@
   background: #061527;
 }
 
+:global(main):has([data-game="Ducks"]:not([style*="none"])) {
+  --cocoa: #1b4a57;
+  --dim: #3a6470;
+  --go: #ffb23e;
+  --go-low: #ff932b;
+  --go-side: #b3540b;
+  --off: #a5d3d3;
+  --off-side: #7bb3b6;
+  background: linear-gradient(#ffe9b8, #fff7dc 16rem);
+  color: var(--cocoa);
+}
+
+:global(body):has([data-game="Ducks"]:not([style*="none"])) :global(.edge) {
+  background: #ffe9b8;
+}
+
+.arcade[data-game="Ducks"] .go {
+  color: #43200a;
+}
+
+.arcade[data-game="Ducks"] .go:disabled {
+  color: #1f5361;
+}
+
 .arcade {
   display: flex;
   flex-direction: column;
@@ -89,7 +113,7 @@
   padding: 0.625rem 0;
   border-radius: 2rem;
   color: var(--dim);
-  font-size: 0.9375rem;
+  font-size: clamp(0.75rem, 3.3vw, 0.875rem);
   font-weight: 600;
   line-height: 1.25rem;
   text-align: center;
@@ -384,12 +408,12 @@
 }
 
 /* Timeline */
-.arcade:is([data-game="Timeline"], [data-game="Road Trip"]) {
+.arcade:not([data-game="One Cut"]) {
   overflow: visible; /* The scenery goes from edge to edge. */
 }
 
 @media (min-height: 36rem) {
-  :global(main):has(:is([data-game="Timeline"], [data-game="Road Trip"]):not([style*="none"])) {
+  :global(main):has([data-game]:not([data-game="One Cut"], [style*="none"])) {
     overflow: clip;
   }
 }

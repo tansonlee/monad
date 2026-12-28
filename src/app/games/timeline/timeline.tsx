@@ -242,7 +242,7 @@ function Events({ hand, placed, known, card, at, setAt, place, scenes, rule, lau
       onKeyDown={press}
     >
       <Scenery {...{ scenes, launch }} />
-      {placed.length === 0 && <p>{rule} Tap a tile for a hint.</p>}
+      {placed.length === 0 && <p>{rule} Tap for a hint.</p>}
       <span className="hidden" role="status">
         {at !== undefined && [beside(known[at - 1], "After"), beside(known[at], "Before")].filter(Boolean).join(". ")}
       </span>

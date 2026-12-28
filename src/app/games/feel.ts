@@ -27,6 +27,9 @@ const sounds: Record<keyof typeof buzzes, (step: number) => void> = {
     note(210 - step * 30, 0, 0.2, 0.16, "triangle", 80);
     note(1250 + step * 180, 0, 0.35, 0.025);
   },
+  /** Two short, nasal ones, higher as you get more right. */
+  quack: (step: number) => [0, 0.11].forEach((after) => note(560 + step * 45, after, 0.09, 0.05, "sawtooth", 330 + step * 30)),
+  plop: () => note(180, 0, 0.18, 0.16, "sine", 620),
   /** Climbs as you get more in a row. */
   good: (step: number) => [0, 2].forEach((more, i) => note(up(step + more), i * 0.08, 0.3)),
   great: () => [0, 2, 3, 5, 7].forEach((step, i) => note(up(step), i * 0.07, 0.45)),
@@ -37,7 +40,7 @@ const sounds: Record<keyof typeof buzzes, (step: number) => void> = {
   },
   bad: () => note(200, 0, 0.35, 0.12, "triangle", 80),
 };
-const buzzes = { tick: 4, snip: 10, land: 25, good: 20, great: [20, 40, 20, 40, 40], launch: [30, 20, 30, 20, 200], bad: [60, 40, 60] };
+const buzzes = { tick: 4, snip: 10, land: 25, quack: 15, plop: 40, good: 20, great: [20, 40, 20, 40, 40], launch: [30, 20, 30, 20, 200], bad: [60, 40, 60] };
 
 export function feel(kind: keyof typeof buzzes, step = 0) {
   navigator.vibrate?.(buzzes[kind]); // Not on iPhones, which don't allow it.
