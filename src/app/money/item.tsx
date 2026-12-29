@@ -28,7 +28,9 @@ export function ItemRow({ item, today, tripId, tick }: RowProps) {
         className={styles.line}
         {...(tick ? { "aria-pressed": tick.on, onClick: tick.onChange } : { "aria-haspopup": "dialog", onClick: () => openOver("item", item.id) })}
       >
-        <span aria-hidden>{item.category ? categories[item.category] : "🌰"}</span>
+        <span aria-hidden data-pending={item.pending || undefined}>
+          {item.category ? categories[item.category] : "🌰"}
+        </span>
         <span>
           {item.name}
           <small>
@@ -38,7 +40,7 @@ export function ItemRow({ item, today, tripId, tick }: RowProps) {
             </b>
             {" · "}
             {friendlyDate(item.date, today)} · {item.account}
-            {item.pending && " · Pending"}
+            {item.pending && <span className="hidden"> · Pending</span>}
             {item.paysBack && ` · Paying back ${item.paysBack}`}
             {item.trip && item.trip.id !== tripId && ` · ${flag(item.trip.countries[0])} ${item.trip.name}`}
             {isNew && " · New place"}
