@@ -491,11 +491,13 @@
 }
 
 .item {
+  position: relative; /* Keeps what's only read aloud in its row, so it can't stretch the page. */
   border-bottom: 1px solid var(--border);
 }
 
 .item > .line {
   width: 100%;
+  gap: 0.75rem;
   border: 0;
   font-size: 1rem;
   text-align: left;
@@ -503,8 +505,20 @@
 
 /* What it was, then where. */
 .item .line > :first-child {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
   font-size: 1.5rem;
   line-height: 1;
+}
+
+/* Not cleared yet, so its outline isn't finished. */
+.item .line > [data-pending] {
+  border: 1.5px dashed var(--accent);
+  border-radius: 50%;
+  font-size: 1.25rem;
 }
 
 .item .line > :nth-child(2) {
